@@ -1,0 +1,1605 @@
+{
+  "scope": "static inventory of unchanged author JSON; mode does not prove runtime scheduling",
+  "source_revision": "37d7d8b302ec4168ff30467c900c588db253cad9",
+  "nodes": [
+    {
+      "scope": "root",
+      "id": 112,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_clip_h3"
+    },
+    {
+      "scope": "root",
+      "id": 117,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_clip_auto_prompt"
+    },
+    {
+      "scope": "root",
+      "id": 95,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_audio_vae"
+    },
+    {
+      "scope": "root",
+      "id": 96,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_video_vae"
+    },
+    {
+      "scope": "root",
+      "id": 131,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_height"
+    },
+    {
+      "scope": "root",
+      "id": 166,
+      "type": "ComfyNumberConvert",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 165,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_fps_int"
+    },
+    {
+      "scope": "root",
+      "id": 167,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_fps_float"
+    },
+    {
+      "scope": "root",
+      "id": 164,
+      "type": "PrimitiveInt",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": "FPS"
+    },
+    {
+      "scope": "root",
+      "id": 1,
+      "type": "CLIPLoader",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": "Load CLIP Minimax H3"
+    },
+    {
+      "scope": "root",
+      "id": 85,
+      "type": "CLIPLoader",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": "Load CLIP Prompt Enhancer"
+    },
+    {
+      "scope": "root",
+      "id": 29,
+      "type": "VAELoader",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 3,
+      "type": "VAELoader",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 132,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_length"
+    },
+    {
+      "scope": "root",
+      "id": 6,
+      "type": "ComfyMathExpression",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 9,
+      "type": "MiniMaxH3SigmaShift",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 130,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_width"
+    },
+    {
+      "scope": "root",
+      "id": 5,
+      "type": "PrimitiveFloat",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": "Float (Duration)"
+    },
+    {
+      "scope": "root",
+      "id": 2,
+      "type": "UNETLoader",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 405,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_audio_vae"
+    },
+    {
+      "scope": "root",
+      "id": 139,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_first_latent"
+    },
+    {
+      "scope": "root",
+      "id": 102,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_audio_vae"
+    },
+    {
+      "scope": "root",
+      "id": 154,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_noise"
+    },
+    {
+      "scope": "root",
+      "id": 100,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_video_vae"
+    },
+    {
+      "scope": "root",
+      "id": 103,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_video_vae"
+    },
+    {
+      "scope": "root",
+      "id": 604,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_length"
+    },
+    {
+      "scope": "root",
+      "id": 124,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_width"
+    },
+    {
+      "scope": "root",
+      "id": 125,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_height"
+    },
+    {
+      "scope": "root",
+      "id": 8,
+      "type": "ImageResizeKJv2",
+      "mode": 0,
+      "source": "comfyui-kjnodes",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 618,
+      "type": "ImageResizeKJv2",
+      "mode": 0,
+      "source": "comfyui-kjnodes",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 608,
+      "type": "ComfySwitchNode",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": "second pass width"
+    },
+    {
+      "scope": "root",
+      "id": 612,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_second_pass_witdth"
+    },
+    {
+      "scope": "root",
+      "id": 613,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_second_pass_heigth"
+    },
+    {
+      "scope": "root",
+      "id": 138,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_first_latent"
+    },
+    {
+      "scope": "root",
+      "id": 432,
+      "type": "GetImageSize",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 150,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_first_pass_loras"
+    },
+    {
+      "scope": "root",
+      "id": 126,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_length"
+    },
+    {
+      "scope": "root",
+      "id": 22,
+      "type": "LTXVSeparateAVLatent",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 45,
+      "type": "VAEDecode",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 133,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_first_pass_result_frames"
+    },
+    {
+      "scope": "root",
+      "id": 99,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_video_vae"
+    },
+    {
+      "scope": "root",
+      "id": 620,
+      "type": "ImageFromBatch",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 619,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_reference_video"
+    },
+    {
+      "scope": "root",
+      "id": 609,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_same_resolution_2_pass"
+    },
+    {
+      "scope": "root",
+      "id": 611,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_same_resolution_2_pass"
+    },
+    {
+      "scope": "root",
+      "id": 361,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_ref_image"
+    },
+    {
+      "scope": "root",
+      "id": 610,
+      "type": "ComfySwitchNode",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": "second pass height"
+    },
+    {
+      "scope": "root",
+      "id": 616,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_height"
+    },
+    {
+      "scope": "root",
+      "id": 617,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_width"
+    },
+    {
+      "scope": "root",
+      "id": 601,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_width"
+    },
+    {
+      "scope": "root",
+      "id": 543,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_clip_h3"
+    },
+    {
+      "scope": "root",
+      "id": 588,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_video_vae"
+    },
+    {
+      "scope": "root",
+      "id": 589,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_audio_vae"
+    },
+    {
+      "scope": "root",
+      "id": 590,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_ref_image"
+    },
+    {
+      "scope": "root",
+      "id": 602,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_height"
+    },
+    {
+      "scope": "root",
+      "id": 546,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_video_vae"
+    },
+    {
+      "scope": "root",
+      "id": 577,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_second_pass_witdth"
+    },
+    {
+      "scope": "root",
+      "id": 578,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_second_pass_heigth"
+    },
+    {
+      "scope": "root",
+      "id": 549,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_reference_video"
+    },
+    {
+      "scope": "root",
+      "id": 237,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_loaded_frame_count"
+    },
+    {
+      "scope": "root",
+      "id": 236,
+      "type": "VHS_VideoInfo",
+      "mode": 0,
+      "source": "comfyui-videohelpersuite",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 104,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_reference_video"
+    },
+    {
+      "scope": "root",
+      "id": 547,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_audio_vae"
+    },
+    {
+      "scope": "root",
+      "id": 548,
+      "type": "MiniMaxH3AddGuide",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 534,
+      "type": "BasicGuider",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 541,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_second_pass_loras"
+    },
+    {
+      "scope": "root",
+      "id": 742,
+      "type": "ModelPreviewOverrideKJ",
+      "mode": 4,
+      "source": "comfyui-kjnodes",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 137,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_first_latent"
+    },
+    {
+      "scope": "root",
+      "id": 156,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_first_pass_latent_result"
+    },
+    {
+      "scope": "root",
+      "id": 753,
+      "type": "SolAttnPatch",
+      "mode": 4,
+      "source": "kijai/ComfyUI-SolAttn_triton",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 59,
+      "type": "MiniMaxLowVRAMAttention",
+      "mode": 4,
+      "source": "comfyui_fearnworksnodes",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 60,
+      "type": "MiniMaxChunkFeedForward",
+      "mode": 4,
+      "source": "comfyui-kjnodes",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 157,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_first_pass_latent_result"
+    },
+    {
+      "scope": "root",
+      "id": 794,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_first_pass_latent_result_denoised"
+    },
+    {
+      "scope": "root",
+      "id": 796,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_sampler"
+    },
+    {
+      "scope": "root",
+      "id": 797,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_sampler"
+    },
+    {
+      "scope": "root",
+      "id": 545,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_noise"
+    },
+    {
+      "scope": "root",
+      "id": 536,
+      "type": "VAEDecodeAudio",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 538,
+      "type": "VAEDecode",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 736,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_video_vae"
+    },
+    {
+      "scope": "root",
+      "id": 735,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_audio_vae"
+    },
+    {
+      "scope": "root",
+      "id": 798,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_fps_float"
+    },
+    {
+      "scope": "root",
+      "id": 554,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_second_pass_upscale_result_frames"
+    },
+    {
+      "scope": "root",
+      "id": 800,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_second_pass_latent_result"
+    },
+    {
+      "scope": "root",
+      "id": 737,
+      "type": "LTXVSeparateAVLatent",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 539,
+      "type": "SaveVideo",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 180,
+      "type": "MarkdownNote",
+      "mode": 0,
+      "source": "unidentified",
+      "title": "Note: Size Settings Reference"
+    },
+    {
+      "scope": "root",
+      "id": 146,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_first_pass_loras"
+    },
+    {
+      "scope": "root",
+      "id": 486,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_second_pass_loras"
+    },
+    {
+      "scope": "root",
+      "id": 11,
+      "type": "CFGGuider",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 194,
+      "type": "ModelPreviewOverrideKJ",
+      "mode": 4,
+      "source": "comfyui-kjnodes",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 757,
+      "type": "SomethingToString",
+      "mode": 0,
+      "source": "comfyui-kjnodes",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 758,
+      "type": "SomethingToString",
+      "mode": 0,
+      "source": "comfyui-kjnodes",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 756,
+      "type": "StringConcatenate",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 785,
+      "type": "SomethingToString",
+      "mode": 0,
+      "source": "comfyui-kjnodes",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 788,
+      "type": "SomethingToString",
+      "mode": 0,
+      "source": "comfyui-kjnodes",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 790,
+      "type": "StringConcatenate",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 761,
+      "type": "AddLabel",
+      "mode": 0,
+      "source": "comfyui-kjnodes",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 801,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_first_pass_result_frames"
+    },
+    {
+      "scope": "root",
+      "id": 784,
+      "type": "GetImageSize",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 802,
+      "type": "SomethingToString",
+      "mode": 0,
+      "source": "comfyui-kjnodes",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 804,
+      "type": "GetImageSize",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 805,
+      "type": "SomethingToString",
+      "mode": 0,
+      "source": "comfyui-kjnodes",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 13,
+      "type": "RandomNoise",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": "Seed"
+    },
+    {
+      "scope": "root",
+      "id": 153,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_noise"
+    },
+    {
+      "scope": "root",
+      "id": 598,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_same_resolution_2_pass"
+    },
+    {
+      "scope": "root",
+      "id": 755,
+      "type": "GetImageSize",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 807,
+      "type": "AddLabel",
+      "mode": 0,
+      "source": "comfyui-kjnodes",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 808,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_second_pass_upscale_result_frames"
+    },
+    {
+      "scope": "root",
+      "id": 772,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_final_prompt"
+    },
+    {
+      "scope": "root",
+      "id": 815,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_fps_float"
+    },
+    {
+      "scope": "root",
+      "id": 14,
+      "type": "SamplerCustomAdvanced",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 596,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_apply_upscale_second_pass"
+    },
+    {
+      "scope": "root",
+      "id": 537,
+      "type": "SamplerCustomAdvanced",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 799,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_second_pass_latent_result"
+    },
+    {
+      "scope": "root",
+      "id": 822,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_first_pass_latent_result"
+    },
+    {
+      "scope": "root",
+      "id": 821,
+      "type": "ComfySwitchNode",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 823,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_apply_upscale_second_pass"
+    },
+    {
+      "scope": "root",
+      "id": 595,
+      "type": "PrimitiveBoolean",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": "Enable the second pass for upscaling?"
+    },
+    {
+      "scope": "root",
+      "id": 791,
+      "type": "VHS_VideoCombine",
+      "mode": 0,
+      "source": "comfyui-videohelpersuite",
+      "title": "Comparison"
+    },
+    {
+      "scope": "root",
+      "id": 597,
+      "type": "PrimitiveBoolean",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": "Latent upscaling at the same input resolution?"
+    },
+    {
+      "scope": "root",
+      "id": 795,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_first_pass_latent_result_denoised"
+    },
+    {
+      "scope": "root",
+      "id": 529,
+      "type": "LTXVSeparateAVLatent",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 531,
+      "type": "LTXVConcatAVLatent",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 834,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_auto_prompt"
+    },
+    {
+      "scope": "root",
+      "id": 587,
+      "type": "MiniMaxH3ReferenceToVideo",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 550,
+      "type": "StringConcatenate",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 831,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_face_details_prompt"
+    },
+    {
+      "scope": "root",
+      "id": 825,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_ref_image"
+    },
+    {
+      "scope": "root",
+      "id": 826,
+      "type": "TextGenerate",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": "Prompt Character Details"
+    },
+    {
+      "scope": "root",
+      "id": 837,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_reference_video"
+    },
+    {
+      "scope": "root",
+      "id": 289,
+      "type": "EmptyMiniMaxH3LatentAV",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 754,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_reference_video"
+    },
+    {
+      "scope": "root",
+      "id": 780,
+      "type": "AddLabel",
+      "mode": 0,
+      "source": "comfyui-kjnodes",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 836,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_ref_image"
+    },
+    {
+      "scope": "root",
+      "id": 787,
+      "type": "AddLabel",
+      "mode": 0,
+      "source": "comfyui-kjnodes",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 777,
+      "type": "ImageConcatMulti",
+      "mode": 0,
+      "source": "comfyui-kjnodes",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 812,
+      "type": "ImageConcatMulti",
+      "mode": 0,
+      "source": "comfyui-kjnodes",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 810,
+      "type": "ComfySwitchNode",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 135,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_first_pass_result_frames"
+    },
+    {
+      "scope": "root",
+      "id": 809,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_apply_upscale_second_pass"
+    },
+    {
+      "scope": "root",
+      "id": 839,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_apply_upscale_second_pass"
+    },
+    {
+      "scope": "root",
+      "id": 751,
+      "type": "VHS_VideoCombine",
+      "mode": 0,
+      "source": "comfyui-videohelpersuite",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 168,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_fps_float"
+    },
+    {
+      "scope": "root",
+      "id": 838,
+      "type": "ComfySwitchNode",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 840,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_second_pass_upscale_result_frames"
+    },
+    {
+      "scope": "root",
+      "id": 115,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_base_model"
+    },
+    {
+      "scope": "root",
+      "id": 824,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_clip_auto_prompt"
+    },
+    {
+      "scope": "root",
+      "id": 855,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_final_prompt"
+    },
+    {
+      "scope": "root",
+      "id": 141,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_first_positive"
+    },
+    {
+      "scope": "root",
+      "id": 363,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_ref_image"
+    },
+    {
+      "scope": "root",
+      "id": 140,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_first_positive"
+    },
+    {
+      "scope": "root",
+      "id": 535,
+      "type": "ManualSigmas",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": "3 step Sigmas"
+    },
+    {
+      "scope": "root",
+      "id": 116,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_base_model"
+    },
+    {
+      "scope": "root",
+      "id": 58,
+      "type": "ModelAttentionBackend",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 113,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_clip_h3"
+    },
+    {
+      "scope": "root",
+      "id": 857,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_audio_original"
+    },
+    {
+      "scope": "root",
+      "id": 858,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_audio_original"
+    },
+    {
+      "scope": "root",
+      "id": 540,
+      "type": "CreateVideo",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 814,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_audio_original"
+    },
+    {
+      "scope": "root",
+      "id": 349,
+      "type": "LoadImage",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": "Character Reference"
+    },
+    {
+      "scope": "root",
+      "id": 530,
+      "type": "MinimaxH3LatentUpscaler3D",
+      "mode": 0,
+      "source": "LBH-123-AI/Comfyui_Minimax_h3_latent_Upscaler",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 792,
+      "type": "StringConcatenate",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 803,
+      "type": "StringConcatenate",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 484,
+      "type": "LoraLoaderModelOnly",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": "Sharpness LoRA"
+    },
+    {
+      "scope": "root",
+      "id": 806,
+      "type": "StringConcatenate",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 759,
+      "type": "StringConcatenate",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 175,
+      "type": "EmptyAudio",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 862,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_use_empty_audio"
+    },
+    {
+      "scope": "root",
+      "id": 863,
+      "type": "ComfySwitchNode",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 739,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_audio_original"
+    },
+    {
+      "scope": "root",
+      "id": 861,
+      "type": "SetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Set_use_empty_audio"
+    },
+    {
+      "scope": "root",
+      "id": 860,
+      "type": "PrimitiveBoolean",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": "Use Empty Audio"
+    },
+    {
+      "scope": "root",
+      "id": 864,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_audio_original"
+    },
+    {
+      "scope": "root",
+      "id": 81,
+      "type": "MiniMaxH3AddGuide",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 552,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_final_prompt"
+    },
+    {
+      "scope": "root",
+      "id": 412,
+      "type": "ManualSigmas",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 108,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_audio_original"
+    },
+    {
+      "scope": "root",
+      "id": 835,
+      "type": "PreviewAny",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": "Character Details"
+    },
+    {
+      "scope": "root",
+      "id": 827,
+      "type": "PreviewAny",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": "Final Prompt"
+    },
+    {
+      "scope": "root",
+      "id": 586,
+      "type": "LoraLoaderModelOnly",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": "Head Swap (Guide Latent)"
+    },
+    {
+      "scope": "root",
+      "id": 123,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_final_prompt"
+    },
+    {
+      "scope": "root",
+      "id": 400,
+      "type": "MiniMaxH3ReferenceToVideo",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 105,
+      "type": "GetNode",
+      "mode": 0,
+      "source": "kijai/ComfyUI-KJNodes",
+      "title": "Get_reference_video"
+    },
+    {
+      "scope": "root",
+      "id": 64,
+      "type": "LoraLoaderModelOnly",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": "Turbo LoRA"
+    },
+    {
+      "scope": "root",
+      "id": 15,
+      "type": "KSamplerSelect",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 181,
+      "type": "BasicScheduler",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 4,
+      "type": "ResolutionSelector",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": "Resolution Selector (Size)"
+    },
+    {
+      "scope": "root",
+      "id": 607,
+      "type": "ResolutionSelector",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": "Upscale Resolution"
+    },
+    {
+      "scope": "root",
+      "id": 320,
+      "type": "VHS_LoadVideoFFmpeg",
+      "mode": 0,
+      "source": "comfyui-videohelpersuite",
+      "title": "Guide Video"
+    },
+    {
+      "scope": "root",
+      "id": 866,
+      "type": "ResizeImageMaskNode",
+      "mode": 0,
+      "source": "comfy-core",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 867,
+      "type": "MarkdownNote",
+      "mode": 0,
+      "source": "unidentified",
+      "title": ""
+    },
+    {
+      "scope": "root",
+      "id": 868,
+      "type": "BiRefNetRMBG",
+      "mode": 0,
+      "source": "comfyui-rmbg",
+      "title": ""
+    }
+  ],
+  "counts": {
+    "kijai/ComfyUI-KJNodes | SetNode | mode=0": 33,
+    "kijai/ComfyUI-KJNodes | GetNode | mode=0": 67,
+    "comfy-core | ComfyNumberConvert | mode=0": 1,
+    "comfy-core | PrimitiveInt | mode=0": 1,
+    "comfy-core | CLIPLoader | mode=0": 2,
+    "comfy-core | VAELoader | mode=0": 2,
+    "comfy-core | ComfyMathExpression | mode=0": 1,
+    "comfy-core | MiniMaxH3SigmaShift | mode=0": 1,
+    "comfy-core | PrimitiveFloat | mode=0": 1,
+    "comfy-core | UNETLoader | mode=0": 1,
+    "comfyui-kjnodes | ImageResizeKJv2 | mode=0": 2,
+    "comfy-core | ComfySwitchNode | mode=0": 6,
+    "comfy-core | GetImageSize | mode=0": 4,
+    "comfy-core | LTXVSeparateAVLatent | mode=0": 3,
+    "comfy-core | VAEDecode | mode=0": 2,
+    "comfy-core | ImageFromBatch | mode=0": 1,
+    "comfyui-videohelpersuite | VHS_VideoInfo | mode=0": 1,
+    "comfy-core | MiniMaxH3AddGuide | mode=0": 2,
+    "comfy-core | BasicGuider | mode=0": 1,
+    "comfyui-kjnodes | ModelPreviewOverrideKJ | mode=4": 2,
+    "kijai/ComfyUI-SolAttn_triton | SolAttnPatch | mode=4": 1,
+    "comfyui_fearnworksnodes | MiniMaxLowVRAMAttention | mode=4": 1,
+    "comfyui-kjnodes | MiniMaxChunkFeedForward | mode=4": 1,
+    "comfy-core | VAEDecodeAudio | mode=0": 1,
+    "comfy-core | SaveVideo | mode=0": 1,
+    "unidentified | MarkdownNote | mode=0": 2,
+    "comfy-core | CFGGuider | mode=0": 1,
+    "comfyui-kjnodes | SomethingToString | mode=0": 6,
+    "comfy-core | StringConcatenate | mode=0": 7,
+    "comfyui-kjnodes | AddLabel | mode=0": 4,
+    "comfy-core | RandomNoise | mode=0": 1,
+    "comfy-core | SamplerCustomAdvanced | mode=0": 2,
+    "comfy-core | PrimitiveBoolean | mode=0": 3,
+    "comfyui-videohelpersuite | VHS_VideoCombine | mode=0": 2,
+    "comfy-core | LTXVConcatAVLatent | mode=0": 1,
+    "comfy-core | MiniMaxH3ReferenceToVideo | mode=0": 2,
+    "comfy-core | TextGenerate | mode=0": 1,
+    "comfy-core | EmptyMiniMaxH3LatentAV | mode=0": 1,
+    "comfyui-kjnodes | ImageConcatMulti | mode=0": 2,
+    "comfy-core | ManualSigmas | mode=0": 2,
+    "comfy-core | ModelAttentionBackend | mode=0": 1,
+    "comfy-core | CreateVideo | mode=0": 1,
+    "comfy-core | LoadImage | mode=0": 1,
+    "LBH-123-AI/Comfyui_Minimax_h3_latent_Upscaler | MinimaxH3LatentUpscaler3D | mode=0": 1,
+    "comfy-core | LoraLoaderModelOnly | mode=0": 3,
+    "comfy-core | EmptyAudio | mode=0": 1,
+    "comfy-core | PreviewAny | mode=0": 2,
+    "comfy-core | KSamplerSelect | mode=0": 1,
+    "comfy-core | BasicScheduler | mode=0": 1,
+    "comfy-core | ResolutionSelector | mode=0": 2,
+    "comfyui-videohelpersuite | VHS_LoadVideoFFmpeg | mode=0": 1,
+    "comfy-core | ResizeImageMaskNode | mode=0": 1,
+    "comfyui-rmbg | BiRefNetRMBG | mode=0": 1
+  }
+}

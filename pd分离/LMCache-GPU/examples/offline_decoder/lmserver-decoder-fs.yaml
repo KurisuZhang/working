@@ -1,0 +1,27 @@
+# D 侧离线（解耦）decoder 配置 —— KV cache 直接读本地硬盘（fs:// 布局）
+# 与在线 lmserver-decoder-config.yaml 的差异：
+#   1. remote_url 从 mooncakestore://… 改为 fs://<CACHE_DIR>/kv_cache
+#      （CACHE_DIR 由 start_decoder_offline.sh 运行时替换）
+#   2. 删除 mooncake 专属 extra_config（metadata_server / master_server_address /
+#      protocol / device_name / global_segment_size / local_buffer_size 等）
+#      —— FSConnector 只需要目录存在
+#   3. 其余（chunk_size / hash 算法 / save_chunk_meta / first_rank_in_charge /
+#      use_exists_sync / enable_pd / pd_role）与在线完全一致，保证 key 与
+#      chunk 字节语义逐位一致
+chunk_size: 1024
+local_cpu: True     # 必须：RemoteBackend(FSConnector) 需要 LocalCPUBackend 作缓冲
+max_local_cpu_size: 8  # 8GB 本地 CPU 中转内存（本地盘读入 KV 用）
+
+# 注意：LMCache 的 URL 解析要求 host:port 字段存在（fs 后端本身不使用它），
+# 因此使用 fs://host:0<path> 形式（与 lmcache 官方测试一致），path 即缓存目录。
+remote_url: "fs://host:0{CACHE_DIR}/kv_cache"
+numa_mode: "auto"
+pre_caching_hash_algorithm: sha256_cbor_64bit
+
+extra_config:
+  first_rank_in_charge: true
+  use_exists_sync: true
+  save_chunk_meta: False  # 与导出端一致：文件内容 = chunk 原始字节（无 per-file 元数据）
+
+enable_pd: False
+pd_role: "receiver"

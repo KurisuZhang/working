@@ -1,0 +1,10 @@
+{
+  "template_commit": "7d8ed32f0bf6b8d52129976535422d6f518fe463",
+  "community_revision": "37d7d8b302ec4168ff30467c900c588db253cad9",
+  "assets": [
+    {"path": "workflows/upstream/01_h3_t2v.json", "url": "https://raw.githubusercontent.com/Comfy-Org/workflow_templates/7d8ed32f0bf6b8d52129976535422d6f518fe463/templates/video_minimax_h3_t2v.json", "sha256": "8a5eb23b0dd2df9e99b6f7af9684e770f188feca820d241364b729e01dedf3b6"},
+    {"path": "workflows/upstream/02_h3_i2v.json", "url": "https://raw.githubusercontent.com/Comfy-Org/workflow_templates/7d8ed32f0bf6b8d52129976535422d6f518fe463/templates/video_minimax_h3_i2v.json", "sha256": "34ee39544808fd3b0dc8de9df082940d4d41c3771beb80d3988c1ea5531cec0d"},
+    {"path": "workflows/upstream/03_h3_r2v.json", "url": "https://raw.githubusercontent.com/Comfy-Org/workflow_templates/7d8ed32f0bf6b8d52129976535422d6f518fe463/templates/video_minimax_h3_r2v.json", "sha256": "afeea99e9fd5a1456df348e0573e289c1243f2f28546fc95c1c963f808d61ddb"},
+    {"path": "workflows/upstream/04_bfs_character_swap_v1.1.json", "url": "https://huggingface.co/Alissonerdx/Minimax-H3-ComfyUI/resolve/37d7d8b302ec4168ff30467c900c588db253cad9/workflows/minimax_h3_character_swap_workflow_native_nodes_v1.1.json", "sha256": "cb674118f2f328d65204d7af8c437e0ef665a46a7bd9f7132c69b77e9aca90ec"}
+  ]
+}

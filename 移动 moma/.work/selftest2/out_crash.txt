@@ -1,0 +1,13 @@
+服务=http://127.0.0.1:18099  模型=m1
+镜像=vllm/vllm-openai-cpu:v0.30.0-arm64  端点=/v1/chat/completions
+场景=P-002 P-004  档位=2（1 8）  每档请求=并发×1
+每场景请求合计≈9（单档最少 8）  成功率下限=90%（0=不判）  档间冷却=0s  探活=1
+输出目录=/Users/lin/Desktop/未命名文件夹 3/.work/selftest2/perf-raw-20261109-101755
+
+[10:17:55] P-002 conc=1    prompts=8     in=4096   out=1024  ds=random
+   -> 无结果 JSON，整档疑似崩溃，拐点=1，停止上爬
+[10:17:55] P-004 conc=1    prompts=8     in=40960  out=200   ds=random
+   -> 无结果 JSON，整档疑似崩溃，拐点=1，停止上爬
+
+采集完成：/Users/lin/Desktop/未命名文件夹 3/.work/selftest2/perf-raw-20261109-101755
+原始数据 = /Users/lin/Desktop/未命名文件夹 3/.work/selftest2/perf-raw-20261109-101755/P-00x/*.json（vllm 原生指标）+ *.log / *.console（命令行与日志）

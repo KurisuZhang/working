@@ -1,0 +1,14 @@
+[Unit]
+Description=ParaGateway node watchdog (stop Web when local API is unhealthy)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=PARAGATEWAY_DIR=__PARAGATEWAY_DIR__
+ExecStart=/bin/bash __PARAGATEWAY_DIR__/conf/watchdog.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

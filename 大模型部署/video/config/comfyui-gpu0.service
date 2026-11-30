@@ -1,0 +1,25 @@
+[Unit]
+Description=ComfyUI GPU 0 behind APISIX
+Wants=network-online.target
+After=network-online.target
+RequiresMountsFor=/data/video-ai
+ConditionPathIsMountPoint=/data
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/data/video-ai/ComfyUI
+Environment=CUDA_VISIBLE_DEVICES=0
+Environment=PYTHONUNBUFFERED=1
+ExecStartPre=/usr/bin/mkdir -p /data/video-ai/instances/gpu0/input /data/video-ai/instances/gpu0/output /data/video-ai/instances/gpu0/temp /data/video-ai/instances/gpu0/user
+ExecStart=/data/video-ai/miniforge3/envs/video-h3/bin/python /data/video-ai/ComfyUI/main.py --listen 10.157.64.11 --port 8188 --models-directory /data/video-ai/models --input-directory /data/video-ai/instances/gpu0/input --output-directory /data/video-ai/instances/gpu0/output --temp-directory /data/video-ai/instances/gpu0 --user-directory /data/video-ai/instances/gpu0/user
+Restart=on-failure
+RestartSec=10
+KillSignal=SIGINT
+TimeoutStopSec=90
+UMask=0077
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

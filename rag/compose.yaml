@@ -1,0 +1,107 @@
+name: rag
+
+x-tei: &tei
+  image: m.daocloud.io/ghcr.io/huggingface/text-embeddings-inference:turing-1.9
+  restart: unless-stopped
+  environment:
+    USE_FLASH_ATTENTION: "False"
+    AUTO_TRUNCATE: "true"
+  healthcheck:
+    test: ["CMD", "curl", "-fsS", "http://localhost:80/health"]
+    interval: 10s
+    timeout: 5s
+    retries: 12
+    start_period: 60s
+
+services:
+  etcd:
+    image: m.daocloud.io/quay.io/coreos/etcd:v3.5.25
+    restart: unless-stopped
+    command:
+      - etcd
+      - --advertise-client-urls=http://etcd:2379
+      - --listen-client-urls=http://0.0.0.0:2379
+      - --data-dir=/etcd
+    environment:
+      ETCD_AUTO_COMPACTION_MODE: revision
+      ETCD_AUTO_COMPACTION_RETENTION: "1000"
+      ETCD_QUOTA_BACKEND_BYTES: "4294967296"
+      ETCD_SNAPSHOT_COUNT: "50000"
+    volumes:
+      - ./storage/etcd:/etcd
+    healthcheck:
+      test: ["CMD", "etcdctl", "endpoint", "health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  minio:
+    image: m.daocloud.io/docker.io/milvusdb/minio:RELEASE.2024-12-18T13-15-44Z
+    restart: unless-stopped
+    command: ["minio", "server", "/minio_data"]
+    environment:
+      MINIO_ROOT_USER: ragminio
+      MINIO_ROOT_PASSWORD: ${RAG_MINIO_PASSWORD:?missing RAG_MINIO_PASSWORD}
+    volumes:
+      - ./storage/minio:/minio_data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  milvus:
+    image: m.daocloud.io/docker.io/milvusdb/milvus:v2.6.26
+    restart: unless-stopped
+    command: ["milvus", "run", "standalone"]
+    security_opt: ["seccomp:unconfined"]
+    depends_on:
+      etcd: {condition: service_healthy}
+      minio: {condition: service_healthy}
+    environment:
+      ETCD_ENDPOINTS: etcd:2379
+      MINIO_ADDRESS: minio:9000
+      MINIO_REGION: us-east-1
+      MINIO_ACCESS_KEY_ID: ragminio
+      MINIO_SECRET_ACCESS_KEY: ${RAG_MINIO_PASSWORD:?missing RAG_MINIO_PASSWORD}
+    volumes:
+      - ./storage/milvus:/var/lib/milvus
+    ports:
+      - "0.0.0.0:19530:19530"
+      - "127.0.0.1:9091:9091"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9091/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 90s
+
+  embedding:
+    <<: *tei
+    command: ["--model-id", "/model", "--port", "80", "--dtype", "float16", "--pooling", "cls",
+              "--max-batch-tokens", "1024", "--max-batch-requests", "4", "--tokenization-workers", "4"]
+    volumes:
+      - ./models/bge-m3:/model:ro
+    ports: ["0.0.0.0:8081:80"]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["GPU-590f5c22-2eda-d5be-5d2f-41134c1d55f5"]
+              capabilities: [gpu]
+
+  reranker:
+    <<: *tei
+    command: ["--model-id", "/model", "--port", "80", "--dtype", "float16",
+              "--max-batch-tokens", "1024", "--max-batch-requests", "4", "--tokenization-workers", "4"]
+    volumes:
+      - ./models/bge-reranker-large:/model:ro
+    ports: ["0.0.0.0:8082:80"]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["GPU-a4996e6f-7e8a-a83d-652a-45eaa7f3947f"]
+              capabilities: [gpu]

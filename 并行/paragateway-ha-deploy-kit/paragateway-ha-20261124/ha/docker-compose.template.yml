@@ -1,0 +1,156 @@
+# ParaGateway 双机 HA —— compose 模板（由 deploy.sh 渲染为各节点上的 docker-compose.yml）
+#
+# 同一份模板按角色渲染：
+#   ROLE=master  → 本机跑 PostgreSQL 主库 + Redis 主库 + Web + API（+ HAProxy）
+#   ROLE=standby → 本机跑 PostgreSQL 从库 + Redis 从库（复制，平时不承载流量）+ Web + API
+#
+# 重要：两个节点的 API/Web 都连【节点1 的主库】，节点2 本地的从库只是故障切换的候补。
+# 原因：API 启动时要执行数据库迁移和种子数据写入（Program.cs: MigrateAsync + Seed），
+#       连只读从库会直接启动失败。节点1 故障后由 failover.sh 人工切换，再把节点2 的应用指向本地。
+#
+# 所有 __XXX__ 占位符由 deploy.sh 替换；密码等敏感值放在同目录 .env（600）里通过 ${VAR} 引用。
+#
+# 端口约定（宿主机）：
+#   8000 Web（HAProxy 的后端）     5000 API（本机排障用）    5432 PostgreSQL    6379 Redis
+#   8080 HAProxy 入口（仅 LB 节点）  8404 HAProxy 统计页（仅本机 127.0.0.1）
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "50m"
+    max-file: "5"
+
+services:
+
+  # ───────────────── PostgreSQL ─────────────────
+  postgres:
+    image: postgres:18
+    container_name: paragateway-postgres
+    restart: unless-stopped
+    logging: *default-logging
+    # 官方镜像不会自动加载 /etc/postgresql 下的文件，必须用 -c 显式指定。
+    # 这里只传「文件位置」；具体参数在挂载的 conf 文件里。
+    command:
+      - -c
+      - config_file=/etc/postgresql/postgresql.conf
+      - -c
+      - hba_file=/etc/postgresql/pg_hba.conf
+    environment:
+      POSTGRES_USER: ${PG_USER}
+      POSTGRES_PASSWORD: ${PG_PASSWORD}
+      POSTGRES_DB: ${PG_DATABASE}
+      # PG 18 官方镜像默认 PGDATA=/var/lib/postgresql/18/docker（不再是 .../data）；显式写出以免漂移
+      PGDATA: /var/lib/postgresql/18/docker
+      REPLICATION_PASSWORD: ${REPLICATION_PASSWORD}
+    ports:
+      - "${NODE_BIND:-0.0.0.0}:5432:5432"
+    volumes:
+      - ${DATA_DIR}/postgres:/var/lib/postgresql
+      - ${CONF_DIR}/postgresql/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+      - ${CONF_DIR}/postgresql/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+      - ${CONF_DIR}/postgresql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PG_USER} -d ${PG_DATABASE}"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+    networks: [paragateway]
+
+  # ───────────────── Redis ─────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: paragateway-redis
+    restart: unless-stopped
+    logging: *default-logging
+    command: __REDIS_COMMAND__
+    ports:
+      - "${NODE_BIND:-0.0.0.0}:6379:6379"
+    volumes:
+      - ${DATA_DIR}/redis:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a ${REDIS_PASSWORD} --no-auth-warning ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    networks: [paragateway]
+
+  # ───────────────── API ─────────────────
+  api:
+    image: modelapi-api:${APP_TAG}
+    container_name: paragateway-api
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:5000
+      # 两个节点都连主库（见文件头说明）。__PG_HOST__ / __REDIS_HOST__ 由 deploy.sh 按角色填：
+      #   master  → postgres / redis（docker 网络内的容器名）
+      #   standby → __MASTER_IP__（宿主机映射端口）
+      ConnectionStrings__DefaultConnection: >-
+        Host=__PG_HOST__;Port=5432;Database=${PG_DATABASE};Username=${PG_USER};Password=${PG_PASSWORD}
+      ConnectionStrings__Redis: __REDIS_HOST__:6379,password=${REDIS_PASSWORD}
+      Jwt__Key: ${JWT_KEY}
+      Jwt__Issuer: ModelApiDispatchCenter
+      Jwt__Audience: ModelApiDispatchCenter.Client
+      Jwt__ExpiresMinutes: 120
+      # entrypoint.sh 的分区脚本用这套变量
+      PGHOST: __PG_HOST__
+      PGPORT: "5432"
+      PGUSER: ${PG_USER}
+      PGPASSWORD: ${PG_PASSWORD}
+      PGDATABASE: ${PG_DATABASE}
+      License__LicensePath: /app/config/license.lic
+      License__SkipValidation: "${LICENSE_SKIP_VALIDATION:-false}"
+      Platform__GatewayBaseUrl: ${PUBLIC_BASE_URL}
+      Platform__Name: ${PLATFORM_NAME}
+      Platform__ShortName: ${PLATFORM_NAME}
+    ports:
+      # 必须映射到宿主机：HAProxy 的探活、节点看门狗、部署脚本都通过 127.0.0.1:5000 探测 /health
+      - "${NODE_BIND:-0.0.0.0}:5000:5000"
+    volumes:
+      - ${CONF_DIR}/app:/app/config:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks: [paragateway]
+
+  # ───────────────── Web（Blazor Server + YARP 反代 /v1 /api）─────────────────
+  web:
+    image: modelapi-web:${APP_TAG}
+    container_name: paragateway-web
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8000
+      ApiBaseUrl: http://api:5000/
+      Platform__GatewayBaseUrl: ${PUBLIC_BASE_URL}
+    ports:
+      - "${NODE_BIND:-0.0.0.0}:8000:8000"
+    volumes:
+      # ASP.NET DataProtection 密钥默认存在容器内，重建即丢；持久化后用户登录态不会因容器重启而失效
+      - ${DATA_DIR}/web-keys:/app/.aspnet/DataProtection-Keys
+    depends_on:
+      - api
+    networks: [paragateway]
+
+  # ───────────────── HAProxy（仅 LB 节点渲染此段）─────────────────
+  haproxy:
+    image: haproxy:3.2-alpine
+    container_name: paragateway-haproxy
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      - "${LB_BIND:-0.0.0.0}:${LB_PORT}:8080"
+      - "127.0.0.1:8404:8404"
+    volumes:
+      - ${CONF_DIR}/haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    networks: [paragateway]
+
+networks:
+  paragateway:
+    name: paragateway
+    driver: bridge

@@ -1,0 +1,12 @@
+{
+  "enable_websocket": true,
+  "plugins": {
+    "basic-auth": {
+      "hide_credentials": true
+    },
+    "consumer-restriction": {
+      "type": "consumer_name",
+      "whitelist": ["h3-comfyui-user"]
+    }
+  }
+}

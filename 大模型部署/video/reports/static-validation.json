@@ -1,0 +1,43 @@
+{
+  "scope": "local static checks only; no GPU generation",
+  "assets": [
+    {
+      "path": "workflows/upstream/01_h3_t2v.json",
+      "hash_matches": true,
+      "errors": []
+    },
+    {
+      "path": "workflows/upstream/02_h3_i2v.json",
+      "hash_matches": true,
+      "errors": []
+    },
+    {
+      "path": "workflows/upstream/03_h3_r2v.json",
+      "hash_matches": true,
+      "errors": []
+    },
+    {
+      "path": "workflows/upstream/04_bfs_character_swap_v1.1.json",
+      "hash_matches": true,
+      "errors": []
+    }
+  ],
+  "learning": [
+    {
+      "path": "workflows/learning/01_h3_t2v.json",
+      "errors": []
+    },
+    {
+      "path": "workflows/learning/02_h3_i2v.json",
+      "errors": []
+    },
+    {
+      "path": "workflows/learning/03_h3_character_reference.json",
+      "errors": []
+    },
+    {
+      "path": "workflows/learning/04_h3_multi_image_reference.json",
+      "errors": []
+    }
+  ]
+}

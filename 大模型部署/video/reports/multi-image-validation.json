@@ -1,0 +1,35 @@
+{
+  "date": "2026-10-27",
+  "file": "workflows/learning/04_h3_multi_image_reference.json",
+  "scope": "static only; browser import, node registration and GPU generation untested",
+  "sha256": "cc2bd9e847336c878452ef260c176c5d8b19c7121fc601a9e4a8a1ad41504e5d",
+  "source": "workflows/upstream/03_h3_r2v.json",
+  "source_sha256": "afeea99e9fd5a1456df348e0573e289c1243f2f28546fc95c1c963f808d61ddb",
+  "image_mapping": [
+    {
+      "tag": "<Picture 1>",
+      "input": "ref_images.ref_image_0",
+      "node_id": 137
+    },
+    {
+      "tag": "<Picture 2>",
+      "input": "ref_images.ref_image_1",
+      "node_id": 139
+    },
+    {
+      "tag": "<Picture 3>",
+      "input": "ref_images.ref_image_2",
+      "node_id": 147
+    }
+  ],
+  "graph_errors": [],
+  "checks": {
+    "three_connected_images": true,
+    "no_video_or_audio_reference": true,
+    "linked_prompt_uses_all_three_pictures": true,
+    "original_model_sampling_decode_nodes_unchanged": true,
+    "all_upstream_hashes_unchanged": true,
+    "duration_seconds": 5,
+    "turbo_enabled": false
+  }
+}

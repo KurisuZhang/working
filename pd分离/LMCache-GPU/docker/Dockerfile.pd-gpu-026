@@ -1,0 +1,340 @@
+# ============================================================================
+# H200(NVIDIA GPU) 侧 PD 分离镜像 —— D 侧(Decode)，vLLM 0.26
+#   镜像名 : vllm/vllm-openai-pd:v0.26.0-cu129
+#   基线   : vllm/vllm-openai:v0.26.0-cu129
+#           Ubuntu 22.04 / Python 3.12 / torch 2.11.0+cu129 / transformers 5.14.1
+#
+# 构建（在 LMCache / LMCache-GPU / LMCache-TPU / vLLM 同级目录执行，
+#       构建上下文 = 该目录；在 H200 上【离线】构建，全程不联网）：
+#   DOCKER_BUILDKIT=0 docker build -f LMCache-GPU/docker/Dockerfile.pd-gpu-026 \
+#       -t vllm/vllm-openai-pd:v0.26.0-cu129 .
+#
+#   * 必须 DOCKER_BUILDKIT=0（经典构建器）：基线镜像是 docker load 进来的，
+#     没有 registry manifest 摘要，BuildKit 会强制重拉 ~11GB。
+#   * 离线三件套：apt 依赖 vendored（thirdparty/pd/debs/，dpkg -i）、
+#     pip 依赖 vendored（thirdparty/pd/wheels/，--no-index --find-links）、
+#     lmcache 从源码构建 —— 全程不需要网络。
+#
+# 与 0.19 版（同目录 Dockerfile.pd-gpu）的差异：
+#   1) torch 2.10.0 -> 2.11.0：lmcache CUDA 扩展按 2.11 重新源码构建
+#   2) transformers 4.57.6 -> 5.14.1：原生支持 glm_moe_dsa 与 TokenizersBackend，
+#      【不需要】官方 GLM overlay（那套是给 4.57.6 写的，不能套用）
+#   3) connector 构造契约：0.26 的 KVConnectorBase_V1 要求必填 kv_cache_config
+#      （factory 按 connector_cls(config, role, kv_cache_config) 实例化），
+#      lmcache_gpu 的 __init__ 已改为可选第三参并透传（0.19/0.26 双兼容）
+#   4) 基线已自带 libibverbs1+providers 39.0-1 / setuptools / setuptools_scm /
+#      ninja / msgpack / pytest / google-cloud-bigtable / otel-prometheus，
+#      只补 wheel / grpcio-tools / grpcio-observability 三个 pip 包
+#   5) ip/ss/ibv_devinfo/librdmacm 用 vendored deb 离线安装
+#      （start_decoder_rdma.sh 依赖 `ip addr show ibp25s0`）
+#
+# ============================================================================
+
+ARG BASE_IMAGE=vllm/vllm-openai:v0.26.0-cu129
+FROM ${BASE_IMAGE} AS runtime
+
+ARG LMCACHE_VERSION=0.5.6
+ARG MOONCAKE_VERSION=0.3.14
+# 只编译 H200(sm_90) 的 kernel；需要 B200(sm_100) 时改成 "9.0 10.0"
+ARG TARGET_CUDA_ARCH=9.0
+# nvcc 并发度：单个 .cu 峰值 ~3 GiB，MAX_JOBS * 3 GiB 不要超过构建机内存
+ARG MAX_JOBS=16
+ARG NVCC_THREADS=4
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_NO_CACHE_DIR=1 \
+    TORCH_CUDA_ARCH_LIST=${TARGET_CUDA_ARCH} \
+    LMCACHE_LOG_LEVEL=INFO \
+    VLLM_LOGGING_LEVEL=INFO
+
+# ---------------------------------------------------------------------------
+# 1) RDMA / 网络工具（vendored deb，离线 dpkg 安装）
+#    iproute2(ip/ss)：start_decoder_rdma.sh 用 `ip addr show ibp25s0` 校验
+#    RDMA IP；ibverbs-utils(ibv_devinfo/ibv_devices)、librdmacm1：mooncake RC /
+#    排查用。闭包来自 Ubuntu 22.04（ibverbs-utils/librdmacm1 均为 39.0-1，与
+#    基线自带的 rdma-core 39.0-1 同版本）；闭包里没有 libibverbs1 ——
+#    基线已自带且版本一致，不允许覆盖。
+# ---------------------------------------------------------------------------
+COPY thirdparty/pd/debs/ /opt/pd-debs/
+RUN dpkg -i /opt/pd-debs/*.deb \
+    && rm -rf /opt/pd-debs \
+    && command -v ip >/dev/null \
+    && command -v ibv_devinfo >/dev/null \
+    && echo "iproute2 / ibverbs-utils OK"
+
+# ---------------------------------------------------------------------------
+# 2) Python 依赖（vendored wheel，--no-index 离线安装）
+#    基线缺：wheel（setuptools 打包用）、grpcio-tools（lmcache setup.py 的
+#    build_py 现场生成 gRPC stub）、grpcio-observability（lmcache 声明的依赖）。
+#    --no-deps：镜像内 grpcio 1.83.0 / protobuf 6.33.6 已满足，绝不许动。
+# ---------------------------------------------------------------------------
+COPY thirdparty/pd/wheels/wheel-*.whl \
+     thirdparty/pd/wheels/grpcio_tools-*.whl \
+     thirdparty/pd/wheels/grpcio_observability-*.whl \
+     /opt/pd-wheels/
+RUN pip install --no-cache-dir --no-index --find-links=/opt/pd-wheels --no-deps \
+        wheel grpcio-tools grpcio-observability \
+    && rm -rf /opt/pd-wheels \
+    && python3 -c "import grpc_tools.protoc, grpc_observability; print('pip deps OK')"
+
+# ---------------------------------------------------------------------------
+# 3) CUDA 头文件补齐
+#    基线 /usr/local/cuda/include 缺 cusparse.h 等（它们在 pip 包
+#    nvidia/*/include 下），否则 lmcache CUDA 扩展编译报
+#    fatal error: cusparse.h: No such file or directory。
+#    做法：软链过去，已存在的 toolkit 头文件不覆盖。
+# ---------------------------------------------------------------------------
+RUN set -eux; \
+    CUDA_INC=/usr/local/cuda/include; \
+    for dir in /usr/local/lib/python3.12/dist-packages/nvidia/*/include; do \
+        [ -d "$dir" ] || continue; \
+        for h in "$dir"/*.h; do \
+            [ -e "$h" ] || continue; \
+            target="$CUDA_INC/$(basename "$h")"; \
+            if [ ! -e "$target" ]; then ln -s "$h" "$target"; fi; \
+        done; \
+    done; \
+    ls -l "$CUDA_INC/cusparse.h" "$CUDA_INC/cublas_v2.h" "$CUDA_INC/cuda_runtime.h"
+
+# ---------------------------------------------------------------------------
+# 4) lmcache 0.5.6 —— 源码构建（关键：--no-build-isolation 链接镜像内 torch
+#    2.11.0+cu129；预编译 wheel 的 ABI 全部不匹配，唯一可行方式）。
+#    非 editable 安装：编译产物落在 site-packages，宿主机把源码目录挂到
+#    /workspace/LMCache 时不会遮蔽已编译的 cuda_ops.so。
+#    SETUPTOOLS_SCM_PRETEND_VERSION：上下文里没有 .git（.dockerignore 排除）。
+#    会替换基线预装的 lmcache 0.5.2。
+# ---------------------------------------------------------------------------
+COPY LMCache/ /workspace/LMCache/
+RUN cd /workspace/LMCache \
+    && rm -rf build dist *.egg-info \
+    && LMCACHE_CUDA_MAJOR=12 \
+       SETUPTOOLS_SCM_PRETEND_VERSION=${LMCACHE_VERSION} \
+       MAX_JOBS=${MAX_JOBS} \
+       NVCC_THREADS=${NVCC_THREADS} \
+       pip install . --no-build-isolation --no-deps \
+    && python3 -c "import lmcache.cuda_ops; print('lmcache.cuda_ops OK')" \
+    && python3 -c "import importlib.metadata as m; print('lmcache', m.version('lmcache'))"
+
+# ---------------------------------------------------------------------------
+# 5) lmcache_gpu 0.1.0 —— D 侧 connector（纯 Python，editable）
+#    editable + 运行时挂载宿主仓库 ⇒【改 connector 代码不需要重建镜像】。
+#    依赖 connector __init__ 的 kv_cache_config 可选参（0.26 构造契约）。
+# ---------------------------------------------------------------------------
+COPY LMCache-GPU/ /workspace/LMCache-GPU/
+RUN cd /workspace/LMCache-GPU \
+    && rm -rf build dist *.egg-info \
+    && pip install -e . --no-build-isolation --no-deps \
+    && python3 -c "import lmcache_gpu; print('lmcache_gpu OK')"
+
+# ---------------------------------------------------------------------------
+# 6) mooncake-transfer-engine 0.3.14（CUDA 变体，离线 wheel）
+#    引擎 .so 链接 libcuda.so.1（宿主驱动提供），构建机上没有驱动，
+#    因此只校验"除 libcuda.so.1 外无缺失依赖"，import 校验在 H200 上跑
+#    （/workspace/verify-pd-gpu.sh）。
+# ---------------------------------------------------------------------------
+COPY thirdparty/pd/wheels/mooncake_transfer_engine-${MOONCAKE_VERSION}-cp312-cp312-manylinux_2_28_x86_64.whl /opt/pd-wheels/
+RUN pip install --no-cache-dir --no-deps \
+        /opt/pd-wheels/mooncake_transfer_engine-${MOONCAKE_VERSION}-cp312-cp312-manylinux_2_28_x86_64.whl \
+    && rm -rf /opt/pd-wheels \
+    && python3 -c "import importlib.metadata as m; print('mooncake-transfer-engine', m.version('mooncake-transfer-engine'))" \
+    && so=$(ls /usr/local/lib/python3.12/dist-packages/mooncake/*.so | head -1) \
+    && echo "mooncake engine so: $so" \
+    && missing=$(ldd "$so" | grep "not found" | grep -v "libcuda.so.1" || true) \
+    && if [ -n "$missing" ]; then echo "unexpected missing libs:"; echo "$missing"; exit 1; fi
+
+# ---------------------------------------------------------------------------
+# 7) PD 分离启停脚本与配置（来自 LMCache-TPU/examples/hetero），以及运行时
+#    自检脚本 verify-pd-gpu.sh（内嵌，仓库里不单独放文件）。
+# ---------------------------------------------------------------------------
+COPY LMCache-TPU/examples/hetero/ /workspace/LMCache-TPU/examples/hetero/
+RUN cat > /workspace/verify-pd-gpu.sh <<'VERIFY_EOF'
+#!/bin/bash
+# H200 (NVIDIA GPU) 侧 PD 分离镜像 —— 运行时自检
+#
+# 用法（在 H200 宿主机上）：
+#   docker run --runtime nvidia --gpus all --privileged -td --net host \
+#     --name pd-d-check --entrypoint /bin/bash \
+#     vllm/vllm-openai-pd:v0.19.0 -c 'sleep infinity'
+#   docker exec pd-d-check bash /workspace/verify-pd-gpu.sh
+#
+# 检查项：GPU / torch / CUDA 扩展 / mooncake 引擎 / RDMA 设备 / PD 脚本
+set -uo pipefail
+
+fail=0
+ok()   { echo "  [ OK ] $*"; }
+bad()  { echo "  [FAIL] $*"; fail=1; }
+
+echo "========================================"
+echo " PD D-side (H200) 镜像自检"
+echo "========================================"
+
+echo "[1] GPU / CUDA"
+if command -v nvidia-smi >/dev/null 2>&1; then
+    nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv || bad "nvidia-smi 执行失败"
+else
+    bad "容器内没有 nvidia-smi（启动时是否加了 --runtime nvidia --gpus all？）"
+fi
+
+echo "[2] Python 包版本"
+python3 - <<'PY'
+import importlib.metadata as m
+import sys
+
+ok = True
+expect = {
+    "vllm": "0.26.0",
+    "lmcache": "0.5.6",
+    "lmcache-gpu": "0.1.0",
+    "mooncake-transfer-engine": "0.3.14",
+}
+for name, want in expect.items():
+    try:
+        got = m.version(name)
+    except Exception as e:  # noqa: BLE001
+        print(f"  [FAIL] {name}: {e}")
+        ok = False
+        continue
+    flag = "OK  " if got == want else "FAIL"
+    if got != want:
+        ok = False
+    print(f"  [{flag}] {name}: {got} (期望 {want})")
+
+try:
+    import torch
+    print(f"  [ OK ] torch: {torch.__version__} (cuda {torch.version.cuda})")
+    print(f"  [ OK ] torch.cuda.device_count(): {torch.cuda.device_count()}")
+except Exception as e:  # noqa: BLE001
+    print(f"  [FAIL] torch: {e}")
+    ok = False
+
+try:
+    import transformers
+    v = transformers.__version__
+    flag = "OK  " if v.startswith("5.") else "FAIL"
+    if not v.startswith("5."):
+        ok = False
+    print(f"  [{flag}] transformers: {v} (0.26 基线为 transformers 5.x)")
+except Exception as e:  # noqa: BLE001
+    print(f"  [FAIL] transformers: {e}")
+    ok = False
+
+sys.exit(0 if ok else 1)
+PY
+[ $? -ne 0 ] && fail=1
+
+echo "[3] LMCache 原生/CUDA 扩展"
+for mod in lmcache.lmcache_native lmcache.cuda_ops lmcache_gpu; do
+    if python3 -c "import ${mod}" 2>/dev/null; then
+        ok "import ${mod}"
+    else
+        bad "import ${mod} 失败"
+    fi
+done
+if python3 -c "
+from lmcache_gpu.integration.vllm.lmcache_gpu_connector_v1 import LMCacheGpuConnectorV1Dynamic
+print('connector:', LMCacheGpuConnectorV1Dynamic.__name__)
+" 2>/dev/null; then
+    ok "D 侧 connector 可导入"
+else
+    bad "D 侧 connector 导入失败"
+fi
+
+echo "[4] Mooncake 引擎（需要宿主驱动）"
+if python3 -c "
+from mooncake.engine import TransferEngine
+from mooncake.store import MooncakeDistributedStore
+print('mooncake engine + store OK')
+" 2>/dev/null; then
+    ok "mooncake.engine / mooncake.store"
+else
+    bad "mooncake 导入失败（检查 NVIDIA 驱动是否挂进容器：--runtime nvidia --gpus all --privileged）"
+fi
+
+echo "[5] RDMA 设备"
+if command -v ibv_devices >/dev/null 2>&1; then
+    ibv_devices || bad "ibv_devices 执行失败"
+else
+    echo "  [WARN] 容器内没有 ibv_devinfo/ibv_devices（装 rdma-core 后可用）"
+fi
+if command -v ibv_devinfo >/dev/null 2>&1; then
+    ibv_devinfo 2>/dev/null | grep -E "hca_id|device" | head -8
+fi
+
+echo "[6] PD 启停脚本"
+for f in /workspace/LMCache-TPU/examples/hetero/start_decoder_rdma.sh \
+         /workspace/LMCache-TPU/examples/hetero/start_lmcache_node.sh \
+         /workspace/LMCache-TPU/examples/hetero/configs/lmserver-decoder-config.yaml; do
+    if [ -f "$f" ]; then ok "$f"; else bad "缺少 $f"; fi
+done
+
+echo "[7] vLLM 启动参数可用性"
+if python3 -c "from vllm.config import KVTransferConfig; print('KVTransferConfig OK')" 2>/dev/null; then
+    ok "vllm.config.KVTransferConfig"
+else
+    bad "vllm.config 导入失败"
+fi
+
+echo "========================================"
+if [ "$fail" -eq 0 ]; then
+    echo " 自检全部通过"
+else
+    echo " 自检存在失败项，见上面 [FAIL]"
+fi
+echo "========================================"
+exit $fail
+
+VERIFY_EOF
+RUN chmod +x /workspace/verify-pd-gpu.sh /workspace/LMCache-TPU/examples/hetero/*.sh
+
+# ---------------------------------------------------------------------------
+# 8) 构建自检：PD 依赖齐全、GLM 原生支持、connector 契约满足 0.26、
+#    且没有破坏 vLLM 依赖树
+# ---------------------------------------------------------------------------
+RUN python3 - <<'PY'
+import importlib.metadata as m
+import inspect
+
+import torch
+import transformers
+import vllm
+
+print("vllm        :", vllm.__version__)
+print("torch       :", torch.__version__)
+print("transformers:", transformers.__version__)
+print("lmcache     :", m.version("lmcache"))
+print("lmcache-gpu :", m.version("lmcache-gpu"))
+print("mooncake    :", m.version("mooncake-transfer-engine"))
+
+# GLM-5：transformers 5.14.1 原生支持（本镜像不带 GLM overlay）
+from transformers.models.auto.configuration_auto import CONFIG_MAPPING_NAMES
+
+assert "glm_moe_dsa" in CONFIG_MAPPING_NAMES, "glm_moe_dsa 不在 transformers CONFIG_MAPPING"
+assert hasattr(transformers, "TokenizersBackend"), "TokenizersBackend 不可用"
+print("glm_moe_dsa / TokenizersBackend: native OK")
+
+import lmcache.cuda_ops  # noqa: F401  CUDA 扩展必须可用
+import lmcache.lmcache_native  # noqa: F401  native 扩展必须可用
+import lmcache_gpu  # noqa: F401
+
+from lmcache_gpu.integration.vllm.lmcache_gpu_connector_v1 import (  # noqa: F401
+    LMCacheGpuConnectorV1Dynamic,
+)
+
+sig = inspect.signature(LMCacheGpuConnectorV1Dynamic.__init__)
+assert "kv_cache_config" in sig.parameters, (
+    "connector __init__ 缺 kv_cache_config（vLLM 0.26 的 factory 按 "
+    "connector_cls(config, role, kv_cache_config) 实例化，必填）"
+)
+print("connector __init__:", str(sig))
+
+print("=== PD D-side 0.26 self-check PASSED ===")
+PY
+
+WORKDIR /workspace
+
+# 覆盖基线的 `vllm serve` entrypoint：容器保持运行，用 docker exec 进容器
+# 跑 start_decoder_rdma.sh（与 0.19 版镜像的用法一致）。
+ENTRYPOINT []
+CMD ["sleep", "infinity"]

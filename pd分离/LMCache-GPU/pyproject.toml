@@ -1,0 +1,61 @@
+[build-system]
+requires = [
+    "setuptools>=61.0",
+    "torch",
+    "wheel"
+]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lmcache-gpu"
+version = "0.1.0"
+authors = [
+    { name = "LMCache Team", email = "lmcacheteam@gmail.com" },
+]
+license = "Apache-2.0"
+readme = "README.md"
+description = "LMCache Heterogeneous PD support for NVIDIA GPU (Decode side)"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Operating System :: POSIX :: Linux",
+    "Environment :: GPU",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: Implementation :: CPython",
+]
+requires-python = ">=3.10,<3.14"
+dependencies = [
+    "lmcache",
+    "torch",
+    "msgpack>=1.1.2",
+    "msgspec>=0.19.0",
+]
+
+[project.urls]
+homepage = "https://docs.lmcache.ai"
+
+[tool.setuptools.packages.find]
+where = [""]
+include = ["lmcache_gpu", "lmcache_gpu*"]
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F",
+    "B",
+]
+ignore = [
+    "F405", "F403",
+    "E731",
+    "B007",
+]
+
+[tool.ruff.lint.isort]
+from-first = true

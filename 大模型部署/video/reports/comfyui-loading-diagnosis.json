@@ -1,0 +1,140 @@
+{
+  "date": "2026-10-28",
+  "scope": "User-authorized read-only browser inspection via existing localhost tunnel; no SSH login, server configuration change, browser configuration change or inference submission.",
+  "origin": "http://127.0.0.1:18188",
+  "page_observation": "Loading ComfyUI; application canvas did not become available during observation.",
+  "console_errors_captured": [],
+  "resources": [
+    {
+      "path": "/assets/vendor-tiptap-hsLNqOJQ.js",
+      "http_status": 200,
+      "content_length_bytes": 452969,
+      "encoded_transfer_bytes": 453241,
+      "content_encoding_header_observed": false,
+      "request_time_monotonic": 99564.798783,
+      "completion_time_monotonic": 99679.044575,
+      "request_to_completion_seconds": 114.245792
+    },
+    {
+      "path": "/assets/main-quutincS.js",
+      "http_status": 200,
+      "content_length_bytes": 26391,
+      "encoded_transfer_bytes": 26661,
+      "content_encoding_header_observed": false,
+      "request_time_monotonic": 99806.632022,
+      "completion_time_monotonic": 99824.008618,
+      "request_to_completion_seconds": 17.376596
+    },
+    {
+      "path": "/assets/vendor-other-CaaUC6Qe.css",
+      "http_status": 200,
+      "content_length_bytes": 12112,
+      "encoded_transfer_bytes": 12375,
+      "content_encoding_header_observed": false,
+      "request_time_monotonic": 99806.652889,
+      "completion_time_monotonic": 99833.304986,
+      "request_to_completion_seconds": 26.652097
+    }
+  ],
+  "interpretation": "Frontend resource loading was very slow. Durations include scheduling/waiting and transfer under concurrent page loading; they are not isolated bandwidth measurements. The specific limiting hop or server component is undetermined. No captured console errors does not prove scripts are error-free, because many had not loaded.",
+  "screenshot": "reports/comfyui-loading-2026-10-28.png",
+  "cleanup": "Temporary agent browser tab no longer present; tab inventory empty after interrupted turn.",
+  "proposed_alternative": "GPU binds to 10.157.64.11:8188 (or 0.0.0.0:8188). Local computer runs a single SSH connection to nd@211.143.159.218:8224 with -L 127.0.0.1:18188:10.157.64.11:8188. Not applied or tested.",
+  "ssh_compression": "Optional -C for text-resource transfer, not applied or benchmarked.",
+  "followup_single_hop": {
+    "date": "2026-10-28",
+    "route": "User reports switching to single-hop forwarding; SSH process configuration not independently inspected.",
+    "page": "Loading ComfyUI",
+    "console_errors_captured": [],
+    "observed_resources": [
+      {
+        "url": "http://127.0.0.1:18188/assets/main-quutincS.js",
+        "status": 200,
+        "content_length_bytes": "26391",
+        "completed": true,
+        "request_to_completion_seconds": 8.701284
+      },
+      {
+        "url": "http://127.0.0.1:18188/assets/vendor-zod-VVDcHmp2.js",
+        "status": 200,
+        "content_length_bytes": "65386",
+        "completed": true,
+        "request_to_completion_seconds": 20.948122
+      },
+      {
+        "url": "http://127.0.0.1:18188/assets/vendor-other-CaaUC6Qe.css",
+        "status": 200,
+        "content_length_bytes": "12112",
+        "completed": true,
+        "request_to_completion_seconds": 23.479709
+      },
+      {
+        "url": "http://127.0.0.1:18188/assets/settingStore-zHFWdF6T.css",
+        "status": 200,
+        "content_length_bytes": "11304",
+        "completed": true,
+        "request_to_completion_seconds": 28.509391
+      },
+      {
+        "url": "http://127.0.0.1:18188/assets/main-NWEiSzjK.css",
+        "status": 200,
+        "content_length_bytes": "870423",
+        "completed": false,
+        "request_to_completion_seconds": null
+      },
+      {
+        "url": "http://127.0.0.1:18188/assets/useConflictDetection-BzTiRNUY.css",
+        "status": 200,
+        "content_length_bytes": "440",
+        "completed": true,
+        "request_to_completion_seconds": 38.378065
+      },
+      {
+        "url": "http://127.0.0.1:18188/assets/vendor-vue-core-y4MynkKA.js",
+        "status": 200,
+        "content_length_bytes": "171373",
+        "completed": true,
+        "request_to_completion_seconds": 44.635655
+      }
+    ],
+    "conclusion": "Multiple JavaScript and CSS resources successfully returned HTTP 200 and completed; SSH forwarding is carrying frontend assets. The loading delay remains. Durations include waiting and concurrent transfer; exact bottleneck undetermined."
+  },
+  "user_curl_comparison": {
+    "same_asset_path": "/assets/vendor-tiptap-hsLNqOJQ.js",
+    "expected_bytes": 452969,
+    "gpu_host_direct": {
+      "url": "http://10.157.64.11:8188/assets/vendor-tiptap-hsLNqOJQ.js",
+      "http_status": 200,
+      "bytes_received": 452969,
+      "total_seconds": 0.004441,
+      "speed_bytes_per_second": 101997072,
+      "complete": true
+    },
+    "bastion_direct": {
+      "host_reported": "nd03",
+      "url": "http://10.157.64.11:8188/assets/vendor-tiptap-hsLNqOJQ.js",
+      "http_status": 200,
+      "bytes_received": 452969,
+      "total_seconds": 0.004214,
+      "speed_bytes_per_second": 107491457,
+      "complete": true
+    },
+    "local_via_single_hop_tunnel": {
+      "url": "http://127.0.0.1:18188/assets/vendor-tiptap-hsLNqOJQ.js",
+      "http_status": 200,
+      "bytes_received": 130800,
+      "total_seconds": 30.005431,
+      "speed_bytes_per_second": 4359,
+      "curl_exit_code": 28,
+      "complete": false
+    },
+    "excluded_attempt": {
+      "url": "http://10.157.64.11:8188/assets/vendor-tiptap-hsLNqOJQ.js",
+      "location": "user computer",
+      "curl_exit_code": 52,
+      "note": "Direct private-IP attempt bypassed localhost forwarding; excluded from tunnel throughput comparison."
+    },
+    "inference": "Static file serving on the GPU host and this direct bastion-to-GPU transfer were fast. The severe slowdown appears in the client-to-public-SSH-access portion of the tested route, including client/network/SSH ingress processing. This does not isolate physical bandwidth, loss, QoS, SSH policy or CPU cause.",
+    "protocol_conclusion": "HTTP and frontend JavaScript/CSS are successfully transported. SSH local forwarding carries TCP and is not incompatible with frontend webpages."
+  }
+}

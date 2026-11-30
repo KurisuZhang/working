@@ -1,0 +1,30 @@
+{
+  "date": "2026-10-31",
+  "status": "prepared_not_deployed",
+  "route_id": "00000000000000000065",
+  "admin_base_user_reported": "http://127.0.0.1:9080/apisix/admin",
+  "shell_blocks_syntax_checked": 16,
+  "embedded_python_syntax_checked": 2,
+  "json_parse": "passed",
+  "unit_basic_ini_and_exec_argument_checks": "passed",
+  "files": [
+    "config/comfyui-gpu0.service",
+    "config/apisix-comfyui-auth.patch.json",
+    "docs/APISIX_AUTH.md"
+  ],
+  "not_executed": [
+    "systemd-analyze verify on Linux",
+    "systemd start/enable",
+    "APISIX writes",
+    "firewall changes",
+    "authentication/browser/HTTPS/WebSocket checks",
+    "H3 inference"
+  ],
+  "limitations": [
+    "APISIX version not supplied",
+    "actual gateway HTTPS address not supplied",
+    "actual APISIX source IP needs verification",
+    "subpath frontend compatibility needs real browser check"
+  ],
+  "uninstall_instructions": "added; syntax checked only; no remote uninstallation"
+}

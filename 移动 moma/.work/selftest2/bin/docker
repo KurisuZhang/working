@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# 假 docker：解析 -e/-v，按 FAKE_MODE 生成 vllm 风格的 results JSON
+host_results=""; run=""; npr=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -e) kv=$2; shift 2; [[ $kv == RUN_NAME=* ]] && run=${kv#RUN_NAME=};
+        [[ $kv == NUM_PROMPTS=* ]] && npr=${kv#NUM_PROMPTS=};;
+    -v) kv=$2; shift 2; [[ $kv == *:/results ]] && host_results=${kv%%:/results*};;
+    *) shift;;
+  esac
+done
+mode=${FAKE_MODE:-ok}
+sleep 0.1
+case "$mode" in
+  zerofail)   # 整档 0 成功，但结果 JSON 仍然写出（模拟服务端全拒：completed=0）
+    printf '{"completed": 0, "failed": %s, "duration": 1.0}\n' "$npr" > "$host_results/$run.json";;
+  crash)      # 引擎崩了，没有 JSON
+    echo "docker: Error response from daemon: container died rc=137" >&2; exit 137;;
+  *)          # 正常：全部成功
+    printf '{"completed": %s, "failed": 0, "duration": 1.0}\n' "$npr" > "$host_results/$run.json";;
+esac
+echo "fake vllm bench ok"

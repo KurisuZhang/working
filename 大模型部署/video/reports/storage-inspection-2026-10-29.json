@@ -1,0 +1,39 @@
+{
+  "date": "2026-10-29",
+  "scope": "User-provided server output; no remote SSH or block-device changes by the agent.",
+  "host_ip": "10.157.64.11",
+  "root_filesystem": {
+    "source": "/dev/mapper/ubuntu--vg-ubuntu--lv",
+    "size_reported": "98G",
+    "used_reported": "29G",
+    "available_reported": "65G"
+  },
+  "data_path_exists": false,
+  "fstab_data_entry_present": false,
+  "inspected_disk": {
+    "device": "/dev/nvme0n1",
+    "size_reported": "3.5T",
+    "filesystem": "ext4",
+    "uuid": "6742dff7-9462-4cfa-b5cc-088820a18c3f",
+    "temporary_mount": "/mnt/video-data-check",
+    "options_requested": [
+      "ro",
+      "noload"
+    ],
+    "used_reported": "28K",
+    "visible_entries": [
+      "lost+found"
+    ]
+  },
+  "other_nvme": {
+    "device": "/dev/nvme1n1",
+    "filesystem_identified": false,
+    "change_authorized_or_performed": false
+  },
+  "limitations": [
+    "The original deployment directory and model location have not been found.",
+    "A read-only no-journal-replay inspection does not prove all prior data history.",
+    "Normal /data mounting, fstab changes and post-reboot verification remain unexecuted by the agent and unconfirmed by the user."
+  ],
+  "planned_fstab_entry": "UUID=6742dff7-9462-4cfa-b5cc-088820a18c3f /data ext4 defaults,nofail 0 2"
+}

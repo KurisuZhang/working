@@ -1,0 +1,13 @@
+# macOS
+.DS_Store
+
+# Temporary test & browser cache artifacts
+node_modules/
+.render-check/
+.chrome-profile/
+
+# Obsidian local workspace state
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+**/.obsidian/workspace.json
+**/.obsidian/workspace-mobile.json

@@ -1,0 +1,1 @@
+job_id,task,workflow_file,model_revision,instance_gpu,seed,width,height,actual_frames,fps,cold_or_warm,queue_seconds,execution_seconds,vram_peak_mb,host_ram_peak_mb,identity_score,motion_score,flicker_score,audio_sync_pass,success,output_path,error,notes

@@ -1,0 +1,76 @@
+[root@910B-2 models]# docker run --name vllm-ascend --shm-size=512g --net=host --privileged=true --device /dev/davinci0 --device /dev/davinci1 --device /dev/davinci2 --device /dev/davinci3 --device /dev/davinci4 --device /dev/davinci5 --device /dev/davinci6 --device /dev/davinci7 --device /dev/davinci_manager --device /dev/devmm_svm --device /dev/hisi_hdc -v /usr/lib64/libjemalloc.so.2:/usr/lib64/libjemalloc.so.2 -v /usr/local/dcmi:/usr/local/dcmi -v /usr/local/Ascend/driver/tools/hccn_tool:/usr/local/Ascend/driver/tools/hccn_tool -v /usr/local/bin/npu-smi:/usr/local/bin/npu-smi -v /usr/local/Ascend/driver/lib64/:/usr/local/Ascend/driver/lib64/ -v /usr/local/Ascend/driver/version.info:/usr/local/Ascend/driver/version.info -v /etc/ascend_install.info:/etc/ascend_install.info -v /etc/hccn.conf:/etc/hccn.conf -v /data/models:/root/.cache -e LD_PRELOAD=/usr/lib64/libjemalloc.so.2:$LD_PRELOAD -e OMP_NUM_THREADS=10 -e PYTORCH_NPU_ALLOC_CONF=expandable_segments:True -e HCCL_BUFFSIZE=1024 -e TASK_QUEUE_ENABLE=1 -e HCCL_OP_EXPANSION_MODE=AIV -d vllm-ascend:DeepSeekV4-flash-0731-openeuler-arm64 vllm serve /root/.cache/DeepSeek-V4-Flash-0731-w8a8 --max-model-len 800000 --max-num-batched-tokens 8192 --served-model-name deepseek_v4_flash --gpu-memory-utilization 0.9 --max-num-seqs 32 --data-parallel-size 1 --tensor-parallel-size 8 --enable-expert-parallel --tokenizer-mode deepseek_v4 --tool-call-parser deepseek_v4 --enable-auto-tool-choice --reasoning-parser deepseek_v4 --no-disable-hybrid-kv-cache-manager --model-loader-extra-config='{"enable_multithread_load": true, "num_threads": 128}' --quantization ascend --host 0.0.0.0 --port 8000 --block-size 128 --speculative-config '{"method": "dspark", "num_speculative_tokens": 7, "enforce_eager": true}'  --compilation-config '{"cudagraph_mode": "FULL_DECODE_ONLY"}' --api-key sk-43f1448kgzc24n6d14e8c2545b97fd6d
+
+
+
+[root@910B-2 models]# docker run --rm     --name vllm-ascend     --shm-size=512g     --net=host     --privileged=true     --device /dev/davinci0     --device /dev/davinci1     --device /dev/davinci2     --device /dev/davinci3     --device /dev/davinci4     --device /dev/davinci5     --device /dev/davinci6     --device /dev/davinci7     --device /dev/davinci_manager     --device /dev/devmm_svm     --device /dev/hisi_hdc     -v /usr/lib64/libjemalloc.so.2:/usr/lib64/libjemalloc.so.2     -v /usr/local/dcmi:/usr/local/dcmi     -v /usr/local/Ascend/driver/tools/hccn_tool:/usr/local/Ascend/driver/tools/hccn_tool     -v /usr/local/bin/npu-smi:/usr/local/bin/npu-smi     -v /usr/local/Ascend/driver/lib64/:/usr/local/Ascend/driver/lib64/     -v /usr/local/Ascend/driver/version.info:/usr/local/Ascend/driver/version.info     -v /etc/ascend_install.info:/etc/ascend_install.info     -v /etc/hccn.conf:/etc/hccn.conf     -v /data/models:/root/.cache     -e LD_PRELOAD=/usr/lib64/libjemalloc.so.2:$LD_PRELOAD     -itd vllm-ascend:DeepSeekV4-flash-0731-openeuler-arm64 bash
+
+
+curl -i http://10.157.64.8:8000/v1/models \
+  -H "Authorization: Bearer sk-43f1448kgzc24n6d14e8c2545b97fd6d"
+
+
+curl --noproxy '*' -sS \
+  http://10.157.64.8:8000/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer sk-43f1448kgzc24n6d14e8c2545b97fd6d" \
+  -d '{
+    "model": "deepseek_v4_flash",
+    "messages": [
+      {
+        "role": "user",
+        "content": "你好，请介绍一下你自己"
+      }
+    ],
+    "temperature": 0.6,
+    "max_tokens": 512,
+    "stream": false
+  }'
+
+
+
+ docker run -d \
+  --name open-webui \
+  --restart always \
+  -p 3000:8080 \
+  --add-host=host.docker.internal:host-gateway \
+  -v open-webui:/app/backend/data \
+  -e WEBUI_SECRET_KEY="$(openssl rand -hex 32)" \
+  -e OPENAI_API_BASE_URL=http://10.157.64.8:8000/v1 \
+  -e OPENAI_API_KEY="sk-43f1448kgzc24n6d14e8c2545b97fd6d" \
+  ghcr.io/open-webui/open-webui:main
+
+
+docker run -d \
+  --name open-webui \
+  --restart unless-stopped \
+  -p 3000:8080 \
+  --add-host=host.docker.internal:host-gateway \
+  -v open-webui:/app/backend/data \
+  openwebui/open-webui:slim
+
+
+cat > /etc/resolv.conf <<'EOF'
+nameserver 211.138.151.161
+nameserver 211.138.156.66
+EOF
+
+
+resolvectl dns bond0 211.138.151.161 211.138.156.66
+resolvectl domain bond0 '~.'
+resolvectl flush-caches
+
+
+
+
+curl -X POST "http://10.157.127.2:8000/v1/chat/completions" \
+  -H "Authorization: Bearer sk-0af01a2f6e7f1f28a9bfe83e72422c36dc7c7ac65d1e1cd5" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "deepseek_v4_flash",
+    "messages": [
+      {
+        "role": "user",
+        "content": "你好"
+      }
+    ]
+  }'

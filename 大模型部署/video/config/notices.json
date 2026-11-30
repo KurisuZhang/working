@@ -1,0 +1,32 @@
+[
+  {
+    "path": "licenses/COMFY-WORKFLOW-TEMPLATES-MIT.txt",
+    "url": "https://raw.githubusercontent.com/Comfy-Org/workflow_templates/7d8ed32f0bf6b8d52129976535422d6f518fe463/LICENSE",
+    "bytes": 1074,
+    "sha256": "5dccd61c80c847cd6b22fa98124010163ab8646e573557a16a5cae31122f2056"
+  },
+  {
+    "path": "licenses/BFS-ASSET-LICENSES.md",
+    "url": "https://huggingface.co/Alissonerdx/Minimax-H3-ComfyUI/resolve/37d7d8b302ec4168ff30467c900c588db253cad9/LICENSES.md",
+    "bytes": 1419,
+    "sha256": "fca8fd1567344df14955fb8da33ff56370b4ce2bcdf4e0e11830db6fe9a8d410"
+  },
+  {
+    "path": "licenses/BFS-CHARACTER-SWAP-LICENSE.md",
+    "url": "https://huggingface.co/Alissonerdx/Minimax-H3-ComfyUI/resolve/37d7d8b302ec4168ff30467c900c588db253cad9/LICENSE_CHARACTER_SWAP.md",
+    "bytes": 3132,
+    "sha256": "d6c36de728b812f9a751b2fdd441951e31fc8ca1e96b17fbef098a5c41c735f4"
+  },
+  {
+    "path": "docs/upstream/BFS-character-swap.md",
+    "url": "https://huggingface.co/Alissonerdx/Minimax-H3-ComfyUI/resolve/37d7d8b302ec4168ff30467c900c588db253cad9/docs/character-swap.md",
+    "bytes": 17426,
+    "sha256": "4ff065cc2982d713183f681faa96ca1fe7ad405c14ef28e5f3f08f3b80db4066"
+  },
+  {
+    "path": "licenses/MINIMAX-H3-COMMUNITY-LICENSE.txt",
+    "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/resolve/main/LICENSE",
+    "bytes": 17604,
+    "sha256": "59b99642b95ea21630e311198ddbfffbfe05aadba0c2f5d884cbdf4efcc90f44"
+  }
+]

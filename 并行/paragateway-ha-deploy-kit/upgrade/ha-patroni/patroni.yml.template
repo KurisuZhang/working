@@ -1,0 +1,80 @@
+# Patroni 配置模板 —— 由 upgrade.sh 用 python 渲染（占位符 __XXX__，密码不进命令行）。
+# 每节点一份，渲染后落在 $REMOTE_DIR/conf/patroni/patroni.yml（644）。
+# 容器内路径：数据卷 $REMOTE_DIR/data/postgres 挂到 /var/lib/postgresql，
+# PGDATA = /var/lib/postgresql/18/docker（postgres:18 官方镜像布局）。
+scope: paragateway
+namespace: /db/
+name: __NODE_NAME__
+restapi:
+  listen: 0.0.0.0:8008
+  connect_address: __NODE_IP__:8008
+etcd3:
+  hosts: __ETCD_HOSTS__
+bootstrap:
+  dcs:
+    ttl: 30
+    loop_wait: 5
+    retry_timeout: 10
+    maximum_lag_on_failover: 1048576
+    postgresql:
+      use_pg_rewind: true
+      use_slots: true
+      parameters:
+        max_connections: 200
+        shared_buffers: 10GB
+        effective_cache_size: 40GB
+        maintenance_work_mem: 1GB
+        work_mem: 32MB
+        wal_level: replica
+        hot_standby: 'on'
+        hot_standby_feedback: 'on'
+        max_wal_senders: 10
+        max_replication_slots: 10
+        wal_keep_size: 10GB
+        max_slot_wal_keep_size: 20GB
+        max_wal_size: 8GB
+        min_wal_size: 1GB
+        checkpoint_timeout: 15min
+        checkpoint_completion_target: 0.9
+  # 数据目录已含原 PG 数据时 bootstrap 跳过（method 仅对空目录 initdb 时生效）
+  method: do_nothing
+  do_nothing:
+    command: "true"
+postgresql:
+  listen: 0.0.0.0:5432
+  connect_address: __NODE_IP__:5432
+  data_dir: /var/lib/postgresql/18/docker
+  pgpass: /tmp/pgpass
+  bin_dir: /usr/lib/postgresql/18/bin
+  use_unix_socket: true
+  parameters:
+    password_encryption: scram-sha-256
+    max_connections: 200
+    shared_buffers: 10GB
+    maintenance_work_mem: 1GB
+    work_mem: 32MB
+    effective_cache_size: 40GB
+    wal_keep_size: 10GB
+    max_slot_wal_keep_size: 20GB
+    max_wal_size: 8GB
+    min_wal_size: 1GB
+    checkpoint_timeout: 15min
+    hot_standby_feedback: 'on'
+    checkpoint_completion_target: 0.9
+    log_min_duration_statement: 2000
+    log_line_prefix: '%m [%p] %u@%d '
+    TimeZone: 'Asia/Shanghai'
+    log_timezone: 'Asia/Shanghai'
+  pg_hba:    # Patroni 托管 pg_hba.conf，每次启动重写
+    - local all all trust
+    - host all all 0.0.0.0/0 scram-sha-256
+    - host replication replicator 0.0.0.0/0 scram-sha-256
+  authentication:
+    superuser: {username: paragateway, password: __PG_PASSWORD__}
+    replication: {username: replicator, password: __REPL_PASSWORD__}
+    rewind: {username: paragateway, password: __PG_PASSWORD__}
+tags:
+  nofailover: false
+  noloadbalance: false
+  clonefrom: false
+  nosync: false

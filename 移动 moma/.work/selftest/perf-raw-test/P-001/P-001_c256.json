@@ -1,0 +1,23 @@
+{
+ "date": "20260801-120000",
+ "model_id": "demo",
+ "num_prompts": 1024,
+ "completed": 1024,
+ "failed": 0,
+ "duration": 167777.16,
+ "total_input_tokens": 524288,
+ "total_output_tokens": 8388608,
+ "request_throughput": 10.24,
+ "output_throughput": 83886.08,
+ "total_token_throughput": 89128.96,
+ "mean_ttft_ms": 552.2,
+ "median_ttft_ms": 524.6,
+ "p95_ttft_ms": 690.3,
+ "p99_ttft_ms": 883.6,
+ "mean_tpot_ms": 36.08,
+ "median_tpot_ms": 35.0,
+ "p95_tpot_ms": 41.49,
+ "p99_tpot_ms": 48.71,
+ "mean_itl_ms": 36.08,
+ "p99_itl_ms": 50.51
+}
