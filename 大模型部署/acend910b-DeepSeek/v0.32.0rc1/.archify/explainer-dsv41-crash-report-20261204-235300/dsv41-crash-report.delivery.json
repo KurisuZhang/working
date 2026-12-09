@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "39fd147b-fbfe-4c04-87f0-d5d83949d0cc",
+  "status": "current",
+  "command": "deliver",
+  "type": "explainer",
+  "input": "/Users/lin/Desktop/work/大模型部署/acend910b-DeepSeek/v0.32.0rc1/.archify/explainer-dsv41-crash-report-20261204-235300/candidate.archify.md",
+  "output": "/Users/lin/Desktop/work/大模型部署/acend910b-DeepSeek/v0.32.0rc1/.archify/explainer-dsv41-crash-report-20261204-235300/dsv41-crash-report.html",
+  "specification": {
+    "sha256": "ddbc5e692a19feaba8be559276fc6e2e1abdd995a29187b0d51086432eef68d4",
+    "bytes": 17982
+  },
+  "artifact": {
+    "sha256": "4251a49d71e96893e8fd325d946cb124a5de676be8dd34b2f99860e944a12aaf",
+    "bytes": 1485832
+  },
+  "explainer": {
+    "preparedSha256": "519b9564b07fc2da77e9b65c944d37dc901360c5e2ca695e5ab890c52548f765",
+    "dependencies": [
+      {
+        "kind": "diagram-spec",
+        "id": "crash-sequence",
+        "inline": true,
+        "sha256": "103d24febfa15db7c6dbbe48e9cdeb00bb4ae7102f34a93f6efc15d886f289bf",
+        "bytes": 1915
+      },
+      {
+        "kind": "diagram-spec",
+        "id": "roce-topology",
+        "inline": true,
+        "sha256": "4e9b473640c758324b94a1103c4941232e621939d7837557aa684cdf394b394d",
+        "bytes": 1885
+      },
+      {
+        "kind": "diagram-spec",
+        "id": "triage-flow",
+        "inline": true,
+        "sha256": "ff459f688f816d7dbc588a0ec0561cd5c5e12fe2e3576cc13f9e3d3ee2cc79ee",
+        "bytes": 1184
+      }
+    ]
+  }
+}

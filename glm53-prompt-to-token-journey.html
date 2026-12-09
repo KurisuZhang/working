@@ -1,0 +1,3416 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>一条 Prompt 的奇幻漂流：从「中国的首都是」到吐出「北京。」(GLM-5.3 单步 X 光版)</title>
+  <style>
+:root {
+  --outer-bg: #e2e8f0;
+  --slide-bg: #ffffff;
+  --slide-bg-subtle: #f8fafc;
+  --card-bg: #f8fafc;
+  --card-bg-elevated: #ffffff;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  --c-blue: #2563eb;
+  --c-blue-bg: #eff6ff;
+  --c-blue-bd: #bfdbfe;
+
+  --c-teal: #0d9488;
+  --c-teal-bg: #f0fdfa;
+  --c-teal-bd: #99f6e4;
+
+  --c-amber: #d97706;
+  --c-amber-bg: #fffbeb;
+  --c-amber-bd: #fde68a;
+
+  --c-purple: #7c3aed;
+  --c-purple-bg: #f5f3ff;
+  --c-purple-bd: #ddd6fe;
+
+  --c-coral: #e11d48;
+  --c-coral-bg: #fff1f2;
+  --c-coral-bd: #fecdd3;
+
+  --c-green: #059669;
+  --c-green-bg: #ecfdf5;
+  --c-green-bd: #a7f3d0;
+
+  --baton-bg: #f1f5f9;
+  --baton-bd: #cbd5e1;
+  --code-bg: #0f172a;
+  --code-fg: #e2e8f0;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-stage: 0 20px 60px rgba(15, 23, 42, 0.16);
+  --svg-line: #64748b;
+
+  --font-sans: 'PingFang SC', 'Hiragino Sans GB', 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Microsoft YaHei', 'Segoe UI', sans-serif;
+  --font-mono: 'SF Mono', 'JetBrains Mono', 'Menlo', 'Monaco', 'Consolas', ui-monospace, monospace;
+}
+
+[data-theme="dark"] {
+  --outer-bg: #020617;
+  --slide-bg: #0b1120;
+  --slide-bg-subtle: #0f172a;
+  --card-bg: #111c33;
+  --card-bg-elevated: #16223d;
+  --border: #1e293b;
+  --border-strong: #334155;
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  --c-blue: #60a5fa;
+  --c-blue-bg: rgba(59, 130, 246, 0.15);
+  --c-blue-bd: rgba(96, 165, 250, 0.42);
+
+  --c-teal: #2dd4bf;
+  --c-teal-bg: rgba(20, 184, 166, 0.15);
+  --c-teal-bd: rgba(45, 212, 191, 0.42);
+
+  --c-amber: #fbbf24;
+  --c-amber-bg: rgba(245, 158, 11, 0.15);
+  --c-amber-bd: rgba(251, 191, 36, 0.42);
+
+  --c-purple: #a78bfa;
+  --c-purple-bg: rgba(139, 92, 246, 0.16);
+  --c-purple-bd: rgba(167, 139, 250, 0.42);
+
+  --c-coral: #fb7185;
+  --c-coral-bg: rgba(244, 63, 94, 0.15);
+  --c-coral-bd: rgba(251, 113, 133, 0.42);
+
+  --c-green: #34d399;
+  --c-green-bg: rgba(16, 185, 129, 0.15);
+  --c-green-bd: rgba(52, 211, 153, 0.42);
+
+  --baton-bg: #0f1a2e;
+  --baton-bd: #1e3252;
+  --code-bg: #060b16;
+  --code-fg: #e2e8f0;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.32);
+  --shadow-stage: 0 24px 70px rgba(0, 0, 0, 0.65);
+  --svg-line: #94a3b8;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--outer-bg);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+#viewport {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+#stage {
+  width: 1280px;
+  height: 720px;
+  position: relative;
+  background: var(--slide-bg);
+  border-radius: 14px;
+  box-shadow: var(--shadow-stage);
+  overflow: hidden;
+  transform-origin: center center;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  width: 1280px;
+  height: 720px;
+  display: none;
+  flex-direction: column;
+  background: var(--slide-bg);
+  padding-bottom: 36px;
+}
+.slide.active { display: flex; }
+
+/* Header (54px) */
+.slide-header {
+  height: 54px;
+  padding: 0 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  background: var(--slide-bg-subtle);
+  flex-shrink: 0;
+}
+.header-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.act-pill {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.act-0 { background: var(--c-blue-bg); color: var(--c-blue); border-color: var(--c-blue-bd); }
+.act-1 { background: var(--c-teal-bg); color: var(--c-teal); border-color: var(--c-teal-bd); }
+.act-2 { background: var(--c-coral-bg); color: var(--c-coral); border-color: var(--c-coral-bd); }
+.act-3 { background: var(--c-purple-bg); color: var(--c-purple); border-color: var(--c-purple-bd); }
+
+.slide-title {
+  font-size: 19.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+.btn-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-family: var(--font-sans);
+  border-radius: 7px;
+  background: var(--c-purple-bg);
+  border: 1px solid var(--c-purple-bd);
+  color: var(--c-purple);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.btn-code:hover { background: var(--c-purple); color: #fff; border-color: var(--c-purple); }
+
+/* Persistent 9-Station Pipeline GPS Subway Bar (32px) */
+.gps-bar {
+  height: 32px;
+  padding: 0 34px;
+  background: var(--slide-bg);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.gps-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.gps-step.done {
+  color: var(--c-green);
+  background: var(--c-green-bg);
+}
+.gps-step.now {
+  color: #ffffff;
+  background: var(--c-blue);
+  font-weight: 800;
+  box-shadow: 0 0 0 2px var(--c-blue-bd);
+}
+.gps-step.now-decode {
+  color: #ffffff;
+  background: var(--c-coral);
+  font-weight: 800;
+  box-shadow: 0 0 0 2px var(--c-coral-bd);
+}
+.gps-arrow { font-size: 10px; color: var(--border-strong); user-select: none; }
+
+/* Main Body */
+.slide-body {
+  flex: 1;
+  padding: 13px 34px 10px 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Bottom Hand-Off Baton & Live KV Cache Monitor (48px) */
+.baton-bar {
+  height: 46px;
+  margin: 0 34px 8px 34px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--baton-bg);
+  border: 1px solid var(--baton-bd);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+  font-size: 12px;
+}
+.baton-flow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+}
+.baton-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.bp-in { background: var(--card-bg-elevated); color: var(--text-secondary); border: 1px solid var(--border-strong); }
+.bp-op { background: var(--c-blue-bg); color: var(--c-blue); border: 1px solid var(--c-blue-bd); font-family: var(--font-sans); }
+.bp-out { background: var(--c-teal-bg); color: var(--c-teal); border: 1px solid var(--c-teal-bd); }
+.baton-kv {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  background: var(--c-amber-bg);
+  border: 1px solid var(--c-amber-bd);
+  color: var(--c-amber);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Footer Deck Bar (36px) */
+#deck-bar {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 36px;
+  padding: 0 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--slide-bg-subtle);
+  border-top: 1px solid var(--border);
+  z-index: 20;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+#progress-track {
+  position: absolute;
+  top: -2px; left: 0; right: 0;
+  height: 3px;
+  background: var(--border);
+  cursor: pointer;
+}
+#progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--c-blue), var(--c-teal), var(--c-coral));
+  width: 4.5%;
+  transition: width 0.25s ease;
+}
+.bar-group { display: flex; align-items: center; gap: 8px; }
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--card-bg-elevated);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.icon-btn:hover { border-color: var(--c-blue); color: var(--c-blue); }
+.slide-num {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--text-primary);
+  min-width: 56px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Layout & Cards */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; flex: 1; min-height: 0; }
+.grid-2-wide { display: grid; grid-template-columns: 1.3fr 0.82fr; gap: 16px; flex: 1; min-height: 0; }
+.grid-2-rwide { display: grid; grid-template-columns: 0.82fr 1.3fr; gap: 16px; flex: 1; min-height: 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; flex: 1; min-height: 0; }
+.col { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.row { display: flex; align-items: center; gap: 10px; }
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 12px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 0;
+}
+.card-white {
+  background: var(--card-bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 12px 15px;
+  box-shadow: var(--shadow-sm);
+}
+.card-accent-blue { border-left: 4px solid var(--c-blue); }
+.card-accent-teal { border-left: 4px solid var(--c-teal); }
+.card-accent-amber { border-left: 4px solid var(--c-amber); }
+.card-accent-purple { border-left: 4px solid var(--c-purple); }
+.card-accent-coral { border-left: 4px solid var(--c-coral); }
+.card-accent-green { border-left: 4px solid var(--c-green); }
+
+.card-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lead { font-size: 13.5px; color: var(--text-secondary); line-height: 1.5; }
+
+.bullet-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.8px;
+  line-height: 1.48;
+  color: var(--text-secondary);
+}
+.bullet-list li { position: relative; padding-left: 15px; }
+.bullet-list li::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 7px;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--c-blue);
+}
+.bullet-teal li::before { background: var(--c-teal); }
+.bullet-amber li::before { background: var(--c-amber); }
+.bullet-purple li::before { background: var(--c-purple); }
+.bullet-coral li::before { background: var(--c-coral); }
+.bullet-green li::before { background: var(--c-green); }
+.bullet-list strong { color: var(--text-primary); }
+
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+code.inline {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--c-blue-bg);
+  color: var(--c-blue);
+  border: 1px solid var(--c-blue-bd);
+  font-weight: 600;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  width: fit-content;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.tag-blue { background: var(--c-blue-bg); color: var(--c-blue); border: 1px solid var(--c-blue-bd); }
+.tag-teal { background: var(--c-teal-bg); color: var(--c-teal); border: 1px solid var(--c-teal-bd); }
+.tag-amber { background: var(--c-amber-bg); color: var(--c-amber); border: 1px solid var(--c-amber-bd); }
+.tag-purple { background: var(--c-purple-bg); color: var(--c-purple); border: 1px solid var(--c-purple-bd); }
+.tag-coral { background: var(--c-coral-bg); color: var(--c-coral); border: 1px solid var(--c-coral-bd); }
+.tag-green { background: var(--c-green-bg); color: var(--c-green); border: 1px solid var(--c-green-bd); }
+
+.formula-box {
+  background: var(--card-bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  padding: 9px 13px;
+  font-family: var(--font-mono);
+  font-size: 12.2px;
+  color: var(--text-primary);
+  line-height: 1.55;
+}
+
+.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.data-table th {
+  text-align: left;
+  padding: 6px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  border-bottom: 2px solid var(--border-strong);
+  background: var(--slide-bg-subtle);
+}
+.data-table td {
+  padding: 6px 9px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+  vertical-align: middle;
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table td strong { color: var(--text-primary); }
+
+/* SVG Panels & Theme-Aware Classes */
+.svg-panel {
+  background: var(--card-bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.svg-panel svg { width: 100%; height: 100%; display: block; }
+
+.s-box { fill: var(--card-bg); stroke: var(--border-strong); stroke-width: 1.5; }
+.s-box-w { fill: var(--card-bg-elevated); stroke: var(--border-strong); stroke-width: 1.5; }
+.s-blue { fill: var(--c-blue-bg); stroke: var(--c-blue); stroke-width: 1.7; }
+.s-teal { fill: var(--c-teal-bg); stroke: var(--c-teal); stroke-width: 1.7; }
+.s-amber { fill: var(--c-amber-bg); stroke: var(--c-amber); stroke-width: 1.7; }
+.s-purple { fill: var(--c-purple-bg); stroke: var(--c-purple); stroke-width: 1.7; }
+.s-coral { fill: var(--c-coral-bg); stroke: var(--c-coral); stroke-width: 1.7; }
+.s-green { fill: var(--c-green-bg); stroke: var(--c-green); stroke-width: 1.7; }
+
+.s-txt { fill: var(--text-primary); font-family: var(--font-sans); font-weight: 700; }
+.s-sub { fill: var(--text-secondary); font-family: var(--font-sans); font-weight: 500; }
+.s-mono { fill: var(--text-primary); font-family: var(--font-mono); font-weight: 600; }
+.s-muted { fill: var(--text-muted); font-family: var(--font-mono); font-weight: 500; }
+.s-t-blue { fill: var(--c-blue); font-family: var(--font-sans); font-weight: 700; }
+.s-t-teal { fill: var(--c-teal); font-family: var(--font-sans); font-weight: 700; }
+.s-t-amber { fill: var(--c-amber); font-family: var(--font-sans); font-weight: 700; }
+.s-t-purple { fill: var(--c-purple); font-family: var(--font-sans); font-weight: 700; }
+.s-t-coral { fill: var(--c-coral); font-family: var(--font-sans); font-weight: 700; }
+.s-t-green { fill: var(--c-green); font-family: var(--font-sans); font-weight: 700; }
+
+.s-arrow { stroke: var(--svg-line); stroke-width: 1.8; fill: none; }
+.s-arrow-blue { stroke: var(--c-blue); stroke-width: 2; fill: none; }
+.s-arrow-teal { stroke: var(--c-teal); stroke-width: 2; fill: none; }
+.s-arrow-amber { stroke: var(--c-amber); stroke-width: 2; fill: none; }
+.s-arrow-purple { stroke: var(--c-purple); stroke-width: 2; fill: none; }
+.s-arrow-coral { stroke: var(--c-coral); stroke-width: 2; fill: none; }
+.s-arrow-green { stroke: var(--c-green); stroke-width: 2; fill: none; }
+.s-dash { stroke-dasharray: 5 4; }
+
+/* Cover Slide */
+.cover-slide {
+  background:
+    radial-gradient(circle at 86% 18%, var(--c-blue-bg) 0%, transparent 45%),
+    radial-gradient(circle at 12% 85%, var(--c-coral-bg) 0%, transparent 42%),
+    var(--slide-bg);
+  padding: 42px 52px 54px 52px;
+  justify-content: space-between;
+}
+.cover-h1 {
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  margin-top: 14px;
+}
+.cover-h1 span {
+  background: linear-gradient(135deg, var(--c-blue), var(--c-coral));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.kbd {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  margin-right: 4px;
+}
+
+/* Lab 1: 4x4 Interactive Attention Matrix (Slide 10) */
+.attn-grid {
+  display: grid;
+  grid-template-columns: 92px repeat(4, 1fr);
+  gap: 6px;
+  align-items: stretch;
+}
+.attn-head {
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  padding: 6px 4px;
+  color: var(--text-muted);
+  background: var(--slide-bg-subtle);
+  border-radius: 7px;
+  border: 1px solid var(--border);
+}
+.attn-qbtn {
+  padding: 9px 6px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--card-bg-elevated);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.attn-qbtn:hover { border-color: var(--c-teal); }
+.attn-qbtn.active {
+  background: var(--c-teal);
+  color: #fff;
+  border-color: var(--c-teal);
+  box-shadow: 0 0 0 2.5px var(--c-teal-bd);
+}
+.attn-cell {
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  padding: 7px 4px;
+  text-align: center;
+  font-family: var(--font-mono);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  transition: all 0.18s ease;
+  cursor: pointer;
+}
+.attn-cell.masked {
+  background: var(--card-bg);
+  color: var(--text-muted);
+  opacity: 0.52;
+  border-style: dashed;
+}
+.attn-cell.row-hi {
+  border-color: var(--c-teal);
+  transform: scale(1.02);
+  box-shadow: var(--shadow-sm);
+}
+.attn-pct { font-size: 14px; font-weight: 800; color: var(--text-primary); }
+.attn-raw { font-size: 10px; color: var(--text-muted); }
+
+/* Lab 2: 256-Expert MoE Router Heatmap (Slide 13) */
+.tok-tabs { display: flex; gap: 8px; }
+.tok-tab {
+  flex: 1;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--card-bg-elevated);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.tok-tab:hover { border-color: var(--c-purple); }
+.tok-tab.active {
+  background: var(--c-purple);
+  color: #fff;
+  border-color: var(--c-purple);
+}
+.moe-grid-256 {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 3px;
+  padding: 8px;
+  background: var(--card-bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.ecell {
+  height: 17px;
+  border-radius: 3px;
+  background: var(--border);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: transparent;
+  transition: all 0.18s ease;
+}
+.ecell.lit {
+  background: var(--c-purple);
+  color: #ffffff;
+  transform: scale(1.16);
+  box-shadow: 0 0 0 1.5px var(--c-purple-bd);
+  z-index: 2;
+}
+.exp-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.exp-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: var(--c-purple-bg);
+  border: 1px solid var(--c-purple-bd);
+  font-size: 11.5px;
+}
+
+/* Lab 3: Softmax & Temperature Sampling Playground (Slide 16) */
+.samp-btn {
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: var(--card-bg-elevated);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.samp-btn.active { background: var(--c-coral); color: #fff; border-color: var(--c-coral); }
+.samp-roll {
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: none;
+  background: linear-gradient(135deg, var(--c-blue), var(--c-coral));
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+.samp-roll:hover { filter: brightness(1.08); }
+.prob-row { display: flex; flex-direction: column; gap: 3px; }
+.prob-meta { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; }
+.prob-track {
+  height: 20px;
+  border-radius: 6px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.prob-fill {
+  height: 100%;
+  border-radius: 5px;
+  transition: width 0.2s ease, opacity 0.2s ease;
+}
+.prob-row.pruned { opacity: 0.38; }
+
+/* Code Drawer & Overview Modal */
+.overlay-backdrop {
+  position: absolute; inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(3px);
+  z-index: 40;
+  display: none;
+}
+.overlay-backdrop.open { display: block; }
+
+#code-drawer {
+  position: absolute;
+  top: 0; right: 0; bottom: 0;
+  width: 640px;
+  max-width: calc(100% - 20px);
+  background: var(--slide-bg);
+  border-left: 1px solid var(--border-strong);
+  z-index: 50;
+  transform: translateX(100%);
+  transition: transform 0.22s ease;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.25);
+}
+#code-drawer.open { transform: translateX(0); }
+
+.drawer-head {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--slide-bg-subtle);
+}
+.drawer-body {
+  padding: 15px 20px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+pre.code-block {
+  background: var(--code-bg);
+  color: var(--code-fg);
+  padding: 13px 15px;
+  border-radius: 9px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: auto;
+  border: 1px solid #1e293b;
+}
+.kw { color: #c084fc; font-weight: 600; }
+.fn { color: #38bdf8; }
+.cm { color: #64748b; font-style: italic; }
+.num { color: #fbbf24; }
+.str { color: #34d399; }
+
+#overview-modal {
+  position: absolute; inset: 26px;
+  background: var(--slide-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  z-index: 55;
+  display: none;
+  flex-direction: column;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+#overview-modal.open { display: flex; }
+.overview-grid {
+  padding: 15px 18px;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 9px;
+}
+.ov-item {
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1.5px solid var(--border);
+  background: var(--card-bg);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  transition: all 0.14s ease;
+}
+.ov-item:hover { border-color: var(--c-blue); transform: translateY(-1px); }
+.ov-item.current { border-color: var(--c-blue); background: var(--c-blue-bg); }
+.ov-num { font-family: var(--font-mono); font-size: 10.5px; font-weight: 800; color: var(--text-muted); }
+.ov-title { font-size: 12px; font-weight: 700; color: var(--text-primary); line-height: 1.3; }
+
+@media print {
+  @page { size: 1280px 720px landscape; margin: 0; }
+  html, body { width: auto; height: auto; overflow: visible; background: #fff; }
+  #viewport { display: block; width: auto; height: auto; overflow: visible; }
+  #stage { width: 1280px !important; height: auto !important; transform: none !important; box-shadow: none !important; border: none !important; overflow: visible !important; }
+  .slide { display: flex !important; position: relative !important; page-break-after: always; break-after: page; padding-bottom: 10px; }
+  #deck-bar, #code-drawer, #overview-modal, .overlay-backdrop, .btn-code { display: none !important; }
+}
+</style>
+</head>
+<body>
+  
+<svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--svg-line)" />
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--c-blue)" />
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--c-teal)" />
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--c-amber)" />
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--c-purple)" />
+    </marker>
+    <marker id="arr-coral" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--c-coral)" />
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--c-green)" />
+    </marker>
+  </defs>
+</svg>
+
+
+  <div id="viewport">
+    <main id="stage" role="application" aria-label="一条 Prompt 的奇幻漂流：GLM-5.3 单步 X 光幻灯片">
+      
+<section class="slide cover-slide active" data-act="序幕" data-title="一条 Prompt 的奇幻漂流：从「中国的首都是」到吐出「北京。」">
+  <div>
+    <span class="tag tag-blue" style="font-size:12.5px;padding:5px 13px;">🔬 单步 X 光调试器视角 · 紧盯 GLM-5.3 (753B / 78层+MTP) 内部真实工作流</span>
+    <h1 class="cover-h1">一条 Prompt 的奇幻漂流：<br>从 <span>「中国的首都是」</span> 到吐出 <span>「北京。」</span></h1>
+    <p class="lead" style="font-size:16.5px;margin-top:14px;max-width:780px;">
+      不背抽象名词！我们像调试代码一样按下 <strong>Step Into</strong>，拿着同一句 4 个词的输入，
+      用<strong>具体迷你数字 + GLM-5.3 真实维度</strong>双轨同步演示，抽丝剥茧看懂每一层到底算了什么、怎么存 KV Cache、怎么挑专家、最后怎么蹦出汉字。
+    </p>
+  </div>
+
+  <!-- Protagonist Prompt Journey Preview -->
+  <div class="card-white" style="padding:16px 20px;">
+    <svg viewBox="0 0 1120 132" style="width:100%;height:132px;display:block;">
+      <!-- Act 1 Banner -->
+      <rect x="6" y="4" width="760" height="122" rx="11" class="s-teal" stroke-dasharray="6 4"/>
+      <text x="22" y="25" font-size="12" class="s-t-teal">第一幕 · Prefill 阶段（一次吃下 4 个词 → 吐出第 1 个字「北京」）</text>
+
+      <rect x="20" y="38" width="136" height="72" rx="8" class="s-blue"/>
+      <text x="88" y="64" text-anchor="middle" font-size="13" class="s-t-blue">"中国的首都是"</text>
+      <text x="88" y="84" text-anchor="middle" font-size="10.5" class="s-mono">切 4 词 → Excel查表</text>
+      <text x="88" y="100" text-anchor="middle" font-size="10.5" class="s-muted">[1, 4, 6144]</text>
+
+      <line x1="156" y1="74" x2="180" y2="74" class="s-arrow-blue" marker-end="url(#arr-blue)"/>
+
+      <rect x="184" y="38" width="184" height="72" rx="8" class="s-box-w" stroke="var(--c-teal)"/>
+      <text x="276" y="61" text-anchor="middle" font-size="12.5" class="s-t-teal">Layer 0–2 (Dense)</text>
+      <text x="276" y="81" text-anchor="middle" font-size="10.5" class="s-sub">MLA 存 4 行 KV Cache</text>
+      <text x="276" y="99" text-anchor="middle" font-size="10.5" class="s-mono">4×4 因果注意力 + SwiGLU</text>
+
+      <line x1="368" y1="74" x2="392" y2="74" class="s-arrow-purple" marker-end="url(#arr-purple)"/>
+
+      <rect x="396" y="38" width="176" height="72" rx="8" class="s-purple"/>
+      <text x="484" y="61" text-anchor="middle" font-size="12.5" class="s-t-purple">Layer 3–77 (MoE)</text>
+      <text x="484" y="81" text-anchor="middle" font-size="10.5" class="s-sub">Router 256 选 8 专家</text>
+      <text x="484" y="99" text-anchor="middle" font-size="10.5" class="s-mono">激活「中国首都→北京」</text>
+
+      <line x1="572" y1="74" x2="596" y2="74" class="s-arrow-green" marker-end="url(#arr-green)"/>
+
+      <rect x="600" y="38" width="152" height="72" rx="8" class="s-green" stroke-width="2"/>
+      <text x="676" y="60" text-anchor="middle" font-size="12" class="s-t-green">末词打分 + 采样</text>
+      <text x="676" y="83" text-anchor="middle" font-size="15.5" class="s-t-green">吐出 "北京"!</text>
+      <text x="676" y="101" text-anchor="middle" font-size="10" class="s-mono">94.2% · ID 6201</text>
+
+      <!-- Arrow to Act 2 -->
+      <line x1="766" y1="74" x2="796" y2="74" class="s-arrow-coral" stroke-width="2.4" marker-end="url(#arr-coral)"/>
+
+      <!-- Act 2 Banner -->
+      <rect x="800" y="4" width="314" height="122" rx="11" class="s-coral" stroke-dasharray="6 4"/>
+      <text x="816" y="25" font-size="12" class="s-t-coral">第二幕 · Decode + MTP 循环</text>
+
+      <rect x="814" y="38" width="136" height="72" rx="8" class="s-box-w" stroke="var(--c-coral)"/>
+      <text x="882" y="61" text-anchor="middle" font-size="12" class="s-t-coral">只喂 "北京" [1,1]</text>
+      <text x="882" y="81" text-anchor="middle" font-size="10.5" class="s-sub">绝不重算前 4 词!</text>
+      <text x="882" y="99" text-anchor="middle" font-size="10.5" class="s-mono">矩阵吸收直查 KV</text>
+
+      <line x1="950" y1="74" x2="972" y2="74" class="s-arrow-coral" marker-end="url(#arr-coral)"/>
+
+      <rect x="976" y="38" width="126" height="72" rx="8" class="s-amber"/>
+      <text x="1039" y="61" text-anchor="middle" font-size="12" class="s-t-amber">L78 MTP 投机</text>
+      <text x="1039" y="81" text-anchor="middle" font-size="10.5" class="s-sub">一次验「。它…」</text>
+      <text x="1039" y="99" text-anchor="middle" font-size="10.5" class="s-mono">遇 &lt;eos&gt; 停机</text>
+    </svg>
+  </div>
+
+  <!-- 3 Interactive Lab Highlights + Shortcuts -->
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;">
+    <div class="card card-accent-teal" style="padding:11px 14px;">
+      <span class="tag tag-teal">交互实验台 ① · 第 10 页</span>
+      <div style="font-size:13px;font-weight:700;color:var(--text-primary);">点击 4×4 因果注意力矩阵</div>
+      <div style="font-size:12px;color:var(--text-secondary);">亲手点选每个词，看它如何按比例吸收前文！</div>
+    </div>
+    <div class="card card-accent-purple" style="padding:11px 14px;">
+      <span class="tag tag-purple">交互实验台 ② · 第 13 页</span>
+      <div style="font-size:13px;font-weight:700;color:var(--text-primary);">256 专家 MoE 路由热力图</div>
+      <div style="font-size:12px;color:var(--text-secondary);">切换 4 个词，实时看哪 8 个专家被点亮！</div>
+    </div>
+    <div class="card card-accent-coral" style="padding:11px 14px;">
+      <span class="tag tag-coral">交互实验台 ③ · 第 16 页</span>
+      <div style="font-size:13px;font-weight:700;color:var(--text-primary);">Temperature 采样调音台</div>
+      <div style="font-size:12px;color:var(--text-secondary);">拖滑块看「北京」概率变化并模拟抽奖吐字！</div>
+    </div>
+  </div>
+
+  <div class="row" style="justify-content:space-between;font-size:12.5px;color:var(--text-muted);">
+    <div>
+      <span><span class="kbd">←</span><span class="kbd">→</span> 单步前进/后退</span>&nbsp;&nbsp;
+      <span><span class="kbd">G</span> 22页路线图</span>&nbsp;&nbsp;
+      <span><span class="kbd">T</span> 浅/深色</span>&nbsp;&nbsp;
+      <span><span class="kbd">C</span> 展开单步代码</span>
+    </div>
+    <div style="font-weight:600;">每页顶部常驻全链路 GPS，绝不迷路！</div>
+  </div>
+</section>
+
+<section class="slide" data-act="序幕" data-title="先看地图再出发：一条请求经历的两幕大戏">
+  
+  <div class="slide-header">
+    <div class="header-left">
+      <span class="act-pill act-0">序幕 · 全景地铁图</span>
+      <h2 class="slide-title">出发前先看一眼全貌：大模型回复一句话要跑“两幕大戏”</h2>
+    </div>
+    <div class="header-right"></div>
+  </div>
+    <div class="gps-bar"><span class="gps-step now">● ① 文本</span><span class="gps-arrow">›</span><span class="gps-step">② 切词ID</span><span class="gps-arrow">›</span><span class="gps-step">③ Excel查表</span><span class="gps-arrow">›</span><span class="gps-step">④ L0:MLA/DSA/Dense</span><span class="gps-arrow">›</span><span class="gps-step">⑤ L3:MoE</span><span class="gps-arrow">›</span><span class="gps-step">⑥ L4–77</span><span class="gps-arrow">›</span><span class="gps-step">⑦ 采样吐「北京」</span><span class="gps-arrow">›</span><span class="gps-step">⑧ Decode循环</span><span class="gps-arrow">›</span><span class="gps-step">⑨ MTP加速</span></div>
+  <div class="slide-body">
+    <p class="lead">当你敲下回车发送 <strong>“中国的首都是”</strong>，模型并不是一口气吐出整段答案，而是分 <strong>Prefill（读题）</strong> 和 <strong>Decode（逐字写答案）</strong> 两幕循环接力：</p>
+
+    <div class="svg-panel" style="flex:1;">
+      <svg viewBox="0 0 1180 315">
+        <!-- ACT I ROW -->
+        <rect x="10" y="10" width="1160" height="140" rx="12" class="s-teal"/>
+        <text x="26" y="34" font-size="13.5" class="s-t-teal">第一幕 · Prefill（读懂你的问题 + 吐出第 1 个字）— 一次并行处理全部 4 个输入词</text>
+
+        <rect x="24" y="48" width="128" height="84" rx="8" class="s-box-w"/>
+        <text x="88" y="72" text-anchor="middle" font-size="12" class="s-txt">① 切词 + 查表</text>
+        <text x="88" y="92" text-anchor="middle" font-size="11" class="s-mono">"中国的首都是"</text>
+        <text x="88" y="114" text-anchor="middle" font-size="10.5" class="s-t-blue">[1, 4, 6144]</text>
+
+        <line x1="152" y1="90" x2="180" y2="90" class="s-arrow-teal" marker-end="url(#arr-teal)"/>
+
+        <rect x="184" y="48" width="214" height="84" rx="8" class="s-box-w"/>
+        <text x="291" y="70" text-anchor="middle" font-size="12" class="s-txt">② 穿过 L0–L2 (Dense)</text>
+        <text x="291" y="91" text-anchor="middle" font-size="10.5" class="s-sub">MLA 算 4×4 注意力 + 存 4 行 KV</text>
+        <text x="291" y="112" text-anchor="middle" font-size="10.5" class="s-mono">Dense SwiGLU 稳住浅层语义</text>
+
+        <line x1="398" y1="90" x2="426" y2="90" class="s-arrow-purple" marker-end="url(#arr-purple)"/>
+
+        <rect x="430" y="48" width="224" height="84" rx="8" class="s-purple"/>
+        <text x="542" y="70" text-anchor="middle" font-size="12" class="s-t-purple">③ 穿过 L3–L77 (MoE ×75)</text>
+        <text x="542" y="91" text-anchor="middle" font-size="10.5" class="s-sub">每层继续存 4 行 KV Cache</text>
+        <text x="542" y="112" text-anchor="middle" font-size="10.5" class="s-mono">256 选 8 专家唤醒地理记忆</text>
+
+        <line x1="654" y1="90" x2="682" y2="90" class="s-arrow-blue" marker-end="url(#arr-blue)"/>
+
+        <rect x="686" y="48" width="202" height="84" rx="8" class="s-box-w"/>
+        <text x="787" y="70" text-anchor="middle" font-size="12" class="s-txt">④ 只取最后 1 行进 LM Head</text>
+        <text x="787" y="91" text-anchor="middle" font-size="10.5" class="s-sub">给 154,880 个候选词打分</text>
+        <text x="787" y="112" text-anchor="middle" font-size="10.5" class="s-mono">[1, 1, 6144] → 154880</text>
+
+        <line x1="888" y1="90" x2="916" y2="90" class="s-arrow-green" marker-end="url(#arr-green)"/>
+
+        <rect x="920" y="48" width="234" height="84" rx="9" class="s-green" stroke-width="2.2"/>
+        <text x="1037" y="73" text-anchor="middle" font-size="13.5" class="s-t-green">★ 吐出第 1 字："北京" ★</text>
+        <text x="1037" y="96" text-anchor="middle" font-size="11" class="s-sub">同时 78 层 KV Cache 已存满 4 行</text>
+        <text x="1037" y="116" text-anchor="middle" font-size="10.5" class="s-mono">此刻耗时 = TTFT (首字延迟)</text>
+
+        <!-- Hand-off arrow from Act I to Act II -->
+        <path d="M 1037 132 L 1037 166 L 96 166 L 96 184" class="s-arrow-coral" stroke-width="2.2" marker-end="url(#arr-coral)"/>
+        <rect x="415" y="154" width="356" height="22" rx="5" class="s-coral"/>
+        <text x="593" y="169" text-anchor="middle" font-size="11" class="s-t-coral">把刚吐出来的「北京」独自送回入口，开启第二幕循环！</text>
+
+        <!-- ACT II ROW -->
+        <rect x="10" y="186" width="1160" height="120" rx="12" class="s-coral"/>
+        <text x="26" y="209" font-size="13.5" class="s-t-coral">第二幕 · Decode 循环（逐字续写答案）— 每次只吃 1 个新词 + 读 KV Cache + MTP 多词加速</text>
+
+        <rect x="24" y="222" width="160" height="70" rx="8" class="s-box-w"/>
+        <text x="104" y="246" text-anchor="middle" font-size="12" class="s-t-coral">⑤ 只喂 "北京"</text>
+        <text x="104" y="266" text-anchor="middle" font-size="11" class="s-mono">Shape: [1, 1, 6144]</text>
+        <text x="104" y="283" text-anchor="middle" font-size="10" class="s-sub">前 4 词绝不重算！</text>
+
+        <line x1="184" y1="257" x2="216" y2="257" class="s-arrow-coral" marker-end="url(#arr-coral)"/>
+
+        <rect x="220" y="222" width="290" height="70" rx="8" class="s-box-w"/>
+        <text x="365" y="245" text-anchor="middle" font-size="12" class="s-txt">⑥ 78 层矩阵吸收直查 KV Cache</text>
+        <text x="365" y="265" text-anchor="middle" font-size="10.5" class="s-sub">KV 追加第 5 行 ([4,576]→[5,576])</text>
+        <text x="365" y="282" text-anchor="middle" font-size="10.5" class="s-mono">只激活 40.3B 权重 (256选8 MoE)</text>
+
+        <line x1="510" y1="257" x2="542" y2="257" class="s-arrow-amber" marker-end="url(#arr-amber)"/>
+
+        <rect x="546" y="222" width="270" height="70" rx="8" class="s-amber"/>
+        <text x="681" y="245" text-anchor="middle" font-size="12" class="s-t-amber">⑦ Layer 78 MTP 投机加速</text>
+        <text x="681" y="265" text-anchor="middle" font-size="10.5" class="s-sub">草拟「。」「它」「位于」再一次并行验</text>
+        <text x="681" y="282" text-anchor="middle" font-size="10.5" class="s-mono">一次前向多吐 2–3 个字！</text>
+
+        <line x1="816" y1="257" x2="848" y2="257" class="s-arrow-green" marker-end="url(#arr-green)"/>
+
+        <rect x="852" y="222" width="302" height="70" rx="8" class="s-green"/>
+        <text x="1003" y="246" text-anchor="middle" font-size="12.5" class="s-t-green">⑧ 循环吐出 "。" → 抽中 &lt;eos&gt; 停机!</text>
+        <text x="1003" y="267" text-anchor="middle" font-size="10.5" class="s-sub">释放 KV Cache 显存，结束本次对话</text>
+        <text x="1003" y="284" text-anchor="middle" font-size="10.5" class="s-mono">每字间隔 = TPOT (吐字速度)</text>
+      </svg>
+    </div>
+
+    <div class="card card-accent-blue" style="padding:10px 14px;">
+      <div style="font-size:12.8px;color:var(--text-secondary);">
+        <strong>阅读秘籍</strong>：接下来每一页，盯着 <strong>① 顶部 GPS 蓝点</strong>（看自己走到哪一站）和 <strong>② 底部接力棒</strong>（看张量形状和 KV Cache 怎么变），保证一步都不会掉队！
+      </div>
+    </div>
+  </div>
+  
+  <div class="baton-bar">
+    <div class="baton-flow">
+      <span class="baton-pill bp-in">上一棒: "中国的首都是"</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-op">开启单步 X 光追踪</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-out">下一棒: 站 1: Tokenizer 切词</span>
+    </div>
+    <div class="baton-kv">📦 KV Cache: 0 行（尚未启动）</div>
+  </div>
+</section>
+
+<section class="slide" data-act="第一幕 Prefill" data-title="站 1 · Tokenizer：把「中国的首都是」切成 4 个整数行号">
+  
+  <div class="slide-header">
+    <div class="header-left">
+      <span class="act-pill act-1">第一幕 · Prefill (读题)</span>
+      <h2 class="slide-title">站 1 · Tokenizer 切词：计算机不认汉字，先切成 4 个字典编号</h2>
+    </div>
+    <div class="header-right"><button class="btn-code" title="快捷键 C">⌘ 单步 PyTorch 代码</button></div>
+  </div>
+    <div class="gps-bar"><span class="gps-step done">✓ ① 文本</span><span class="gps-arrow">›</span><span class="gps-step now">● ② 切词ID</span><span class="gps-arrow">›</span><span class="gps-step">③ Excel查表</span><span class="gps-arrow">›</span><span class="gps-step">④ L0:MLA/DSA/Dense</span><span class="gps-arrow">›</span><span class="gps-step">⑤ L3:MoE</span><span class="gps-arrow">›</span><span class="gps-step">⑥ L4–77</span><span class="gps-arrow">›</span><span class="gps-step">⑦ 采样吐「北京」</span><span class="gps-arrow">›</span><span class="gps-step">⑧ Decode循环</span><span class="gps-arrow">›</span><span class="gps-step">⑨ MTP加速</span></div>
+  <div class="slide-body">
+    <div class="svg-panel" style="flex:0 0 215px;">
+      <svg viewBox="0 0 1180 192">
+        <!-- Input String -->
+        <rect x="16" y="42" width="206" height="106" rx="10" class="s-blue"/>
+        <text x="119" y="70" text-anchor="middle" font-size="12.5" class="s-sub">用户输入字符串</text>
+        <text x="119" y="102" text-anchor="middle" font-size="22" class="s-t-blue">"中国的首都是"</text>
+        <text x="119" y="130" text-anchor="middle" font-size="11" class="s-muted">UTF-8 原始字节流</text>
+
+        <line x1="222" y1="95" x2="264" y2="95" class="s-arrow-blue" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+
+        <!-- BPE Tokenizer Box -->
+        <rect x="268" y="20" width="286" height="150" rx="11" class="s-amber"/>
+        <text x="411" y="46" text-anchor="middle" font-size="13.5" class="s-t-amber">BPE 分词器 (Tokenizer)</text>
+        <text x="411" y="68" text-anchor="middle" font-size="11.5" class="s-sub">在 CPU 上查固定 154,880 词典</text>
+        <rect x="286" y="82" width="250" height="44" rx="7" class="s-box-w"/>
+        <text x="411" y="101" text-anchor="middle" font-size="11.5" class="s-txt">高频词组自动合并成 1 个 Token</text>
+        <text x="411" y="119" text-anchor="middle" font-size="11" class="s-mono">"中"+"国"→"中国" · "首"+"都"→"首都"</text>
+        <text x="411" y="152" text-anchor="middle" font-size="11" class="s-t-amber">vocab_size = 154,880 (ID: 0 ~ 154,879)</text>
+
+        <line x1="554" y1="95" x2="594" y2="95" class="s-arrow-teal" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+
+        <!-- 4 Output Tokens & IDs -->
+        <rect x="598" y="16" width="568" height="158" rx="11" class="s-teal"/>
+        <text x="882" y="40" text-anchor="middle" font-size="13" class="s-t-teal">切词结果：4 个 Token → 4 个整数行号（Shape: [B=1, S=4]）</text>
+
+        <rect x="616" y="54" width="122" height="102" rx="8" class="s-box-w" stroke="var(--c-blue)"/>
+        <text x="677" y="76" text-anchor="middle" font-size="11" class="s-muted">位置 0</text>
+        <text x="677" y="104" text-anchor="middle" font-size="18" class="s-t-blue">"中国"</text>
+        <text x="677" y="136" text-anchor="middle" font-size="13" class="s-mono">ID = 3102</text>
+
+        <rect x="752" y="54" width="122" height="102" rx="8" class="s-box-w" stroke="var(--c-teal)"/>
+        <text x="813" y="76" text-anchor="middle" font-size="11" class="s-muted">位置 1</text>
+        <text x="813" y="104" text-anchor="middle" font-size="18" class="s-t-teal">"的"</text>
+        <text x="813" y="136" text-anchor="middle" font-size="13" class="s-mono">ID = 108</text>
+
+        <rect x="888" y="54" width="122" height="102" rx="8" class="s-box-w" stroke="var(--c-purple)"/>
+        <text x="949" y="76" text-anchor="middle" font-size="11" class="s-muted">位置 2</text>
+        <text x="949" y="104" text-anchor="middle" font-size="18" class="s-t-purple">"首都"</text>
+        <text x="949" y="136" text-anchor="middle" font-size="13" class="s-mono">ID = 8842</text>
+
+        <rect x="1024" y="54" width="126" height="102" rx="8" class="s-box-w" stroke="var(--c-coral)" stroke-width="2"/>
+        <text x="1087" y="76" text-anchor="middle" font-size="11" class="s-t-coral">位置 3 (末词!)</text>
+        <text x="1087" y="104" text-anchor="middle" font-size="18" class="s-t-coral">"是"</text>
+        <text x="1087" y="136" text-anchor="middle" font-size="13" class="s-mono">ID = 412</text>
+      </svg>
+    </div>
+
+    <div class="grid-2">
+      <div class="card card-accent-blue">
+        <div class="card-title">这一步的 3 个关键直觉</div>
+        <ul class="bullet-list">
+          <li><strong>Token 不是固定 1 个汉字</strong>：像 <code class="inline">"中国"</code>、<code class="inline">"首都"</code> 这种常见词组，BPE 直接合并成 1 个 Token，既省长度又省算力（6 个汉字压缩成 4 个 Token）。</li>
+          <li><strong>数字只是字典行号</strong>：<code class="inline">[3102, 108, 8842, 412]</code> 没有任何大小含义，就像学号一样，下一步拿着它们去词表里按行号查向量。</li>
+          <li><strong>特殊控制词也在词表里</strong>：对话模板还会包裹系统/角色标记（如 <code class="inline">&lt;|user|&gt;</code>、<code class="inline">&lt;eos&gt;=154820</code>）；为方便理解，本教程聚焦这 4 个正文 Token。</li>
+        </ul>
+      </div>
+      <div class="card card-accent-amber">
+        <div class="card-title">AI Infra 细节：这一步跑在 CPU 还是 GPU？</div>
+        <ul class="bullet-list bullet-amber">
+          <li><strong>跑在 CPU 进程里</strong>：Tokenizer 是查哈希表与字符串合并，不适合 GPU；在 vLLM / SGLang 里由独立的异步 CPU 进程（Rust 实现）极速完成，避免阻塞 GPU 推理。</li>
+          <li><strong>数据传输到 GPU</strong>：随后仅需把 4 个整数（<code class="inline">4 × 8B = 32 字节</code>）通过 PCIe 拷贝到 GPU 显存，大戏正式在 GPU 拉开帷幕！</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  
+  <div class="baton-bar">
+    <div class="baton-flow">
+      <span class="baton-pill bp-in">上一棒: "中国的首都是"</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-op">CPU BPE 分词</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-out">下一棒: input_ids [[3102, 108, 8842, 412]] [1,4]</span>
+    </div>
+    <div class="baton-kv">📦 KV Cache: 0 行（尚未进入 GPU 层）</div>
+  </div>
+  <template class="code-content" data-title="Slide 3 · Step 1 Tokenizer 单步追踪">
+    <div class="card">
+      <div class="card-title">把文字变成整数张量（示例示意 ID）</div>
+      <pre class="code-block">prompt = <span class="str">"中国的首都是"</span>
+<span class="cm"># Tokenizer 在 CPU 上查 154,880 词表，得到 4 个整数行号</span>
+input_ids = tokenizer.<span class="fn">encode</span>(prompt, return_tensors=<span class="str">"pt"</span>).<span class="fn">cuda</span>()
+<span class="cm"># input_ids = tensor([[3102, 108, 8842, 412]])</span>
+<span class="cm"># input_ids.shape == torch.Size([1, 4])  # B=1 请求, S=4 个词</span></pre>
+    </div>
+  </template>
+</section>
+
+<section class="slide" data-act="第一幕 Prefill" data-title="站 2 · Embedding 查表：4 个行号去 Excel 词表抄出 4 行向量">
+  
+  <div class="slide-header">
+    <div class="header-left">
+      <span class="act-pill act-1">第一幕 · Prefill (读题)</span>
+      <h2 class="slide-title">站 2 · Embedding 查表：4 个行号去巨大 Excel 表抄出 4 行向量</h2>
+    </div>
+    <div class="header-right"><button class="btn-code" title="快捷键 C">⌘ 单步 PyTorch 代码</button></div>
+  </div>
+    <div class="gps-bar"><span class="gps-step done">✓ ① 文本</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ② 切词ID</span><span class="gps-arrow">›</span><span class="gps-step now">● ③ Excel查表</span><span class="gps-arrow">›</span><span class="gps-step">④ L0:MLA/DSA/Dense</span><span class="gps-arrow">›</span><span class="gps-step">⑤ L3:MoE</span><span class="gps-arrow">›</span><span class="gps-step">⑥ L4–77</span><span class="gps-arrow">›</span><span class="gps-step">⑦ 采样吐「北京」</span><span class="gps-arrow">›</span><span class="gps-step">⑧ Decode循环</span><span class="gps-arrow">›</span><span class="gps-step">⑨ MTP加速</span></div>
+  <div class="slide-body">
+    <div class="svg-panel" style="flex:0 0 300px;">
+      <svg viewBox="0 0 1180 278">
+        <!-- Left: 4 Row Indices -->
+        <rect x="10" y="12" width="186" height="254" rx="10" class="s-box"/>
+        <text x="103" y="36" text-anchor="middle" font-size="13" class="s-txt">上一棒：4 个行号</text>
+        <text x="103" y="54" text-anchor="middle" font-size="11" class="s-muted">Shape: [1, 4]</text>
+
+        <rect x="24" y="68" width="158" height="36" rx="7" class="s-blue"/>
+        <text x="103" y="91" text-anchor="middle" font-size="12" class="s-t-blue">3102  ("中国")</text>
+
+        <rect x="24" y="114" width="158" height="36" rx="7" class="s-teal"/>
+        <text x="103" y="137" text-anchor="middle" font-size="12" class="s-t-teal">108   ("的")</text>
+
+        <rect x="24" y="160" width="158" height="36" rx="7" class="s-purple"/>
+        <text x="103" y="183" text-anchor="middle" font-size="12" class="s-t-purple">8842  ("首都")</text>
+
+        <rect x="24" y="206" width="158" height="36" rx="7" class="s-coral"/>
+        <text x="103" y="229" text-anchor="middle" font-size="12" class="s-t-coral">412   ("是")</text>
+
+        <!-- Middle: Giant Excel W_emb -->
+        <rect x="236" y="12" width="430" height="254" rx="10" class="s-box-w"/>
+        <text x="451" y="36" text-anchor="middle" font-size="13" class="s-txt">GPU 里的巨大 Excel 表 W_emb [154,880 行 × 6,144 列]</text>
+
+        <rect x="250" y="48" width="402" height="22" rx="4" class="s-box"/>
+        <text x="294" y="63" text-anchor="middle" font-size="10.5" class="s-muted">行号</text>
+        <line x1="338" y1="48" x2="338" y2="236" stroke="var(--border-strong)" stroke-width="1"/>
+        <text x="495" y="63" text-anchor="middle" font-size="10.5" class="s-muted">6,144 个语义数字（下面用前 4 维演示）</text>
+
+        <!-- Row 108 (teal) -->
+        <rect x="250" y="76" width="402" height="30" rx="5" class="s-teal"/>
+        <text x="294" y="95" text-anchor="middle" font-size="11" class="s-t-teal">行 108</text>
+        <text x="495" y="95" text-anchor="middle" font-size="11" class="s-mono">[ 0.10,  0.60, -0.20,  0.05, ... (6144维)]</text>
+
+        <!-- Row 412 (coral) -->
+        <rect x="250" y="114" width="402" height="30" rx="5" class="s-coral"/>
+        <text x="294" y="133" text-anchor="middle" font-size="11" class="s-t-coral">行 412</text>
+        <text x="495" y="133" text-anchor="middle" font-size="11" class="s-mono">[-0.30,  0.40,  0.70,  0.15, ... (6144维)]</text>
+
+        <!-- Row 3102 (blue) -->
+        <rect x="250" y="152" width="402" height="30" rx="5" class="s-blue"/>
+        <text x="294" y="171" text-anchor="middle" font-size="11" class="s-t-blue">行 3102</text>
+        <text x="495" y="171" text-anchor="middle" font-size="11" class="s-mono">[ 0.85, -0.20,  0.45,  0.10, ... (6144维)]</text>
+
+        <!-- Row 8842 (purple) -->
+        <rect x="250" y="190" width="402" height="30" rx="5" class="s-purple"/>
+        <text x="294" y="209" text-anchor="middle" font-size="11" class="s-t-purple">行 8842</text>
+        <text x="495" y="209" text-anchor="middle" font-size="11" class="s-mono">[ 0.72,  0.15,  0.80, -0.25, ... (6144维)]</text>
+
+        <text x="451" y="251" text-anchor="middle" font-size="11" class="s-muted">其余 154,876 行本次推理连看都不看 · 纯内存拷贝 (0 乘法)</text>
+
+        <!-- Right: Stacked Matrix X0 [1, 4, 6144] -->
+        <rect x="708" y="12" width="460" height="254" rx="10" class="s-green"/>
+        <text x="938" y="36" text-anchor="middle" font-size="13.5" class="s-t-green">产出初始矩阵 X₀ · Shape = [1, 4, 6144]</text>
+        <text x="938" y="55" text-anchor="middle" font-size="11" class="s-sub">按「中国 → 的 → 首都 → 是」的原顺序叠成 4 行！</text>
+
+        <rect x="724" y="68" width="428" height="36" rx="6" class="s-blue"/>
+        <text x="774" y="91" text-anchor="middle" font-size="11.5" class="s-t-blue">行0 "中国"</text>
+        <text x="984" y="91" text-anchor="middle" font-size="11.5" class="s-mono">[ 0.85, -0.20,  0.45,  0.10, ... ]</text>
+
+        <rect x="724" y="114" width="428" height="36" rx="6" class="s-teal"/>
+        <text x="774" y="137" text-anchor="middle" font-size="11.5" class="s-t-teal">行1 "的"</text>
+        <text x="984" y="137" text-anchor="middle" font-size="11.5" class="s-mono">[ 0.10,  0.60, -0.20,  0.05, ... ]</text>
+
+        <rect x="724" y="160" width="428" height="36" rx="6" class="s-purple"/>
+        <text x="774" y="183" text-anchor="middle" font-size="11.5" class="s-t-purple">行2 "首都"</text>
+        <text x="984" y="183" text-anchor="middle" font-size="11.5" class="s-mono">[ 0.72,  0.15,  0.80, -0.25, ... ]</text>
+
+        <rect x="724" y="206" width="428" height="36" rx="6" class="s-coral"/>
+        <text x="774" y="229" text-anchor="middle" font-size="11.5" class="s-t-coral">行3 "是"</text>
+        <text x="984" y="229" text-anchor="middle" font-size="11.5" class="s-mono">[-0.30,  0.40,  0.70,  0.15, ... ]</text>
+
+        <!-- Lookup Arrows -->
+        <path d="M 182 86 C 210 86, 210 167, 246 167" class="s-arrow-blue" marker-end="url(#arr-blue)"/>
+        <path d="M 182 132 C 204 132, 204 91, 246 91" class="s-arrow-teal" marker-end="url(#arr-teal)"/>
+        <path d="M 182 178 C 216 178, 216 205, 246 205" class="s-arrow-purple" marker-end="url(#arr-purple)"/>
+        <path d="M 182 224 C 222 224, 222 129, 246 129" class="s-arrow-coral" marker-end="url(#arr-coral)"/>
+
+        <path d="M 652 167 C 680 167, 680 86, 720 86" class="s-arrow-blue" marker-end="url(#arr-blue)"/>
+        <path d="M 652 91 C 674 91, 674 132, 720 132" class="s-arrow-teal" marker-end="url(#arr-teal)"/>
+        <path d="M 652 205 C 684 205, 684 178, 720 178" class="s-arrow-purple" marker-end="url(#arr-purple)"/>
+        <path d="M 652 129 C 690 129, 690 224, 720 224" class="s-arrow-coral" marker-end="url(#arr-coral)"/>
+      </svg>
+    </div>
+
+    <div class="grid-2">
+      <div class="card card-accent-green" style="padding:11px 14px;">
+        <div class="card-title" style="font-size:13.5px;">此刻我们手里拿着什么？</div>
+        <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.5;">
+          一张 <strong>4 行 × 6,144 列</strong> 的浮点表格 <code class="inline">X₀</code>！注意此刻 <strong>4 个词还互相完全不认识</strong>——行 3（"是"）只知道自己是个孤零零的"是"字，根本不知道前面有"中国"和"首都"。
+        </div>
+      </div>
+      <div class="card card-accent-blue" style="padding:11px 14px;">
+        <div class="card-title" style="font-size:13.5px;">Infra 速记：一次查表搬了多少字节？</div>
+        <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.5;">
+          等价一行 <code class="inline">X₀ = W_emb[input_ids]</code>，纯 HBM 拷贝 4 行 = <code class="inline">4 × 6144 × 2B = 48 KB</code>（BF16），耗时微秒级，接下来把 <code class="inline">X₀</code> 送进 <strong>Layer 0 大门</strong>！
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="baton-bar">
+    <div class="baton-flow">
+      <span class="baton-pill bp-in">上一棒: input_ids [1, 4]</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-op">W_emb[input_ids] 查表拷行</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-out">下一棒: X₀ [1, 4, 6144] (4个孤立词向量)</span>
+    </div>
+    <div class="baton-kv">📦 KV Cache: 0 行（即将进 Layer 0）</div>
+  </div>
+  <template class="code-content" data-title="Slide 4 · Step 2 Embedding 查表代码">
+    <div class="card">
+      <div class="card-title">4 个行号直接索引出 [1, 4, 6144]</div>
+      <pre class="code-block"><span class="cm"># W_emb: [154880, 6144] (0.95B 参数)</span>
+<span class="cm"># input_ids: [[3102, 108, 8842, 412]]  (Shape: [1, 4])</span>
+X0 = embed_tokens(input_ids)  <span class="cm"># 等价于 W_emb[input_ids]</span>
+<span class="cm"># X0.shape == [1, 4, 6144]</span>
+<span class="cm"># X0[0, 0] -&gt; "中国"的 6144 维向量</span>
+<span class="cm"># X0[0, 3] -&gt; "是"的 6144 维向量 (此时还完全不知道前面有"中国"!)</span></pre>
+    </div>
+  </template>
+</section>
+
+<section class="slide" data-act="第一幕 Prefill" data-title="站 3 · 驶入 Layer 0：兵分两路 + 亲手算一遍 RMSNorm 稳压">
+  
+  <div class="slide-header">
+    <div class="header-left">
+      <span class="act-pill act-1">第一幕 · Prefill (读题)</span>
+      <h2 class="slide-title">站 3 · 驶入 Layer 0：原稿上高速路，副本进 RMSNorm 稳压</h2>
+    </div>
+    <div class="header-right"><button class="btn-code" title="快捷键 C">⌘ 单步 PyTorch 代码</button></div>
+  </div>
+    <div class="gps-bar"><span class="gps-step done">✓ ① 文本</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ② 切词ID</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ③ Excel查表</span><span class="gps-arrow">›</span><span class="gps-step now">● ④ L0:MLA/DSA/Dense</span><span class="gps-arrow">›</span><span class="gps-step">⑤ L3:MoE</span><span class="gps-arrow">›</span><span class="gps-step">⑥ L4–77</span><span class="gps-arrow">›</span><span class="gps-step">⑦ 采样吐「北京」</span><span class="gps-arrow">›</span><span class="gps-step">⑧ Decode循环</span><span class="gps-arrow">›</span><span class="gps-step">⑨ MTP加速</span></div>
+  <div class="slide-body">
+    <div class="grid-2-wide">
+      <!-- Left: Concrete Visual Fork + Concrete RMSNorm Math -->
+      <div class="col">
+        <div class="card-title">进入 Layer 0 第一秒发生的事：<code class="inline">X₀</code> 兵分两路</div>
+        <div class="svg-panel" style="flex:1;">
+          <svg viewBox="0 0 680 340">
+            <!-- Input X0 -->
+            <rect x="10" y="34" width="116" height="58" rx="9" class="s-blue"/>
+            <text x="68" y="59" text-anchor="middle" font-size="13" class="s-t-blue">刚送来的 X₀</text>
+            <text x="68" y="79" text-anchor="middle" font-size="11" class="s-mono">[1, 4, 6144]</text>
+
+            <!-- Highway Top -->
+            <line x1="126" y1="63" x2="660" y2="63" class="s-arrow-blue" stroke-width="3" marker-end="url(#arr-blue)"/>
+            <rect x="208" y="20" width="382" height="28" rx="6" class="s-blue"/>
+            <text x="399" y="39" text-anchor="middle" font-size="11.5" class="s-t-blue">① 主干残差高速公路：X₀ 原封不动留着，等会直接 + Δ₁！</text>
+
+            <!-- Side Ramp Down to RMSNorm -->
+            <path d="M 162 63 L 162 146 L 194 146" class="s-arrow-amber" stroke-width="2.2" marker-end="url(#arr-amber)"/>
+            <text x="152" y="114" text-anchor="end" font-size="11" class="s-t-amber">拷一份副本</text>
+            <text x="152" y="130" text-anchor="end" font-size="11" class="s-t-amber">进支路</text>
+
+            <!-- Concrete RMSNorm Arithmetic Box -->
+            <rect x="198" y="96" width="468" height="230" rx="11" class="s-amber"/>
+            <text x="216" y="122" font-size="13.5" class="s-t-amber">② Input RMSNorm 内部到底算了什么？（拿 4 维迷你数手算！）</text>
+
+            <!-- Step A: Raw row -->
+            <rect x="214" y="136" width="436" height="36" rx="6" class="s-box-w"/>
+            <text x="228" y="159" font-size="11.5" class="s-txt">假设某词向量偏大：</text>
+            <text x="358" y="159" font-size="12" class="s-mono">v = [ 10,  -20,  30,  0 ]</text>
+
+            <!-- Step B: RMS -->
+            <rect x="214" y="180" width="436" height="44" rx="6" class="s-box-w"/>
+            <text x="226" y="200" font-size="11.5" class="s-txt">1. 算均方根：</text>
+            <text x="314" y="200" font-size="11" class="s-mono">√((100 + 400 + 900 + 0) / 4) = √350 ≈ 18.71</text>
+            <text x="226" y="217" font-size="10.5" class="s-muted">（平方和取均值再开根号；4 个词各自独立算，互不干扰！）</text>
+
+            <!-- Step C: Normalize & Scale -->
+            <rect x="214" y="232" width="436" height="40" rx="6" class="s-green"/>
+            <text x="228" y="256" font-size="11.5" class="s-t-green">2. 除以 RMS 再乘可学缩放 γ：</text>
+            <text x="412" y="256" font-size="12" class="s-mono" style="fill:var(--c-green);">[ 0.53, -1.07, 1.60, 0 ]</text>
+
+            <!-- Output Arrow -->
+            <text x="432" y="297" text-anchor="middle" font-size="11.5" class="s-sub">方向完全不变，但数值被稳稳压回 [-2, +2] 黄金区间！</text>
+            <text x="432" y="316" text-anchor="middle" font-size="11.5" class="s-t-teal">产出稳压副本 h [1, 4, 6144] → 马上送进下一站 MLA 注意力！</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Right: Intuition Cards -->
+      <div class="col">
+        <div class="card card-accent-amber">
+          <div class="card-title">为什么要先稳压再进 MLA？</div>
+          <ul class="bullet-list bullet-amber">
+            <li><strong>防止矩阵乘溢出</strong>：后面马上要做 6,144 维点积（几千个数相乘再相加）；输入若忽大忽小，FP8 / BF16 立刻溢出成 <code class="inline">NaN</code>。</li>
+            <li><strong>不改语义方向</strong>：每个数同除以一个正数 <code class="inline">RMS</code>，就像把音量调标准，但歌词内容一点没变！</li>
+          </ul>
+        </div>
+        <div class="card card-accent-blue" style="flex:1;">
+          <div class="card-title">记住刚才两路张量的去向！</div>
+          <ul class="bullet-list">
+            <li><strong>主干原稿 <code class="inline">X₀</code></strong>：留在残差高速路上“原地等待”，Layer 0 注意力算完增量 <code class="inline">Δ₁</code> 后直接加到它身上。</li>
+            <li><strong>稳压副本 <code class="inline">h</code></strong>：Shape 依然是 <code class="inline">[1, 4, 6144]</code>，此刻正式踏入 <strong>MLA 注意力模块</strong>，让 4 个词第一次互相交流！</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="baton-bar">
+    <div class="baton-flow">
+      <span class="baton-pill bp-in">上一棒: X₀ [1, 4, 6144]</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-op">残差保留 X₀ + RMSNorm 产副本 h</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-out">下一棒: h [1, 4, 6144] 进 Layer 0 MLA</span>
+    </div>
+    <div class="baton-kv">📦 KV Cache: 0 行（即将写入！）</div>
+  </div>
+  <template class="code-content" data-title="Slide 5 · Step 3 Pre-Norm 手算代码">
+    <div class="card">
+      <div class="card-title">RMSNorm 只有 3 行纯数学代码</div>
+      <pre class="code-block"><span class="kw">def</span> <span class="fn">rms_norm</span>(x, gamma, eps=<span class="num">1e-5</span>):
+    <span class="cm"># x: [1, 4, 6144], 对最后一维 6144 求平方均值再开根号</span>
+    rms = torch.<span class="fn">sqrt</span>(x.<span class="fn">pow</span>(<span class="num">2</span>).<span class="fn">mean</span>(dim=-<span class="num">1</span>, keepdim=<span class="kw">True</span>) + eps)
+    <span class="kw">return</span> (x / rms) * gamma   <span class="cm"># gamma 是 6144 个可学习缩放系数</span>
+
+residual = X0                  <span class="cm"># 留在主干高速公路</span>
+h = <span class="fn">rms_norm</span>(X0, gamma_0)      <span class="cm"># [1, 4, 6144] 送进 Layer 0 MLA</span></pre>
+    </div>
+  </template>
+</section>
+
+<section class="slide" data-act="第一幕 Prefill" data-title="站 4 · 进 Layer 0 MLA：造 Q 并把 4 个词的 KV 压进缓存！">
+  
+  <div class="slide-header">
+    <div class="header-left">
+      <span class="act-pill act-1">第一幕 · Prefill (读题)</span>
+      <h2 class="slide-title">站 4 · 进入 Layer 0 MLA：为 4 个词造 Query，并把 KV 压缩写进显存缓存！</h2>
+    </div>
+    <div class="header-right"><button class="btn-code" title="快捷键 C">⌘ 单步 PyTorch 代码</button></div>
+  </div>
+    <div class="gps-bar"><span class="gps-step done">✓ ① 文本</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ② 切词ID</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ③ Excel查表</span><span class="gps-arrow">›</span><span class="gps-step now">● ④ L0:MLA/DSA/Dense</span><span class="gps-arrow">›</span><span class="gps-step">⑤ L3:MoE</span><span class="gps-arrow">›</span><span class="gps-step">⑥ L4–77</span><span class="gps-arrow">›</span><span class="gps-step">⑦ 采样吐「北京」</span><span class="gps-arrow">›</span><span class="gps-step">⑧ Decode循环</span><span class="gps-arrow">›</span><span class="gps-step">⑨ MTP加速</span></div>
+  <div class="slide-body">
+    <p class="lead">现在 4 个词要互相打听“谁跟我最相关”。在 GLM-5.3 里，它们不直接造巨大的 K/V，而是先通过 <strong>MLA 低秩压缩</strong> 压成小胶囊再存进 <strong>KV Cache</strong>：</p>
+
+    <div class="svg-panel" style="flex:0 0 278px;">
+      <svg viewBox="0 0 1180 256">
+        <!-- Input h -->
+        <rect x="12" y="88" width="144" height="82" rx="10" class="s-blue"/>
+        <text x="84" y="114" text-anchor="middle" font-size="13" class="s-t-blue">稳压副本 h</text>
+        <text x="84" y="134" text-anchor="middle" font-size="11.5" class="s-mono">[1, 4, 6144]</text>
+        <text x="84" y="156" text-anchor="middle" font-size="10.5" class="s-sub">4 词并行投影</text>
+
+        <!-- Fork -->
+        <path d="M 156 112 L 194 56 L 222 56" class="s-arrow-purple" stroke-width="2" marker-end="url(#arr-purple)"/>
+        <path d="M 156 146 L 194 188 L 222 188" class="s-arrow-teal" stroke-width="2" marker-end="url(#arr-teal)"/>
+
+        <!-- TOP: Q path -->
+        <rect x="226" y="14" width="218" height="84" rx="9" class="s-purple"/>
+        <text x="335" y="38" text-anchor="middle" font-size="12.5" class="s-t-purple">① 造 Query (提问向量)</text>
+        <text x="335" y="59" text-anchor="middle" font-size="11" class="s-mono">h [4,6144] → c_Q [4,2048]</text>
+        <text x="335" y="80" text-anchor="middle" font-size="11" class="s-sub">“每个词想向历史找什么线索？”</text>
+
+        <line x1="444" y1="56" x2="482" y2="56" class="s-arrow-purple" marker-end="url(#arr-purple)"/>
+
+        <rect x="486" y="14" width="286" height="84" rx="9" class="s-purple"/>
+        <text x="629" y="38" text-anchor="middle" font-size="12.5" class="s-t-purple">升维成 64 个注意力头并行提问</text>
+        <text x="629" y="59" text-anchor="middle" font-size="11" class="s-mono">c_Q [4,2048] → Q [4, 64, 192+64]</text>
+        <text x="629" y="81" text-anchor="middle" font-size="10.5" class="s-sub">每头拆两段：192维语义 q_C + 64维位置 q_R</text>
+
+        <!-- BOTTOM: KV compression + WRITE TO KV CACHE! -->
+        <rect x="226" y="132" width="248" height="108" rx="9" class="s-teal"/>
+        <text x="350" y="157" text-anchor="middle" font-size="13" class="s-t-teal">② KV 低秩联合压缩 (MLA 绝活)</text>
+        <text x="350" y="180" text-anchor="middle" font-size="11.5" class="s-mono">[4, 6144] → [4, 512 + 64]</text>
+        <text x="350" y="203" text-anchor="middle" font-size="11" class="s-sub">把庞大 K、V 压缩成 512 维胶囊 c_KV</text>
+        <text x="350" y="224" text-anchor="middle" font-size="11" class="s-sub">+ 1 份 64 维共享位置键 k_R</text>
+
+        <line x1="474" y1="186" x2="518" y2="186" class="s-arrow-green" stroke-width="2.4" marker-end="url(#arr-green)"/>
+
+        <!-- LIVE KV CACHE BOX -->
+        <rect x="522" y="114" width="644" height="132" rx="11" class="s-green" stroke-width="2.2"/>
+        <text x="844" y="137" text-anchor="middle" font-size="13" class="s-t-green">★ 写入 GPU 显存：Layer 0 KV Cache 诞生了！(仅存 4 行 × 576 维) ★</text>
+
+        <!-- 4 cached rows -->
+        <rect x="538" y="148" width="144" height="84" rx="7" class="s-box-w" stroke="var(--c-blue)"/>
+        <text x="610" y="169" text-anchor="middle" font-size="11.5" class="s-t-blue">Cache 行 0 "中国"</text>
+        <text x="610" y="191" text-anchor="middle" font-size="10.5" class="s-mono">c_KV (512维)</text>
+        <text x="610" y="212" text-anchor="middle" font-size="10.5" class="s-t-amber">+ k_R (64维)</text>
+
+        <rect x="694" y="148" width="144" height="84" rx="7" class="s-box-w" stroke="var(--c-teal)"/>
+        <text x="766" y="169" text-anchor="middle" font-size="11.5" class="s-t-teal">Cache 行 1 "的"</text>
+        <text x="766" y="191" text-anchor="middle" font-size="10.5" class="s-mono">c_KV (512维)</text>
+        <text x="766" y="212" text-anchor="middle" font-size="10.5" class="s-t-amber">+ k_R (64维)</text>
+
+        <rect x="850" y="148" width="144" height="84" rx="7" class="s-box-w" stroke="var(--c-purple)"/>
+        <text x="922" y="169" text-anchor="middle" font-size="11.5" class="s-t-purple">Cache 行 2 "首都"</text>
+        <text x="922" y="191" text-anchor="middle" font-size="10.5" class="s-mono">c_KV (512维)</text>
+        <text x="922" y="212" text-anchor="middle" font-size="10.5" class="s-t-amber">+ k_R (64维)</text>
+
+        <rect x="1006" y="148" width="146" height="84" rx="7" class="s-box-w" stroke="var(--c-coral)"/>
+        <text x="1079" y="169" text-anchor="middle" font-size="11.5" class="s-t-coral">Cache 行 3 "是"</text>
+        <text x="1079" y="191" text-anchor="middle" font-size="10.5" class="s-mono">c_KV (512维)</text>
+        <text x="1079" y="212" text-anchor="middle" font-size="10.5" class="s-t-amber">+ k_R (64维)</text>
+      </svg>
+    </div>
+
+    <div class="grid-2">
+      <div class="card card-accent-teal" style="padding:10px 14px;">
+        <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.48;">
+          <strong>为什么有 64 个头？</strong> 相当于派出 64 个不同视角的“侦探”同时查资料——有的头专门找主语、有的头找地理名词、有的头找指代关系。
+        </div>
+      </div>
+      <div class="card card-accent-green" style="padding:10px 14px;">
+        <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.48;">
+          <strong>这一步为什么救了 AI Infra 的命？</strong> 传统 64 头 MHA 每词要存 <code class="inline">32,768</code> 个数；GLM-5.3 压成 <code class="inline">576</code> 个数，<strong>直接省 56.9× 显存</strong>！
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="baton-bar">
+    <div class="baton-flow">
+      <span class="baton-pill bp-in">上一棒: h [1, 4, 6144]</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-op">MLA 投影 Q 与压缩 KV</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-out">下一棒: Q [4,64,256] + 4行胶囊 [4,576]</span>
+    </div>
+    <div class="baton-kv">📦 KV Cache: L0 已写入 4 行 (×576维)</div>
+  </div>
+  <template class="code-content" data-title="Slide 6 · Step 4 MLA 投影与写入 KV Cache">
+    <div class="card">
+      <div class="card-title">4 个词在 Layer 0 产出的 Q 与压缩 KV Cache</div>
+      <pre class="code-block"><span class="cm"># h: [1, 4, 6144]</span>
+c_q = <span class="fn">q_norm</span>(h @ W_dq)                  <span class="cm"># [1, 4, 2048]</span>
+q   = (c_q @ W_uq).<span class="fn">view</span>(<span class="num">1</span>, <span class="num">4</span>, <span class="num">64</span>, <span class="num">256</span>)  <span class="cm"># 64 头，每头 192(NoPE)+64(RoPE)</span>
+
+<span class="cm"># KV 低秩压缩：4 个词只需存 [1, 4, 576]！</span>
+kv_a = h @ W_dkv                        <span class="cm"># [1, 4, 576]</span>
+c_kv, k_r = kv_a.<span class="fn">split</span>([<span class="num">512</span>, <span class="num">64</span>], -<span class="num">1</span>)
+c_kv = <span class="fn">kv_norm</span>(c_kv)                    <span class="cm"># 存入 L0 KV Cache (512维)</span></pre>
+    </div>
+  </template>
+</section>
+
+<section class="slide" data-act="第一幕 Prefill" data-title="站 5 · RoPE 贴上位置邮票：分清「中国的首都」与「首都的中国」">
+  
+  <div class="slide-header">
+    <div class="header-left">
+      <span class="act-pill act-1">第一幕 · Prefill (读题)</span>
+      <h2 class="slide-title">站 5 · RoPE 贴位置邮票：把位置 0, 1, 2, 3 旋转进 q_R 与 k_R</h2>
+    </div>
+    <div class="header-right"></div>
+  </div>
+    <div class="gps-bar"><span class="gps-step done">✓ ① 文本</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ② 切词ID</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ③ Excel查表</span><span class="gps-arrow">›</span><span class="gps-step now">● ④ L0:MLA/DSA/Dense</span><span class="gps-arrow">›</span><span class="gps-step">⑤ L3:MoE</span><span class="gps-arrow">›</span><span class="gps-step">⑥ L4–77</span><span class="gps-arrow">›</span><span class="gps-step">⑦ 采样吐「北京」</span><span class="gps-arrow">›</span><span class="gps-step">⑧ Decode循环</span><span class="gps-arrow">›</span><span class="gps-step">⑨ MTP加速</span></div>
+  <div class="slide-body">
+    <p class="lead">Attention 本身像个“麻袋”，打乱顺序算出来的结果一模一样！为了分清 <strong>“中国的首都”</strong> 和 <strong>“首都的中国”</strong>，必须给 4 个词的 64 维 <code class="inline">q_R / k_R</code> 盖上旋转位置邮票：</p>
+
+    <div class="svg-panel" style="flex:0 0 250px;">
+      <svg viewBox="0 0 1180 228">
+        <!-- 4 Clocks for positions 0, 1, 2, 3 -->
+        <rect x="14" y="14" width="212" height="198" rx="10" class="s-blue"/>
+        <text x="120" y="39" text-anchor="middle" font-size="13.5" class="s-t-blue">位置 m = 0 · "中国"</text>
+        <circle cx="120" cy="112" r="50" class="s-box-w" stroke="var(--c-blue)"/>
+        <line x1="120" y1="112" x2="120" y2="68" class="s-arrow-blue" stroke-width="2.6" marker-end="url(#arr-blue)"/>
+        <text x="120" y="182" text-anchor="middle" font-size="11.5" class="s-mono">旋转 0° (0·θ)</text>
+        <text x="120" y="200" text-anchor="middle" font-size="10.5" class="s-sub">q_R[0], k_R[0] 保持原角</text>
+
+        <rect x="248" y="14" width="212" height="198" rx="10" class="s-teal"/>
+        <text x="354" y="39" text-anchor="middle" font-size="13.5" class="s-t-teal">位置 m = 1 · "的"</text>
+        <circle cx="354" cy="112" r="50" class="s-box-w" stroke="var(--c-teal)"/>
+        <line x1="354" y1="112" x2="386" y2="82" class="s-arrow-teal" stroke-width="2.6" marker-end="url(#arr-teal)"/>
+        <text x="354" y="182" text-anchor="middle" font-size="11.5" class="s-mono">旋转 +1·θ</text>
+        <text x="354" y="200" text-anchor="middle" font-size="10.5" class="s-sub">与「中国」夹角 = 1·θ</text>
+
+        <rect x="482" y="14" width="212" height="198" rx="10" class="s-purple"/>
+        <text x="588" y="39" text-anchor="middle" font-size="13.5" class="s-t-purple">位置 m = 2 · "首都"</text>
+        <circle cx="588" cy="112" r="50" class="s-box-w" stroke="var(--c-purple)"/>
+        <line x1="588" y1="112" x2="632" y2="112" class="s-arrow-purple" stroke-width="2.6" marker-end="url(#arr-purple)"/>
+        <text x="588" y="182" text-anchor="middle" font-size="11.5" class="s-mono">旋转 +2·θ</text>
+        <text x="588" y="200" text-anchor="middle" font-size="10.5" class="s-sub">与「中国」夹角 = 2·θ</text>
+
+        <rect x="716" y="14" width="212" height="198" rx="10" class="s-coral"/>
+        <text x="822" y="39" text-anchor="middle" font-size="13.5" class="s-t-coral">位置 m = 3 · "是"</text>
+        <circle cx="822" cy="112" r="50" class="s-box-w" stroke="var(--c-coral)"/>
+        <line x1="822" y1="112" x2="854" y2="144" class="s-arrow-coral" stroke-width="2.6" marker-end="url(#arr-coral)"/>
+        <text x="822" y="182" text-anchor="middle" font-size="11.5" class="s-mono">旋转 +3·θ</text>
+        <text x="822" y="200" text-anchor="middle" font-size="10.5" class="s-sub">距「首都」1格 · 距「中国」3格</text>
+
+        <!-- Key Property Callout -->
+        <rect x="950" y="14" width="216" height="198" rx="10" class="s-amber"/>
+        <text x="1058" y="44" text-anchor="middle" font-size="13.5" class="s-t-amber">为什么只旋 64 维？</text>
+        <rect x="964" y="60" width="188" height="62" rx="7" class="s-box-w"/>
+        <text x="1058" y="83" text-anchor="middle" font-size="11.5" class="s-txt">192 维 NoPE (不旋)</text>
+        <text x="1058" y="105" text-anchor="middle" font-size="10.5" class="s-sub">保纯线性 → 第 18 页矩阵吸收</text>
+        <rect x="964" y="134" width="188" height="64" rx="7" class="s-box-w"/>
+        <text x="1058" y="157" text-anchor="middle" font-size="11.5" class="s-t-amber">64 维 RoPE (32对时钟)</text>
+        <text x="1058" y="179" text-anchor="middle" font-size="10.5" class="s-sub">点积只依赖相对距离 m − n</text>
+      </svg>
+    </div>
+
+    <div class="grid-2">
+      <div class="card card-accent-amber" style="padding:10px 14px;">
+        <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.48;">
+          <strong>直观效果</strong>：当位置 3 的 <code class="inline">"是"</code> 去和位置 2 的 <code class="inline">"首都"</code> 做点积时，它们的旋转夹角恰好是 <code class="inline">(3 - 2)·θ = 1·θ</code>——模型立刻感应到“首都就紧挨在我左边 1 格！”
+        </div>
+      </div>
+      <div class="card card-accent-green" style="padding:10px 14px;">
+        <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.48;">
+          <strong>写进缓存的是“已经旋好”的 <code class="inline">k_R</code></strong>：这样等会儿 Decode 吐出第 5 个词 <code class="inline">"北京"(位置 4)</code> 时，不用再碰前 4 个词，直接旋完位置 4 即可匹配！
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="baton-bar">
+    <div class="baton-flow">
+      <span class="baton-pill bp-in">上一棒: q_R / k_R (无位置)</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-op">按位置 0,1,2,3 做 2D 旋转</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-out">下一棒: 带相对位置坐标的 Q 与 k_R</span>
+    </div>
+    <div class="baton-kv">📦 KV Cache: L0: 4行 [c_KV(512)+RoPE(k_R)(64)]</div>
+  </div>
+</section>
+
+<section class="slide" data-act="第一幕 Prefill" data-title="站 6 · DSA 稀疏粗筛与 IndexShare：万一前面有 100 万字怎么办？">
+  
+  <div class="slide-header">
+    <div class="header-left">
+      <span class="act-pill act-1">第一幕 · Prefill (读题)</span>
+      <h2 class="slide-title">站 6 · DSA Lightning Indexer 与 IndexShare：短题直通，100 万字怎么秒筛？</h2>
+    </div>
+    <div class="header-right"></div>
+  </div>
+    <div class="gps-bar"><span class="gps-step done">✓ ① 文本</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ② 切词ID</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ③ Excel查表</span><span class="gps-arrow">›</span><span class="gps-step now">● ④ L0:MLA/DSA/Dense</span><span class="gps-arrow">›</span><span class="gps-step">⑤ L3:MoE</span><span class="gps-arrow">›</span><span class="gps-step">⑥ L4–77</span><span class="gps-arrow">›</span><span class="gps-step">⑦ 采样吐「北京」</span><span class="gps-arrow">›</span><span class="gps-step">⑧ Decode循环</span><span class="gps-arrow">›</span><span class="gps-step">⑨ MTP加速</span></div>
+  <div class="slide-body">
+    <div class="grid-2">
+      <!-- Left: Current 4-token prompt -->
+      <div class="card card-accent-green" style="gap:10px;">
+        <div class="row" style="justify-content:space-between;">
+          <div class="card-title">场景 A：我们此刻的 4 词 Prompt</div>
+          <span class="tag tag-green">4 ≤ 2,048 → 全部保留直通!</span>
+        </div>
+        <div class="svg-panel" style="flex:0 0 185px;">
+          <svg viewBox="0 0 540 165">
+            <rect x="14" y="24" width="512" height="118" rx="10" class="s-green"/>
+            <text x="270" y="52" text-anchor="middle" font-size="13" class="s-t-green">因为 S = 4 远小于 index_topk = 2,048</text>
+            <rect x="44" y="70" width="96" height="44" rx="7" class="s-box-w"/><text x="92" y="97" text-anchor="middle" font-size="13" class="s-t-blue">0 "中国" ✓</text>
+            <rect x="158" y="70" width="96" height="44" rx="7" class="s-box-w"/><text x="206" y="97" text-anchor="middle" font-size="13" class="s-t-teal">1 "的" ✓</text>
+            <rect x="272" y="70" width="96" height="44" rx="7" class="s-box-w"/><text x="320" y="97" text-anchor="middle" font-size="13" class="s-t-purple">2 "首都" ✓</text>
+            <rect x="386" y="70" width="106" height="44" rx="7" class="s-box-w"/><text x="439" y="97" text-anchor="middle" font-size="13" class="s-t-coral">3 "是" ✓</text>
+          </svg>
+        </div>
+        <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.5;">
+          在短句子里，所有历史词都不需要丢弃，直接全部进入下一页的 <strong>4×4 精确注意力</strong>。那为什么 GLM-5.3 要在每一组层里多塞一个 <strong>DSA Lightning Indexer</strong>？请看右边！
+        </div>
+      </div>
+
+      <!-- Right: 1M Context Zoom-Out! -->
+      <div class="card card-accent-amber" style="gap:10px;">
+        <div class="row" style="justify-content:space-between;">
+          <div class="card-title">场景 B：如果前面贴了一整本 100 万字百科全书？</div>
+          <span class="tag tag-amber">DSA 粗筛 Top-2048 + IndexShare</span>
+        </div>
+        <div class="svg-panel" style="flex:0 0 185px;">
+          <svg viewBox="0 0 540 165">
+            <rect x="10" y="18" width="140" height="128" rx="9" class="s-coral"/>
+            <text x="80" y="46" text-anchor="middle" font-size="12" class="s-t-coral">1,000,000 历史词</text>
+            <text x="80" y="70" text-anchor="middle" font-size="10.5" class="s-sub">99.8% 跟「首都」</text>
+            <text x="80" y="88" text-anchor="middle" font-size="10.5" class="s-sub">毫不相干的闲话</text>
+            <text x="80" y="116" text-anchor="middle" font-size="10.5" class="s-mono">全算 O(S²) 会卡死!</text>
+
+            <line x1="150" y1="82" x2="180" y2="82" class="s-arrow-amber" stroke-width="2" marker-end="url(#arr-amber)"/>
+
+            <rect x="184" y="18" width="174" height="128" rx="9" class="s-amber"/>
+            <text x="271" y="44" text-anchor="middle" font-size="12" class="s-t-amber">Layer 0 轻量粗筛员</text>
+            <text x="271" y="66" text-anchor="middle" font-size="10.5" class="s-mono">32头×128维 · FP8 ReLU</text>
+            <text x="271" y="90" text-anchor="middle" font-size="11" class="s-txt">毫秒级扫过 100 万词</text>
+            <text x="271" y="112" text-anchor="middle" font-size="11" class="s-t-amber">只挑最相关 Top-2048!</text>
+            <text x="271" y="132" text-anchor="middle" font-size="10" class="s-muted">Indexer K 仅 128B/词</text>
+
+            <line x1="358" y1="82" x2="388" y2="82" class="s-arrow-teal" stroke-width="2" marker-end="url(#arr-teal)"/>
+
+            <rect x="392" y="18" width="138" height="128" rx="9" class="s-teal"/>
+            <text x="461" y="46" text-anchor="middle" font-size="12" class="s-t-teal">IndexShare 复用!</text>
+            <text x="461" y="72" text-anchor="middle" font-size="10.5" class="s-sub">Layer 0 挑完这</text>
+            <text x="461" y="90" text-anchor="middle" font-size="10.5" class="s-mono">2,048 个词后</text>
+            <text x="461" y="112" text-anchor="middle" font-size="10.5" class="s-t-green">L1, L2, L3 直接</text>
+            <text x="461" y="130" text-anchor="middle" font-size="10.5" class="s-t-green">零计算照抄名单!</text>
+          </svg>
+        </div>
+        <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.5;">
+          <strong>一举两得</strong>：主 MLA 只算 Top-2048 解决 1M 算力爆炸；每 4 层共享名单（<strong>IndexShare</strong>）又让粗筛员自己提速 <strong>2.9×</strong>！
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="baton-bar">
+    <div class="baton-flow">
+      <span class="baton-pill bp-in">上一棒: c_Q + 历史位置</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-op">DSA Indexer 选 Top-2048 名单</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-out">下一棒: 本次 4 词全入围 [0, 1, 2, 3]</span>
+    </div>
+    <div class="baton-kv">📦 KV Cache: L0: 4行 MLA + 4行 Idx K(128B)</div>
+  </div>
+</section>
+
+<section class="slide" data-act="第一幕 Prefill" data-title="站 7 · 算相关性：4×4 打分表与 Causal Mask（禁止偷看未来！）">
+  
+  <div class="slide-header">
+    <div class="header-left">
+      <span class="act-pill act-1">第一幕 · Prefill (读题)</span>
+      <h2 class="slide-title">站 7 · 计算 4 个词两两有多相关：Q · Kᵀ 打分 + 因果遮罩 (Causal Mask)</h2>
+    </div>
+    <div class="header-right"></div>
+  </div>
+    <div class="gps-bar"><span class="gps-step done">✓ ① 文本</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ② 切词ID</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ③ Excel查表</span><span class="gps-arrow">›</span><span class="gps-step now">● ④ L0:MLA/DSA/Dense</span><span class="gps-arrow">›</span><span class="gps-step">⑤ L3:MoE</span><span class="gps-arrow">›</span><span class="gps-step">⑥ L4–77</span><span class="gps-arrow">›</span><span class="gps-step">⑦ 采样吐「北京」</span><span class="gps-arrow">›</span><span class="gps-step">⑧ Decode循环</span><span class="gps-arrow">›</span><span class="gps-step">⑨ MTP加速</span></div>
+  <div class="slide-body">
+    <div class="svg-panel" style="flex:0 0 296px;">
+      <svg viewBox="0 0 1180 272">
+        <!-- Left: Expand c_KV during Prefill -->
+        <rect x="12" y="20" width="234" height="232" rx="10" class="s-teal"/>
+        <text x="129" y="45" text-anchor="middle" font-size="13" class="s-t-teal">① Prefill 临时展开 K、V</text>
+        <rect x="28" y="60" width="202" height="44" rx="7" class="s-green"/>
+        <text x="129" y="80" text-anchor="middle" font-size="11" class="s-t-green">读出 4 行 c_KV [4, 512]</text>
+        <text x="129" y="96" text-anchor="middle" font-size="10" class="s-mono">+ k_R [4, 64]</text>
+        <line x1="129" y1="104" x2="129" y2="128" class="s-arrow-teal" marker-end="url(#arr-teal)"/>
+        <rect x="28" y="132" width="202" height="54" rx="7" class="s-box-w"/>
+        <text x="129" y="153" text-anchor="middle" font-size="11.5" class="s-txt">乘 kv_b_proj 还原 64 头</text>
+        <text x="129" y="172" text-anchor="middle" font-size="10.5" class="s-mono">K: [4,64,256] · V: [4,64,256]</text>
+        <text x="129" y="212" text-anchor="middle" font-size="10.5" class="s-sub">（仅 Prefill 临时展开算完即扔，</text>
+        <text x="129" y="230" text-anchor="middle" font-size="10.5" class="s-t-teal">不写回显存！Decode 会改为吸收）</text>
+
+        <line x1="246" y1="136" x2="284" y2="136" class="s-arrow-blue" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+
+        <!-- Middle: Raw Q*K^T Matrix -->
+        <rect x="288" y="20" width="388" height="232" rx="10" class="s-box-w"/>
+        <text x="482" y="45" text-anchor="middle" font-size="13" class="s-txt">② 任意单头算点积：Score = Q · Kᵀ / √256</text>
+
+        <!-- 4x4 Table SVG -->
+        <text x="404" y="72" text-anchor="middle" font-size="11" class="s-muted">K₀中国</text>
+        <text x="468" y="72" text-anchor="middle" font-size="11" class="s-muted">K₁的</text>
+        <text x="532" y="72" text-anchor="middle" font-size="11" class="s-muted">K₂首都</text>
+        <text x="596" y="72" text-anchor="middle" font-size="11" class="s-muted">K₃是</text>
+
+        <!-- Row 0 -->
+        <text x="332" y="102" text-anchor="middle" font-size="11.5" class="s-t-blue">Q₀ 中国</text>
+        <rect x="376" y="82" width="56" height="30" rx="5" class="s-teal"/><text x="404" y="101" text-anchor="middle" font-size="11.5" class="s-mono">2.40</text>
+        <rect x="440" y="82" width="56" height="30" rx="5" class="s-coral" opacity="0.75"/><text x="468" y="101" text-anchor="middle" font-size="11" class="s-t-coral">-∞ 锁</text>
+        <rect x="504" y="82" width="56" height="30" rx="5" class="s-coral" opacity="0.75"/><text x="532" y="101" text-anchor="middle" font-size="11" class="s-t-coral">-∞ 锁</text>
+        <rect x="568" y="82" width="56" height="30" rx="5" class="s-coral" opacity="0.75"/><text x="596" y="101" text-anchor="middle" font-size="11" class="s-t-coral">-∞ 锁</text>
+
+        <!-- Row 1 -->
+        <text x="332" y="140" text-anchor="middle" font-size="11.5" class="s-t-teal">Q₁ 的</text>
+        <rect x="376" y="120" width="56" height="30" rx="5" class="s-teal"/><text x="404" y="139" text-anchor="middle" font-size="11.5" class="s-mono">1.90</text>
+        <rect x="440" y="120" width="56" height="30" rx="5" class="s-teal"/><text x="468" y="139" text-anchor="middle" font-size="11.5" class="s-mono">1.41</text>
+        <rect x="504" y="120" width="56" height="30" rx="5" class="s-coral" opacity="0.75"/><text x="532" y="139" text-anchor="middle" font-size="11" class="s-t-coral">-∞ 锁</text>
+        <rect x="568" y="120" width="56" height="30" rx="5" class="s-coral" opacity="0.75"/><text x="596" y="139" text-anchor="middle" font-size="11" class="s-t-coral">-∞ 锁</text>
+
+        <!-- Row 2 -->
+        <text x="332" y="178" text-anchor="middle" font-size="11.5" class="s-t-purple">Q₂ 首都</text>
+        <rect x="376" y="158" width="56" height="30" rx="5" class="s-teal"/><text x="404" y="177" text-anchor="middle" font-size="11.5" class="s-mono">2.78</text>
+        <rect x="440" y="158" width="56" height="30" rx="5" class="s-teal"/><text x="468" y="177" text-anchor="middle" font-size="11.5" class="s-mono">0.66</text>
+        <rect x="504" y="158" width="56" height="30" rx="5" class="s-teal"/><text x="532" y="177" text-anchor="middle" font-size="11.5" class="s-mono">2.27</text>
+        <rect x="568" y="158" width="56" height="30" rx="5" class="s-coral" opacity="0.75"/><text x="596" y="177" text-anchor="middle" font-size="11" class="s-t-coral">-∞ 锁</text>
+
+        <!-- Row 3 -->
+        <text x="332" y="216" text-anchor="middle" font-size="11.5" class="s-t-coral">Q₃ 是 ★</text>
+        <rect x="376" y="196" width="56" height="30" rx="5" class="s-green" stroke-width="2"/><text x="404" y="215" text-anchor="middle" font-size="11.5" class="s-mono">2.70</text>
+        <rect x="440" y="196" width="56" height="30" rx="5" class="s-teal"/><text x="468" y="215" text-anchor="middle" font-size="11.5" class="s-mono">0.85</text>
+        <rect x="504" y="196" width="56" height="30" rx="5" class="s-green" stroke-width="2"/><text x="532" y="215" text-anchor="middle" font-size="11.5" class="s-mono">2.93</text>
+        <rect x="568" y="196" width="56" height="30" rx="5" class="s-teal"/><text x="596" y="215" text-anchor="middle" font-size="11.5" class="s-mono">1.14</text>
+
+        <!-- Right: Why Causal Mask? -->
+        <rect x="708" y="20" width="460" height="232" rx="10" class="s-coral"/>
+        <text x="938" y="48" text-anchor="middle" font-size="14" class="s-t-coral">③ 为什么要把右上三角涂成 -∞（Causal Mask）？</text>
+        <rect x="726" y="66" width="424" height="72" rx="8" class="s-box-w"/>
+        <text x="742" y="89" font-size="12" class="s-txt">1. 因果律：每个词只能看自己和「左边的过去」</text>
+        <text x="742" y="110" font-size="11.5" class="s-sub">位置 0「中国」不能偷看后面的「首都」；否则生成时</text>
+        <text x="742" y="128" font-size="11.5" class="s-sub">后面还没说出来，历史 KV 就会失效没法缓存！</text>
+
+        <rect x="726" y="150" width="424" height="84" rx="8" class="s-box-w"/>
+        <text x="742" y="173" font-size="12" class="s-txt">2. 为什么涂成 -∞ 而不是 0？</text>
+        <text x="742" y="194" font-size="11.5" class="s-sub">下一步要做 <tspan class="s-mono">Softmax(x) = eˣ / Σeˣ</tspan>：</text>
+        <text x="742" y="216" font-size="11.5" class="s-t-coral">e⁰ = 1（还会分走权重！） · 只有 e⁻∞ = 0 才彻底屏蔽！</text>
+      </svg>
+    </div>
+
+    <div class="card card-accent-teal" style="padding:10px 14px;">
+      <div style="font-size:12.8px;color:var(--text-secondary);">
+        <strong>看懂亮点</strong>：64 个注意力头会同时并行算出 <strong>64 张</strong> 这样的 4×4 打分表！下一页我们亲手点一点这张表，看看 Softmax 怎么把分数变成百分比并融合出新的向量！
+      </div>
+    </div>
+  </div>
+  
+  <div class="baton-bar">
+    <div class="baton-flow">
+      <span class="baton-pill bp-in">上一棒: Q [4,64,256] + K,V</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-op">Q·Kᵀ/√256 + 上三角 -∞ 遮罩</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-out">下一棒: 64 张 4×4 掩码打分表</span>
+    </div>
+    <div class="baton-kv">📦 KV Cache: L0: 4行 [4, 576] (稳存不变)</div>
+  </div>
+</section>
+
+<section class="slide" data-act="第一幕 Prefill" data-title="站 8 · 交互实验台 ①：点击 4×4 注意力矩阵，看「是」如何吸收「中国+首都」">
+  
+  <div class="slide-header">
+    <div class="header-left">
+      <span class="act-pill act-1">第一幕 · Prefill (读题)</span>
+      <h2 class="slide-title">站 8 · 交互实验台 ①：点击任意行，看每个词如何按 Softmax 比例吸收前文！</h2>
+    </div>
+    <div class="header-right"><button class="btn-code" title="快捷键 C">⌘ 单步 PyTorch 代码</button></div>
+  </div>
+    <div class="gps-bar"><span class="gps-step done">✓ ① 文本</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ② 切词ID</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ③ Excel查表</span><span class="gps-arrow">›</span><span class="gps-step now">● ④ L0:MLA/DSA/Dense</span><span class="gps-arrow">›</span><span class="gps-step">⑤ L3:MoE</span><span class="gps-arrow">›</span><span class="gps-step">⑥ L4–77</span><span class="gps-arrow">›</span><span class="gps-step">⑦ 采样吐「北京」</span><span class="gps-arrow">›</span><span class="gps-step">⑧ Decode循环</span><span class="gps-arrow">›</span><span class="gps-step">⑨ MTP加速</span></div>
+  <div class="slide-body">
+    <div class="grid-2-wide">
+      <!-- Left: Interactive 4x4 Matrix -->
+      <div class="card" style="gap:10px;">
+        <div class="row" style="justify-content:space-between;">
+          <div class="card-title">点击左侧 Query 行按钮或任意格子切换观察</div>
+          <span class="tag tag-teal">每行 Softmax 之和 = 100%</span>
+        </div>
+        <div id="lab1-attn-grid" class="attn-grid" style="flex:1;"></div>
+        <div style="font-size:11.5px;color:var(--text-muted);">
+          颜色越深 = 注意力权重越高；右上角虚线格 <code class="inline">🔒 0%</code> 代表被 Causal Mask 彻底遮罩的未来词。
+        </div>
+      </div>
+
+      <!-- Right: Live Weighted Value Mixture + O_proj -->
+      <div class="col" style="gap:10px;">
+        <div class="card-white" style="display:flex;flex-direction:column;gap:9px;border-left:4px solid var(--c-teal);">
+          <div id="lab1-title" style="font-size:14.5px;font-weight:800;color:var(--c-teal);">当前聚焦：Q3 "是"</div>
+          <div id="lab1-formula" class="formula-box" style="font-size:12px;">Out[3] = ...</div>
+          <div id="lab1-explain" style="font-size:12.8px;color:var(--text-secondary);line-height:1.52;"></div>
+        </div>
+
+        <div class="card card-accent-blue" style="flex:1;justify-content:space-between;">
+          <div>
+            <div class="card-title" style="font-size:13.5px;">最后一步：64 个头拼接 + <code class="inline">o_proj</code> 回归 6,144 维</div>
+            <ul class="bullet-list" style="margin-top:6px;">
+              <li>64 个头各自按自己的权重融合出 <code class="inline">256</code> 维结果，拼起来是 <code class="inline">64 × 256 = 16,384</code> 维。</li>
+              <li>再乘输出矩阵 <code class="inline">W_o [16384, 6144]</code>，投影回主干维度，得到本层的注意力增量 <strong><code class="inline">Δ₁ [1, 4, 6144]</code></strong>！</li>
+              <li><strong>质变发生了</strong>：现在 <code class="inline">Δ₁</code> 的第 3 行（"是"）已经不再孤单，它满载着"中国"与"首都"的语义精华！</li>
+            </ul>
+          </div>
+          <div class="formula-box" style="font-size:11.5px;padding:7px 10px;">
+            [4, 64, 256] → 拼接 [4, 16384] × W_o → <strong>Δ₁ [1, 4, 6144]</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="baton-bar">
+    <div class="baton-flow">
+      <span class="baton-pill bp-in">上一棒: 64 张 4×4 打分表</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-op">Softmax × V 加权融合 + O_proj</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-out">下一棒: 注意力增量 Δ₁ [1, 4, 6144]</span>
+    </div>
+    <div class="baton-kv">📦 KV Cache: L0: 4行 [4, 576]</div>
+  </div>
+  <template class="code-content" data-title="Slide 10 · Step 8 Softmax × V 与 O_proj 代码">
+    <div class="card">
+      <div class="card-title">从 4×4 打分表到注意力输出 Δ₁</div>
+      <pre class="code-block"><span class="cm"># scores: [1, 64, 4, 4] (上三角已填 -inf)</span>
+attn_weights = F.<span class="fn">softmax</span>(scores, dim=-<span class="num">1</span>)      <span class="cm"># 每行变百分比，上三角成 0</span>
+<span class="cm"># 加权汇总 V ([1, 64, 4, 256])</span>
+head_out = attn_weights @ v                    <span class="cm"># [1, 64, 4, 256]</span>
+<span class="cm"># 64 个头拼成 16384 维，再乘 o_proj 回到 6144 维</span>
+concat   = head_out.<span class="fn">transpose</span>(<span class="num">1</span>, <span class="num">2</span>).<span class="fn">reshape</span>(<span class="num">1</span>, <span class="num">4</span>, <span class="num">16384</span>)
+delta_1  = concat @ W_o                        <span class="cm"># [1, 4, 6144] 马上加回残差高速!</span></pre>
+    </div>
+  </template>
+</section>
+
+<section class="slide" data-act="第一幕 Prefill" data-title="站 9 · 残差合流 + Layer 0 Dense SwiGLU：第一层正式完工！">
+  
+  <div class="slide-header">
+    <div class="header-left">
+      <span class="act-pill act-1">第一幕 · Prefill (读题)</span>
+      <h2 class="slide-title">站 9 · 残差合流 + Layer 0 Dense SwiGLU：把“交流结果”送进知识加工厂</h2>
+    </div>
+    <div class="header-right"></div>
+  </div>
+    <div class="gps-bar"><span class="gps-step done">✓ ① 文本</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ② 切词ID</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ③ Excel查表</span><span class="gps-arrow">›</span><span class="gps-step now">● ④ L0:MLA/DSA/Dense</span><span class="gps-arrow">›</span><span class="gps-step">⑤ L3:MoE</span><span class="gps-arrow">›</span><span class="gps-step">⑥ L4–77</span><span class="gps-arrow">›</span><span class="gps-step">⑦ 采样吐「北京」</span><span class="gps-arrow">›</span><span class="gps-step">⑧ Decode循环</span><span class="gps-arrow">›</span><span class="gps-step">⑨ MTP加速</span></div>
+  <div class="slide-body">
+    <div class="svg-panel" style="flex:0 0 282px;">
+      <svg viewBox="0 0 1180 258">
+        <!-- Main Highway -->
+        <line x1="16" y1="40" x2="1158" y2="40" class="s-arrow-blue" stroke-width="3" marker-end="url(#arr-blue)"/>
+        <rect x="18" y="10" width="110" height="24" rx="5" class="s-blue"/>
+        <text x="73" y="26" text-anchor="middle" font-size="11" class="s-mono">原稿 X₀</text>
+
+        <!-- Residual Add 1 -->
+        <path d="M 192 98 L 192 56" class="s-arrow-teal" stroke-width="2" marker-end="url(#arr-teal)"/>
+        <rect x="128" y="102" width="128" height="44" rx="7" class="s-teal"/>
+        <text x="192" y="121" text-anchor="middle" font-size="11.5" class="s-t-teal">刚算完的 Δ₁</text>
+        <text x="192" y="138" text-anchor="middle" font-size="10.5" class="s-mono">[1, 4, 6144]</text>
+        <circle cx="192" cy="40" r="13" class="s-blue"/>
+        <text x="192" y="45" text-anchor="middle" font-size="17" class="s-t-blue">+</text>
+
+        <rect x="228" y="10" width="194" height="24" rx="5" class="s-green"/>
+        <text x="325" y="26" text-anchor="middle" font-size="11" class="s-t-green">X_mid = X₀ + Δ₁ ("是"已懂前文!)</text>
+
+        <!-- Branch 2: Post-Attn RMSNorm -> SwiGLU -->
+        <path d="M 332 40 L 332 146 L 366 146" class="s-arrow-amber" stroke-width="2" marker-end="url(#arr-amber)"/>
+        <rect x="370" y="116" width="96" height="60" rx="8" class="s-amber"/>
+        <text x="418" y="142" text-anchor="middle" font-size="11.5" class="s-t-amber">Post-Attn</text>
+        <text x="418" y="160" text-anchor="middle" font-size="11.5" class="s-t-amber">RMSNorm</text>
+
+        <!-- SwiGLU Container -->
+        <rect x="488" y="68" width="526" height="178" rx="11" class="s-purple"/>
+        <text x="504" y="90" font-size="12.5" class="s-t-purple">Layer 0 Dense SwiGLU（4 个词各自独立加工，互不通信！）</text>
+
+        <path d="M 466 146 L 502 124" class="s-arrow-purple" marker-end="url(#arr-purple)"/>
+        <path d="M 466 146 L 502 196" class="s-arrow-teal" marker-end="url(#arr-teal)"/>
+
+        <!-- Gate with concrete valve numbers -->
+        <rect x="506" y="100" width="214" height="58" rx="7" class="s-box-w" stroke="var(--c-purple)"/>
+        <text x="613" y="121" text-anchor="middle" font-size="11.5" class="s-t-purple">Gate 阀门 (6144→12288)</text>
+        <text x="613" y="142" text-anchor="middle" font-size="9.8" class="s-mono">SiLU([2.0,-3.0]) = [1.76,-0.14]</text>
+
+        <!-- Up -->
+        <rect x="506" y="170" width="214" height="58" rx="7" class="s-box-w" stroke="var(--c-teal)"/>
+        <text x="613" y="191" text-anchor="middle" font-size="11.5" class="s-t-teal">Up 特征 (6144→12288)</text>
+        <text x="613" y="212" text-anchor="middle" font-size="10.5" class="s-mono">原始候选 = [0.50,  4.00]</text>
+
+        <!-- Multiply circle -->
+        <path d="M 720 129 L 758 162" class="s-arrow-purple" marker-end="url(#arr-purple)"/>
+        <path d="M 720 199 L 758 168" class="s-arrow-teal" marker-end="url(#arr-teal)"/>
+        <circle cx="776" cy="165" r="16" class="s-amber"/>
+        <text x="776" y="171" text-anchor="middle" font-size="18" class="s-t-amber">⊙</text>
+        <text x="776" y="200" text-anchor="middle" font-size="10" class="s-mono">[0.88, -0.56]</text>
+        <text x="776" y="216" text-anchor="middle" font-size="9.5" class="s-sub">放行第1维，掐掉第2维</text>
+
+        <!-- Down Proj -->
+        <line x1="792" y1="165" x2="834" y2="165" class="s-arrow-blue" marker-end="url(#arr-blue)"/>
+        <rect x="838" y="124" width="160" height="82" rx="8" class="s-box-w" stroke="var(--c-blue)"/>
+        <text x="918" y="149" text-anchor="middle" font-size="12" class="s-t-blue">Down 压回主干</text>
+        <text x="918" y="170" text-anchor="middle" font-size="11" class="s-mono">12288 → 6144</text>
+        <text x="918" y="191" text-anchor="middle" font-size="10.5" class="s-t-purple">产出增量 Δ₂</text>
+
+        <!-- Residual Add 2 -->
+        <path d="M 998 165 L 1044 165 L 1044 56" class="s-arrow-blue" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+        <circle cx="1044" cy="40" r="13" class="s-blue"/>
+        <text x="1044" y="45" text-anchor="middle" font-size="17" class="s-t-blue">+</text>
+
+        <rect x="1068" y="10" width="98" height="24" rx="5" class="s-green"/>
+        <text x="1117" y="26" text-anchor="middle" font-size="11" class="s-t-green">X₁ (L0完工!)</text>
+      </svg>
+    </div>
+
+    <div class="grid-2">
+      <div class="card card-accent-purple" style="padding:10px 14px;">
+        <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.48;">
+          <strong>SwiGLU 的阀门直觉</strong>：把 6,144 维放大到 <strong>12,288 维</strong>（相当于展开 12,288 条神经元开关），<code class="inline">Gate</code> 决定放行哪些记忆特征、关掉哪些噪声，再压回 6,144 维加到主干上！
+        </div>
+      </div>
+      <div class="card card-accent-green" style="padding:10px 14px;">
+        <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.48;">
+          <strong>恭喜走完第一层！</strong> 我们的 4 个词现在变成了 <code class="inline">X₁ [1, 4, 6144]</code>，形状丝毫未变，但每个词的向量都完成了第一轮“互通有无 + 知识提纯”！
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="baton-bar">
+    <div class="baton-flow">
+      <span class="baton-pill bp-in">上一棒: X₀ + Δ₁</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-op">RMSNorm → Dense SwiGLU → + Δ₂</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-out">下一棒: X₁ [1, 4, 6144] 进入 Layer 1</span>
+    </div>
+    <div class="baton-kv">📦 KV Cache: L0: 4行已稳存</div>
+  </div>
+</section>
+
+<section class="slide" data-act="第一幕 Prefill" data-title="站 10 · 穿过 Layer 1–2，踏入 Layer 3：首个 MoE 专家层！">
+  
+  <div class="slide-header">
+    <div class="header-left">
+      <span class="act-pill act-1">第一幕 · Prefill (读题)</span>
+      <h2 class="slide-title">站 10 · 穿过 Layer 1–2 后，踏入 Layer 3：后半层从 1 个大 FFN 变成 256 个专家！</h2>
+    </div>
+    <div class="header-right"></div>
+  </div>
+    <div class="gps-bar"><span class="gps-step done">✓ ① 文本</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ② 切词ID</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ③ Excel查表</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ④ L0:MLA/DSA/Dense</span><span class="gps-arrow">›</span><span class="gps-step now">● ⑤ L3:MoE</span><span class="gps-arrow">›</span><span class="gps-step">⑥ L4–77</span><span class="gps-arrow">›</span><span class="gps-step">⑦ 采样吐「北京」</span><span class="gps-arrow">›</span><span class="gps-step">⑧ Decode循环</span><span class="gps-arrow">›</span><span class="gps-step">⑨ MTP加速</span></div>
+  <div class="slide-body">
+    <div class="svg-panel" style="flex:0 0 264px;">
+      <svg viewBox="0 0 1180 242">
+        <!-- L0-L2 Group -->
+        <rect x="12" y="14" width="466" height="214" rx="11" class="s-blue"/>
+        <text x="28" y="38" font-size="13" class="s-t-blue">前 3 层 Dense 地基（Layer 0, 1, 2 结构完全一样）</text>
+
+        <rect x="26" y="54" width="132" height="122" rx="8" class="s-box-w" stroke="var(--c-blue)"/>
+        <text x="92" y="78" text-anchor="middle" font-size="12.5" class="s-t-blue">Layer 0 ✓</text>
+        <text x="92" y="100" text-anchor="middle" font-size="10.5" class="s-sub">MLA + DSA Producer</text>
+        <text x="92" y="120" text-anchor="middle" font-size="10.5" class="s-mono">Dense SwiGLU</text>
+        <text x="92" y="144" text-anchor="middle" font-size="10" class="s-t-green">L0 KV: 4行 ✓</text>
+        <text x="92" y="162" text-anchor="middle" font-size="10" class="s-muted">产出 X₁</text>
+
+        <line x1="158" y1="115" x2="178" y2="115" class="s-arrow-blue" marker-end="url(#arr-blue)"/>
+
+        <rect x="182" y="54" width="132" height="122" rx="8" class="s-box-w" stroke="var(--c-blue)"/>
+        <text x="248" y="78" text-anchor="middle" font-size="12.5" class="s-t-blue">Layer 1 ✓</text>
+        <text x="248" y="100" text-anchor="middle" font-size="10.5" class="s-t-amber">复用 L0 索引</text>
+        <text x="248" y="120" text-anchor="middle" font-size="10.5" class="s-mono">Dense SwiGLU</text>
+        <text x="248" y="144" text-anchor="middle" font-size="10" class="s-t-green">L1 KV: 4行 ✓</text>
+        <text x="248" y="162" text-anchor="middle" font-size="10" class="s-muted">产出 X₂</text>
+
+        <line x1="314" y1="115" x2="334" y2="115" class="s-arrow-blue" marker-end="url(#arr-blue)"/>
+
+        <rect x="338" y="54" width="126" height="122" rx="8" class="s-box-w" stroke="var(--c-blue)"/>
+        <text x="401" y="78" text-anchor="middle" font-size="12.5" class="s-t-blue">Layer 2 ✓</text>
+        <text x="401" y="100" text-anchor="middle" font-size="10.5" class="s-t-amber">复用 L0 索引</text>
+        <text x="401" y="120" text-anchor="middle" font-size="10.5" class="s-mono">Dense SwiGLU</text>
+        <text x="401" y="144" text-anchor="middle" font-size="10" class="s-t-green">L2 KV: 4行 ✓</text>
+        <text x="401" y="162" text-anchor="middle" font-size="10" class="s-muted">产出 X₃</text>
+
+        <text x="245" y="208" text-anchor="middle" font-size="11" class="s-sub">前 3 层全员干活，把词法与基础短语（“中国的”+“首都”）打牢</text>
+
+        <!-- Transition Arrow -->
+        <line x1="478" y1="115" x2="520" y2="115" class="s-arrow-purple" stroke-width="2.6" marker-end="url(#arr-purple)"/>
+
+        <!-- Layer 3 MoE Spotlight -->
+        <rect x="524" y="14" width="644" height="214" rx="11" class="s-purple" stroke-width="2.2"/>
+        <text x="542" y="38" font-size="13.5" class="s-t-purple">★ 推开 Layer 3 大门（从 L3 到 L77 共 75 层全部升级为 MoE！）★</text>
+
+        <!-- L3 Attention (same!) -->
+        <rect x="542" y="56" width="176" height="152" rx="8" class="s-teal"/>
+        <text x="630" y="82" text-anchor="middle" font-size="12.5" class="s-t-teal">前半层：结构照旧</text>
+        <text x="630" y="106" text-anchor="middle" font-size="11" class="s-sub">RMSNorm → MLA</text>
+        <text x="630" y="128" text-anchor="middle" font-size="11" class="s-t-amber">继续复用 L0 索引</text>
+        <text x="630" y="152" text-anchor="middle" font-size="11" class="s-t-green">写入 L3 KV (4行)</text>
+        <text x="630" y="182" text-anchor="middle" font-size="10.5" class="s-mono">+ 残差合流</text>
+
+        <line x1="718" y1="132" x2="748" y2="132" class="s-arrow-purple" stroke-width="2" marker-end="url(#arr-purple)"/>
+
+        <!-- L3 MoE FFN (NEW!) -->
+        <rect x="752" y="56" width="400" height="152" rx="8" class="s-box-w" stroke="var(--c-purple)" stroke-width="2"/>
+        <text x="952" y="80" text-anchor="middle" font-size="13" class="s-t-purple">后半层大变身：MoE 稀疏专家集群！</text>
+        <rect x="768" y="92" width="172" height="52" rx="6" class="s-amber"/>
+        <text x="854" y="113" text-anchor="middle" font-size="11.5" class="s-t-amber">Router 调度员</text>
+        <text x="854" y="132" text-anchor="middle" font-size="10.5" class="s-mono">6144 → 256 个专家打分</text>
+
+        <rect x="954" y="92" width="182" height="52" rx="6" class="s-teal"/>
+        <text x="1045" y="113" text-anchor="middle" font-size="11.5" class="s-t-teal">1 个常驻 Shared 专家</text>
+        <text x="1045" y="132" text-anchor="middle" font-size="10.5" class="s-mono">每词必走 (37.75M)</text>
+
+        <rect x="768" y="154" width="368" height="42" rx="6" class="s-purple"/>
+        <text x="952" y="179" text-anchor="middle" font-size="11.5" class="s-t-purple">每个词只点亮 256 专家里最懂自己的 8 个（其余 248 个休眠！）</text>
+      </svg>
+    </div>
+
+    <div class="grid-2">
+      <div class="card card-accent-purple" style="padding:11px 14px;">
+        <div class="card-title" style="font-size:13.5px;">为什么要搞 256 个专家、却只叫醒 8 个？</div>
+        <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.48;">
+          如果把 727B 参数做成一个大 Dense 层，每吐 1 个字都要算 727B 次乘法，GPU 直接慢死！切成 <strong>256 个各怀绝技的小专家</strong>（各 37.75M），看菜下碟只叫醒 8 个，既有 <strong>753B 的渊博脑容量</strong>，又只花 <strong>40B 的算力</strong>！
+        </div>
+      </div>
+      <div class="card card-accent-amber" style="padding:11px 14px;">
+        <div class="card-title" style="font-size:13.5px;">4 个词走同一套专家吗？完全不是！</div>
+        <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.48;">
+          <code class="inline">"中国"</code>、<code class="inline">"的"</code>、<code class="inline">"首都"</code>、<code class="inline">"是"</code> <strong>各自独立</strong>去问 Router，挑出<strong>完全不同的 8 个专家</strong>！下一页我们直接动手切换这 4 个词，亲眼看看 256 个格子里到底点亮了哪 8 个！
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="baton-bar">
+    <div class="baton-flow">
+      <span class="baton-pill bp-in">上一棒: X₃ [1, 4, 6144]</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-op">穿过 L3 MLA 后进入 256-Expert MoE</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-out">下一棒: 4 个词分别路由挑 Top-8 专家</span>
+    </div>
+    <div class="baton-kv">📦 KV Cache: L0~L3 共 4 层 × 4 行 KV</div>
+  </div>
+</section>
+
+<section class="slide" data-act="第一幕 Prefill" data-title="站 11 · 交互实验台 ②：Layer 3 MoE 256 选 8 路由器现场">
+  
+  <div class="slide-header">
+    <div class="header-left">
+      <span class="act-pill act-1">第一幕 · Prefill (读题)</span>
+      <h2 class="slide-title">站 11 · 交互实验台 ②：切换 4 个词，亲眼看 256 个专家里只点亮哪 8 个！</h2>
+    </div>
+    <div class="header-right"><button class="btn-code" title="快捷键 C">⌘ 单步 PyTorch 代码</button></div>
+  </div>
+    <div class="gps-bar"><span class="gps-step done">✓ ① 文本</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ② 切词ID</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ③ Excel查表</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ④ L0:MLA/DSA/Dense</span><span class="gps-arrow">›</span><span class="gps-step now">● ⑤ L3:MoE</span><span class="gps-arrow">›</span><span class="gps-step">⑥ L4–77</span><span class="gps-arrow">›</span><span class="gps-step">⑦ 采样吐「北京」</span><span class="gps-arrow">›</span><span class="gps-step">⑧ Decode循环</span><span class="gps-arrow">›</span><span class="gps-step">⑨ MTP加速</span></div>
+  <div class="slide-body">
+    <div class="grid-2-wide">
+      <!-- Left: 16x16 (256-Expert) Visual Sparsity Grid -->
+      <div class="col" style="gap:8px;">
+        <div class="tok-tabs">
+          <button class="tok-tab" data-tok="0">词 0: "中国"</button>
+          <button class="tok-tab" data-tok="1">词 1: "的"</button>
+          <button class="tok-tab" data-tok="2">词 2: "首都"</button>
+          <button class="tok-tab active" data-tok="3">词 3: "是" ★</button>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+          <strong style="color:var(--text-primary);">256 个 Routed Experts 实时稀疏热力图 (16 × 16)</strong>
+          <span class="tag tag-purple">仅 8 / 256 亮起 (激活 3.1%!)</span>
+        </div>
+
+        <div id="lab2-moe-grid" class="moe-grid-256"></div>
+
+        <div style="font-size:11.5px;color:var(--text-muted);">
+          灰色格 = 休眠的 248 个专家（本词零计算、零访存）；亮紫色格 = Router 用 <code class="inline">Sigmoid + bias</code> 挑出的 Top-8 活跃专家！
+        </div>
+      </div>
+
+      <!-- Right: Live Top-8 Expert List + Shared Expert + Infra Note -->
+      <div class="col" style="gap:9px;">
+        <div class="card-white" style="border-left:4px solid var(--c-purple);display:flex;flex-direction:column;gap:8px;">
+          <div id="lab2-desc" style="font-size:12.8px;font-weight:700;color:var(--text-primary);"></div>
+          <div id="lab2-exp-list" class="exp-list"></div>
+          <div style="padding:6px 10px;border-radius:7px;background:var(--c-teal-bg);border:1px solid var(--c-teal-bd);font-size:11.5px;display:flex;justify-content:space-between;">
+            <strong style="color:var(--c-teal);">+ Shared Expert (常驻 100% 亮)</strong>
+            <span class="mono" style="color:var(--c-teal);">6144→2048→6144 · 37.75M</span>
+          </div>
+        </div>
+
+        <div class="card card-accent-coral" style="flex:1;padding:10px 13px;">
+          <div class="card-title" style="font-size:13px;">顺手看一眼 AI Infra：这 8 个专家在多卡上怎么跑？</div>
+          <ul class="bullet-list bullet-coral" style="font-size:12px;gap:5px;">
+            <li><strong>显存放不下 256 专家</strong>：单机 8×H200 开启 <strong>EP=8</strong>，每张卡只存 32 个专家（如 GPU0 存 E0–E31，GPU1 存 E32–E63…）。</li>
+            <li><strong>All-to-All 发牌收牌</strong>：比如 <code class="inline">"是"</code> 选了 E17(GPU0)、E42(GPU1)、E88(GPU2)……GPU 间通过 NVLink <strong>All-to-All</strong> 把向量发过去算完再收回来加权汇总！</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="baton-bar">
+    <div class="baton-flow">
+      <span class="baton-pill bp-in">上一棒: X₃ 过 L3 MLA</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-op">Router 256 选 8 + Shared Expert + 残差</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-out">下一棒: X₄ [1, 4, 6144] (带着地理记忆!)</span>
+    </div>
+    <div class="baton-kv">📦 KV Cache: L0~L3 共 4 层 × 4 行 KV</div>
+  </div>
+  <template class="code-content" data-title="Slide 13 · Step 11 Layer 3 MoE 路由代码">
+    <div class="card">
+      <div class="card-title">一个 Token 如何在 256 个专家里选出 Top-8</div>
+      <pre class="code-block"><span class="cm"># h_tok: [1, 6144] (比如此刻的 "是")</span>
+s = torch.<span class="fn">sigmoid</span>(h_tok @ W_router.T)         <span class="cm"># [1, 256] 给 256 专家打分</span>
+top8_idx = (s + bias).<span class="fn">topk</span>(<span class="num">8</span>).indices          <span class="cm"># 挑出 8 个专家编号 (如 42, 88, 17...)</span>
+w = s.<span class="fn">gather</span>(-<span class="num">1</span>, top8_idx)
+w = (w / w.<span class="fn">sum</span>()) * <span class="num">2.5</span>                       <span class="cm"># 归一化后乘 routed_scaling_factor=2.5</span>
+
+<span class="cm"># 最终输出 = 常驻共享专家 + 8 个活跃专家加权和 (各专家都是 6144-&gt;2048-&gt;6144 SwiGLU)</span>
+out = <span class="fn">shared_expert</span>(h_tok) + <span class="fn">sum</span>(w[i] * <span class="fn">experts</span>[idx](h_tok) <span class="kw">for</span> i, idx <span class="kw">in</span> <span class="fn">enumerate</span>(top8_idx))</pre>
+    </div>
+  </template>
+</section>
+
+<section class="slide" data-act="第一幕 Prefill" data-title="站 12 · 穿越 Layer 4 → Layer 77：78 层接力棒如何“想出北京”？">
+  
+  <div class="slide-header">
+    <div class="header-left">
+      <span class="act-pill act-1">第一幕 · Prefill (读题)</span>
+      <h2 class="slide-title">站 12 · 快进穿越 Layer 4 → Layer 77：末尾「是」的向量如何一步步“想出北京”？</h2>
+    </div>
+    <div class="header-right"></div>
+  </div>
+    <div class="gps-bar"><span class="gps-step done">✓ ① 文本</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ② 切词ID</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ③ Excel查表</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ④ L0:MLA/DSA/Dense</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ⑤ L3:MoE</span><span class="gps-arrow">›</span><span class="gps-step now">● ⑥ L4–77</span><span class="gps-arrow">›</span><span class="gps-step">⑦ 采样吐「北京」</span><span class="gps-arrow">›</span><span class="gps-step">⑧ Decode循环</span><span class="gps-arrow">›</span><span class="gps-step">⑨ MTP加速</span></div>
+  <div class="slide-body">
+    <p class="lead">接下来同样的“MLA 交流 + MoE 抽知识 + 残差加回”还要再循环 <strong>74 层</strong>。虽然形状始终是 <code class="inline">[1, 4, 6144]</code>，但末尾行 3（<code class="inline">"是"</code>）的内部语义发生了惊人的逐层蜕变：</p>
+
+    <div class="svg-panel" style="flex:0 0 264px;">
+      <svg viewBox="0 0 1180 244">
+        <!-- Continuous Highway Line -->
+        <line x1="18" y1="36" x2="1156" y2="36" class="s-arrow-blue" stroke-width="3.2" marker-end="url(#arr-blue)"/>
+        <text x="580" y="22" text-anchor="middle" font-size="11.5" class="s-t-blue">主干残差高速公路：X₀ → X₁ → ... → X₇₈（共累加 156 次增量，全程不失真！）</text>
+
+        <!-- Stage 1: L0-15 -->
+        <rect x="18" y="58" width="248" height="172" rx="10" class="s-blue"/>
+        <text x="142" y="83" text-anchor="middle" font-size="13.5" class="s-t-blue">浅层 (Layer 0 – 15)</text>
+        <text x="142" y="104" text-anchor="middle" font-size="11" class="s-mono">词法拼装与句法绑定</text>
+        <rect x="32" y="118" width="220" height="66" rx="7" class="s-box-w"/>
+        <text x="142" y="139" text-anchor="middle" font-size="11.5" class="s-txt">行 3 ("是") 此刻在想：</text>
+        <text x="142" y="160" text-anchor="middle" font-size="11" class="s-sub">“前面有个主语短语「中国的首都」，</text>
+        <text x="142" y="176" text-anchor="middle" font-size="11" class="s-sub">我是一个断言动词，后面该填答案！”</text>
+        <text x="142" y="212" text-anchor="middle" font-size="10.5" class="s-muted">KV Cache 累存至 16 层 × 4 行</text>
+
+        <line x1="266" y1="144" x2="298" y2="144" class="s-arrow-purple" stroke-width="2.2" marker-end="url(#arr-purple)"/>
+
+        <!-- Stage 2: L16-55 -->
+        <rect x="302" y="58" width="276" height="172" rx="10" class="s-purple"/>
+        <text x="440" y="83" text-anchor="middle" font-size="13.5" class="s-t-purple">中层 (Layer 16 – 55)</text>
+        <text x="440" y="104" text-anchor="middle" font-size="11" class="s-mono">MoE 世界知识深度检索！</text>
+        <rect x="316" y="118" width="248" height="66" rx="7" class="s-box-w"/>
+        <text x="440" y="139" text-anchor="middle" font-size="11.5" class="s-txt">行 3 ("是") 此刻在想：</text>
+        <text x="440" y="160" text-anchor="middle" font-size="11" class="s-t-purple">40 层地理/常识专家接力把</text>
+        <text x="440" y="176" text-anchor="middle" font-size="11" class="s-t-purple">「中国+首都 ⇒ 北京」写入向量！</text>
+        <text x="440" y="212" text-anchor="middle" font-size="10.5" class="s-muted">KV Cache 累存至 56 层 × 4 行</text>
+
+        <line x1="578" y1="144" x2="610" y2="144" class="s-arrow-teal" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+
+        <!-- Stage 3: L56-77 -->
+        <rect x="614" y="58" width="272" height="172" rx="10" class="s-teal"/>
+        <text x="750" y="83" text-anchor="middle" font-size="13.5" class="s-t-teal">深层 (Layer 56 – 77)</text>
+        <text x="750" y="104" text-anchor="middle" font-size="11" class="s-mono">向词表输出空间精准对齐</text>
+        <rect x="628" y="118" width="244" height="66" rx="7" class="s-box-w"/>
+        <text x="750" y="139" text-anchor="middle" font-size="11.5" class="s-txt">行 3 ("是") 此刻在想：</text>
+        <text x="750" y="160" text-anchor="middle" font-size="11" class="s-sub">“把方向扭到最贴近词表里『北京』</text>
+        <text x="750" y="176" text-anchor="middle" font-size="11" class="s-sub">那一行的位置，准备冲刺输出！”</text>
+        <text x="750" y="212" text-anchor="middle" font-size="10.5" class="s-t-green">78 层 KV Cache 全部填满 4 行 ✓</text>
+
+        <line x1="886" y1="144" x2="918" y2="144" class="s-arrow-amber" stroke-width="2.2" marker-end="url(#arr-amber)"/>
+
+        <!-- Final RMSNorm -->
+        <rect x="922" y="72" width="244" height="144" rx="10" class="s-amber" stroke-width="2"/>
+        <text x="1044" y="100" text-anchor="middle" font-size="13.5" class="s-t-amber">终点稳压：Final RMSNorm</text>
+        <text x="1044" y="124" text-anchor="middle" font-size="11.5" class="s-sub">高速路连续加了 156 次 Δ，</text>
+        <text x="1044" y="144" text-anchor="middle" font-size="11.5" class="s-sub">离开主干前做最后 1 次稳压</text>
+        <rect x="940" y="160" width="208" height="40" rx="6" class="s-box-w"/>
+        <text x="1044" y="185" text-anchor="middle" font-size="11.5" class="s-mono">H_final [1, 4, 6144]</text>
+      </svg>
+    </div>
+
+    <div class="grid-2">
+      <div class="card card-accent-teal" style="padding:10px 14px;">
+        <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.48;">
+          <strong>78 层 IndexShare 节奏</strong>：每隔 4 层（L0, L4, L8, …, L76，共 20 层）算一次 DSA Indexer，其余 58 层直接零计算复用上一组 Top-2048 索引！
+        </div>
+      </div>
+      <div class="card card-accent-green" style="padding:10px 14px;">
+        <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.48;">
+          <strong>此刻 GPU 显存里已经攒下了宝藏</strong>：全部 <strong>78 层</strong> 都各自存好了 <code class="inline">4行 × 576维</code> 的 KV Cache（FP8 下仅 <code class="inline">4 × 43.9 KiB ≈ 175.5 KiB</code>！），等会 Decode 就能直接复用！
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="baton-bar">
+    <div class="baton-flow">
+      <span class="baton-pill bp-in">上一棒: X₄ [1, 4, 6144]</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-op">穿越 L4–L77 + Final RMSNorm</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-out">下一棒: H_final [1, 4, 6144] 冲向 LM Head!</span>
+    </div>
+    <div class="baton-kv">📦 KV Cache: 全部 78 层 × 4 行已写满 ✓</div>
+  </div>
+</section>
+
+<section class="slide" data-act="第一幕 Prefill" data-title="站 13 · LM Head：为什么只拿最后一行「是」给 154,880 个词打分？">
+  
+  <div class="slide-header">
+    <div class="header-left">
+      <span class="act-pill act-1">第一幕 · Prefill (读题)</span>
+      <h2 class="slide-title">站 13 · LM Head 分类头：只切出最后一行「是」，给 154,880 个词打分！</h2>
+    </div>
+    <div class="header-right"><button class="btn-code" title="快捷键 C">⌘ 单步 PyTorch 代码</button></div>
+  </div>
+    <div class="gps-bar"><span class="gps-step done">✓ ① 文本</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ② 切词ID</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ③ Excel查表</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ④ L0:MLA/DSA/Dense</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ⑤ L3:MoE</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ⑥ L4–77</span><span class="gps-arrow">›</span><span class="gps-step now">● ⑦ 采样吐「北京」</span><span class="gps-arrow">›</span><span class="gps-step">⑧ Decode循环</span><span class="gps-arrow">›</span><span class="gps-step">⑨ MTP加速</span></div>
+  <div class="slide-body">
+    <div class="svg-panel" style="flex:0 0 284px;">
+      <svg viewBox="0 0 1180 262">
+        <!-- Left: H_final [1, 4, 6144] -> Slice ONLY Row 3! -->
+        <rect x="12" y="14" width="246" height="234" rx="10" class="s-box-w"/>
+        <text x="135" y="38" text-anchor="middle" font-size="13" class="s-txt">H_final [1, 4, 6144]</text>
+
+        <rect x="26" y="52" width="218" height="34" rx="6" class="s-box" opacity="0.45"/>
+        <text x="135" y="73" text-anchor="middle" font-size="11" class="s-muted">行 0 "中国" (丢弃，已在 KV)</text>
+
+        <rect x="26" y="94" width="218" height="34" rx="6" class="s-box" opacity="0.45"/>
+        <text x="135" y="115" text-anchor="middle" font-size="11" class="s-muted">行 1 "的"   (丢弃，已在 KV)</text>
+
+        <rect x="26" y="136" width="218" height="34" rx="6" class="s-box" opacity="0.45"/>
+        <text x="135" y="157" text-anchor="middle" font-size="11" class="s-muted">行 2 "首都" (丢弃，已在 KV)</text>
+
+        <rect x="26" y="180" width="218" height="52" rx="8" class="s-coral" stroke-width="2.4"/>
+        <text x="135" y="202" text-anchor="middle" font-size="12.5" class="s-t-coral">★ 只取行 3 "是" ★</text>
+        <text x="135" y="222" text-anchor="middle" font-size="11" class="s-mono">Shape: [1, 1, 6144]</text>
+
+        <!-- Arrow to LM Head MatMul -->
+        <line x1="258" y1="206" x2="310" y2="132" class="s-arrow-coral" stroke-width="2.4" marker-end="url(#arr-coral)"/>
+
+        <!-- Middle: LM Head Linear Projection -->
+        <rect x="314" y="36" width="326" height="190" rx="11" class="s-teal"/>
+        <text x="477" y="64" text-anchor="middle" font-size="14" class="s-t-teal">LM Head 线性矩阵乘 (倒过来查词典!)</text>
+        <rect x="332" y="80" width="290" height="56" rx="7" class="s-box-w"/>
+        <text x="477" y="103" text-anchor="middle" font-size="12" class="s-mono">[1, 6144] × W_lm [6144, 154880]</text>
+        <text x="477" y="124" text-anchor="middle" font-size="11" class="s-sub">= 跟词表里全部 154,880 个词算相似度点积！</text>
+        <text x="477" y="162" text-anchor="middle" font-size="11.5" class="s-txt">方向越一致 → 点积得分 (Logit) 越高</text>
+        <text x="477" y="184" text-anchor="middle" font-size="11" class="s-sub">方向无关/相反 → 得分越低甚至为负</text>
+        <text x="477" y="210" text-anchor="middle" font-size="11" class="s-t-teal">独立权重 0.95B (不与 Embedding 共享)</text>
+
+        <!-- Arrow to Logits -->
+        <line x1="640" y1="132" x2="682" y2="132" class="s-arrow-green" stroke-width="2.4" marker-end="url(#arr-green)"/>
+
+        <!-- Right: 154,880 Raw Logits -->
+        <rect x="686" y="14" width="482" height="234" rx="10" class="s-green"/>
+        <text x="927" y="38" text-anchor="middle" font-size="13.5" class="s-t-green">产出 154,880 个原始打分 (Logits · [1, 1, 154880])</text>
+
+        <rect x="704" y="52" width="446" height="32" rx="6" class="s-box-w" stroke="var(--c-green)" stroke-width="2"/>
+        <text x="720" y="72" font-size="12.5" class="s-t-green">ID 6201   "北京"</text>
+        <text x="1132" y="72" text-anchor="end" font-size="13" class="s-mono" style="fill:var(--c-green);">Logit = +18.4  🏆 断层第一!</text>
+
+        <rect x="704" y="92" width="446" height="28" rx="6" class="s-box-w"/>
+        <text x="720" y="110" font-size="12" class="s-txt">ID 7120   "上海"</text>
+        <text x="1132" y="110" text-anchor="end" font-size="12" class="s-mono">Logit = +16.0</text>
+
+        <rect x="704" y="128" width="446" height="28" rx="6" class="s-box-w"/>
+        <text x="720" y="146" font-size="12" class="s-txt">ID 9415   "南京"</text>
+        <text x="1132" y="146" text-anchor="end" font-size="12" class="s-mono">Logit = +15.4</text>
+
+        <rect x="704" y="164" width="446" height="28" rx="6" class="s-box-w"/>
+        <text x="720" y="182" font-size="12" class="s-txt">ID 11082  "西安"</text>
+        <text x="1132" y="182" text-anchor="end" font-size="12" class="s-mono">Logit = +14.9</text>
+
+        <rect x="704" y="200" width="446" height="32" rx="6" class="s-box" opacity="0.65"/>
+        <text x="720" y="220" font-size="11.5" class="s-muted">ID 83902  "苹果" / "代码" / 其余 15 万词...</text>
+        <text x="1132" y="220" text-anchor="end" font-size="11.5" class="s-muted">Logit = -4.2 ~ +2.0</text>
+      </svg>
+    </div>
+
+    <div class="grid-2">
+      <div class="card card-accent-coral" style="padding:10px 14px;">
+        <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.48;">
+          <strong>为什么前 3 行直接扔掉？</strong> 行 0~2 的唯一任务是把自己的信息通过 Attention 喂给行 3，并把自己的 KV 存进显存。我们要预测的是<strong>第 4 个词之后的下一个词</strong>，所以只有行 3（"是"）有用！
+        </div>
+      </div>
+      <div class="card card-accent-teal" style="padding:10px 14px;">
+        <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.48;">
+          <strong>AI Infra 救命优化</strong>：只切最后一行算 LM Head，在 1M 长上下文时能直接省下 <code class="inline">1M × 154,880 × 2B ≈ 310 GB</code> 的巨型垃圾显存！
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="baton-bar">
+    <div class="baton-flow">
+      <span class="baton-pill bp-in">上一棒: H_final[:, -1:, :] [1, 1, 6144]</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-op">乘 W_lm [6144, 154880] 算点积</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-out">下一棒: Logits [1, 1, 154880] (北京=18.4)</span>
+    </div>
+    <div class="baton-kv">📦 KV Cache: 78 层 × 4 行（待命！）</div>
+  </div>
+  <template class="code-content" data-title="Slide 15 · Step 13 LM Head 只取末行打分代码">
+    <div class="card">
+      <div class="card-title">只切出最后一行做词表投影</div>
+      <pre class="code-block"><span class="cm"># H_final: [1, 4, 6144] (已经过 Final RMSNorm)</span>
+last_vec = H_final[:, -<span class="num">1</span>:, :]         <span class="cm"># 只切第 3 行 "是" -&gt; [1, 1, 6144]</span>
+logits   = lm_head(last_vec)          <span class="cm"># [1, 1, 154880] (154,880 个原始分数)</span>
+<span class="cm"># logits[0, 0, 6201] == 18.4 ("北京")</span>
+<span class="cm"># logits[0, 0, 7120] == 16.0 ("上海")</span></pre>
+    </div>
+  </template>
+</section>
+
+<section class="slide" data-act="第一幕 Prefill" data-title="站 14 · 交互实验台 ③：Softmax + Temperature 采样 → 吐出「北京」！">
+  
+  <div class="slide-header">
+    <div class="header-left">
+      <span class="act-pill act-1">第一幕 · Prefill (读题)</span>
+      <h2 class="slide-title">站 14 · 交互实验台 ③：调一调 Temperature，亲手抽中第 1 个字「北京」！</h2>
+    </div>
+    <div class="header-right"><button class="btn-code" title="快捷键 C">⌘ 单步 PyTorch 代码</button></div>
+  </div>
+    <div class="gps-bar"><span class="gps-step done">✓ ① 文本</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ② 切词ID</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ③ Excel查表</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ④ L0:MLA/DSA/Dense</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ⑤ L3:MoE</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ⑥ L4–77</span><span class="gps-arrow">›</span><span class="gps-step now">● ⑦ 采样吐「北京」</span><span class="gps-arrow">›</span><span class="gps-step">⑧ Decode循环</span><span class="gps-arrow">›</span><span class="gps-step">⑨ MTP加速</span></div>
+  <div class="slide-body">
+    <div class="grid-2-rwide">
+      <!-- Left: Controls & Roll Button -->
+      <div class="card" style="gap:12px;">
+        <div class="card-title">采样调音台（把 Logits 变概率再抽奖）</div>
+
+        <div style="display:flex;flex-direction:column;gap:5px;">
+          <div class="row" style="justify-content:space-between;font-size:12.5px;font-weight:700;">
+            <span>Temperature (温度 T)</span>
+            <span id="lab3-temp-val" class="mono" style="color:var(--c-coral);">T = 0.7</span>
+          </div>
+          <input type="range" id="lab3-temp" min="0.1" max="2.0" step="0.1" value="0.7" style="width:100%;accent-color:var(--c-coral);cursor:pointer;"/>
+          <div class="row" style="gap:6px;">
+            <button class="samp-btn temp-preset" data-t="0.1" style="flex:1;">0.1 严谨</button>
+            <button class="samp-btn temp-preset active" data-t="0.7" style="flex:1;">0.7 平衡</button>
+            <button class="samp-btn temp-preset" data-t="1.5" style="flex:1;">1.5 发散</button>
+          </div>
+        </div>
+
+        <div class="row" style="justify-content:space-between;">
+          <button id="lab3-topp" class="samp-btn active">Top-p (0.90): 开启</button>
+          <button id="lab3-roll" class="samp-roll">🎲 模拟抽一次！</button>
+        </div>
+
+        <div id="lab3-roll-out" class="formula-box" style="text-align:center;font-size:14px;border-color:var(--c-green);">
+          抽中：<strong style="color:var(--c-green);">"北京"</strong> (ID 6201)
+        </div>
+
+        <div class="card card-accent-green" style="padding:10px 12px;margin-top:auto;">
+          <div style="font-size:12px;color:var(--text-secondary);line-height:1.48;">
+            <strong>公式直觉</strong>：<code class="inline">Pᵢ = Softmax(Logitᵢ / T)</code>。<br>
+            • <strong>T 越小</strong>：强者恒强（差距被拉大），几乎 100% 选「北京」；<br>
+            • <strong>T 越大</strong>：差距被压平，「上海/南京」也有机会被抽中！
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Live Probability Bars + Decode to UTF-8 Screen! -->
+      <div class="col" style="gap:10px;">
+        <div class="card-white" style="flex:1;display:flex;flex-direction:column;gap:9px;">
+          <div class="row" style="justify-content:space-between;">
+            <div class="card-title" style="font-size:13.5px;">实时概率分布（Top-p 仅保留累计前 90% 的候选池）</div>
+            <span class="tag tag-green">★ 第一幕高潮</span>
+          </div>
+          <div id="lab3-bars" style="display:flex;flex-direction:column;gap:9px;flex:1;justify-content:center;"></div>
+        </div>
+
+        <div class="card-white" style="padding:11px 16px;border:2px solid var(--c-green);background:var(--c-green-bg);">
+          <div class="row" style="justify-content:space-between;">
+            <div>
+              <div style="font-size:13.5px;font-weight:800;color:var(--c-green);">🎉 Tokenizer.decode(6201) → 用户屏幕上蹦出第 1 个字："北京"！</div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">从敲下回车到看见“北京”的这段耗时，就是 AI Infra 最核心指标之一：<strong>TTFT (首字延迟)</strong>！</div>
+            </div>
+            <span class="tag tag-green" style="font-size:12px;">Prefill 完结 ✓</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="baton-bar">
+    <div class="baton-flow">
+      <span class="baton-pill bp-in">上一棒: Logits [1, 1, 154880]</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-op">÷T → Softmax → Top-p 抽样 → Decode</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-out">下一棒: 屏幕上蹦出 "北京" (ID 6201)!</span>
+    </div>
+    <div class="baton-kv">📦 KV Cache: 78 层 × 4 行（马上派上大用场!）</div>
+  </div>
+  <template class="code-content" data-title="Slide 16 · Step 14 Temperature + Top-p 采样代码">
+    <div class="card">
+      <div class="card-title">从 154,880 个 Logits 抽中 "北京"</div>
+      <pre class="code-block">probs = F.<span class="fn">softmax</span>(logits[<span class="num">0</span>, <span class="num">0</span>] / temperature, dim=-<span class="num">1</span>)
+probs = <span class="fn">top_p_filter</span>(probs, p=<span class="num">0.90</span>)        <span class="cm"># 剪掉长尾胡言乱语</span>
+next_id = torch.<span class="fn">multinomial</span>(probs, <span class="num">1</span>)      <span class="cm"># 抽中 tensor([6201])</span>
+word = tokenizer.<span class="fn">decode</span>(next_id)           <span class="cm"># "北京" -&gt; 立刻流式推给前端!</span></pre>
+    </div>
+  </template>
+</section>
+
+<section class="slide" data-act="第二幕 Decode" data-title="站 15 · 第二幕 Decode 启动：吐出第 2 个字，绝不重算前 4 个词！">
+  
+  <div class="slide-header">
+    <div class="header-left">
+      <span class="act-pill act-2">第二幕 · Decode (逐字续写)</span>
+      <h2 class="slide-title">站 15 · 第二幕启动：怎么吐出第 2 个字「。」？绝不重算前 4 个词！</h2>
+    </div>
+    <div class="header-right"></div>
+  </div>
+    <div class="gps-bar"><span class="gps-step done">✓ ① 文本</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ② 切词ID</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ③ Excel查表</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ④ L0:MLA/DSA/Dense</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ⑤ L3:MoE</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ⑥ L4–77</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ⑦ 采样吐「北京」</span><span class="gps-arrow">›</span><span class="gps-step now-decode">● ⑧ Decode循环</span><span class="gps-arrow">›</span><span class="gps-step">⑨ MTP加速</span></div>
+  <div class="slide-body">
+    <p class="lead">刚刚吐出了 <strong>“北京”</strong>，现在我们要让模型继续往下写（期望吐出 <strong>“。”</strong>）。初学者常误以为要把 “中国的首都是北京” 5 个词重跑一遍——<strong>大错特错！</strong></p>
+
+    <div class="grid-2">
+      <!-- Left: Naive Wrong Way -->
+      <div class="card card-accent-coral" style="gap:10px;">
+        <div class="row" style="justify-content:space-between;">
+          <div class="card-title">❌ 笨办法（无 KV Cache）：重头算 5 个词</div>
+          <span class="tag tag-coral">浪费 O(N²) 算力!</span>
+        </div>
+        <div class="svg-panel" style="flex:0 0 186px;">
+          <svg viewBox="0 0 540 168">
+            <rect x="14" y="18" width="512" height="58" rx="8" class="s-coral"/>
+            <text x="270" y="42" text-anchor="middle" font-size="12.5" class="s-t-coral">重新把整句 5 个词全塞进 78 层</text>
+            <text x="270" y="64" text-anchor="middle" font-size="12" class="s-mono">["中国", "的", "首都", "是", "北京"]  [1, 5, 6144]</text>
+
+            <line x1="270" y1="76" x2="270" y2="102" class="s-arrow-coral" marker-end="url(#arr-coral)"/>
+
+            <rect x="14" y="106" width="512" height="48" rx="8" class="s-box"/>
+            <text x="270" y="128" text-anchor="middle" font-size="12" class="s-txt">前 4 个词的算力 100% 白白重做！</text>
+            <text x="270" y="146" text-anchor="middle" font-size="11" class="s-sub">如果前面有 10 万字文章，每多吐 1 个字都要重算 10 万字！</text>
+          </svg>
+        </div>
+        <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.48;">
+          因为因果遮罩保证了<strong>前 4 个词的结果永远不受第 5 个词影响</strong>，重新算它们纯属白费电！
+        </div>
+      </div>
+
+      <!-- Right: Real KV Cache Decode Way -->
+      <div class="card card-accent-green" style="gap:10px;">
+        <div class="row" style="justify-content:space-between;">
+          <div class="card-title">✅ 真实 Decode：只喂 1 个新词「北京」！</div>
+          <span class="tag tag-green">复用 78 层 KV Cache!</span>
+        </div>
+        <div class="svg-panel" style="flex:0 0 186px;">
+          <svg viewBox="0 0 540 168">
+            <rect x="14" y="18" width="176" height="62" rx="9" class="s-coral" stroke-width="2"/>
+            <text x="102" y="44" text-anchor="middle" font-size="13" class="s-t-coral">仅喂新词 "北京"</text>
+            <text x="102" y="66" text-anchor="middle" font-size="11.5" class="s-mono">ID [[6201]] [1, 1]</text>
+
+            <line x1="190" y1="49" x2="226" y2="49" class="s-arrow-coral" marker-end="url(#arr-coral)"/>
+
+            <rect x="230" y="18" width="144" height="62" rx="9" class="s-blue"/>
+            <text x="302" y="44" text-anchor="middle" font-size="12" class="s-t-blue">Excel 查 1 行</text>
+            <text x="302" y="65" text-anchor="middle" font-size="11.5" class="s-mono">[1, 1, 6144]</text>
+
+            <line x1="374" y1="49" x2="404" y2="49" class="s-arrow-green" marker-end="url(#arr-green)"/>
+
+            <rect x="408" y="18" width="118" height="62" rx="9" class="s-green"/>
+            <text x="467" y="44" text-anchor="middle" font-size="12" class="s-t-green">进 Layer 0</text>
+            <text x="467" y="65" text-anchor="middle" font-size="11" class="s-mono">位置 m = 4</text>
+
+            <!-- Ready KV Cache Box below -->
+            <rect x="14" y="98" width="512" height="56" rx="9" class="s-amber"/>
+            <text x="270" y="121" text-anchor="middle" font-size="12.5" class="s-t-amber">📦 显存里已躺好 78 层 KV Cache：[0"中国", 1"的", 2"首都", 3"是"]</text>
+            <text x="270" y="142" text-anchor="middle" font-size="11" class="s-sub">「北京」只需要算自己 1 行，再去缓存里直接“查前 4 行的旧账”！</text>
+          </svg>
+        </div>
+        <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.48;">
+          <strong>形状剧变！</strong>从此刻起，输入不再是 <code class="inline">[1, 4, 6144]</code>，而是只有 <strong>1 行</strong> 的 <code class="inline">[1, 1, 6144]</code>——下一页看看它在 Layer 0 里施展的 <strong>MLA 矩阵吸收绝技</strong>！
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="baton-bar">
+    <div class="baton-flow">
+      <span class="baton-pill bp-in">上一棒: 刚吐出的 "北京" [1, 1]</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-op">查表得 1 行向量 (位置 m=4)</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-out">下一棒: x_new [1, 1, 6144] 进 Layer 0</span>
+    </div>
+    <div class="baton-kv">📦 KV Cache: 78 层 × 4 行（待追加第 5 行!）</div>
+  </div>
+</section>
+
+<section class="slide" data-act="第二幕 Decode" data-title="站 16 · Decode 里的 MLA 魔法：追加第 5 行 + 矩阵吸收直查缓存">
+  
+  <div class="slide-header">
+    <div class="header-left">
+      <span class="act-pill act-2">第二幕 · Decode (逐字续写)</span>
+      <h2 class="slide-title">站 16 · 「北京」进 Layer 0 MLA：KV 追加第 5 行 + 矩阵吸收永不展开！</h2>
+    </div>
+    <div class="header-right"><button class="btn-code" title="快捷键 C">⌘ 单步 PyTorch 代码</button></div>
+  </div>
+    <div class="gps-bar"><span class="gps-step done">✓ ① 文本</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ② 切词ID</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ③ Excel查表</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ④ L0:MLA/DSA/Dense</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ⑤ L3:MoE</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ⑥ L4–77</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ⑦ 采样吐「北京」</span><span class="gps-arrow">›</span><span class="gps-step now-decode">● ⑧ Decode循环</span><span class="gps-arrow">›</span><span class="gps-step">⑨ MTP加速</span></div>
+  <div class="slide-body">
+    <div class="svg-panel" style="flex:0 0 302px;">
+      <svg viewBox="0 0 1180 278">
+        <!-- Input: Only 1 token "北京" -->
+        <rect x="12" y="96" width="144" height="84" rx="10" class="s-coral" stroke-width="2"/>
+        <text x="84" y="124" text-anchor="middle" font-size="13" class="s-t-coral">"北京" (位置4)</text>
+        <text x="84" y="146" text-anchor="middle" font-size="11.5" class="s-mono">[1, 1, 6144]</text>
+        <text x="84" y="167" text-anchor="middle" font-size="10.5" class="s-sub">仅 1 行新词!</text>
+
+        <!-- Fork to Q_abs and KV append -->
+        <path d="M 156 122 L 194 64 L 222 64" class="s-arrow-purple" stroke-width="2" marker-end="url(#arr-purple)"/>
+        <path d="M 156 154 L 194 206 L 222 206" class="s-arrow-green" stroke-width="2" marker-end="url(#arr-green)"/>
+
+        <!-- TOP: Absorbed Query! -->
+        <rect x="226" y="18" width="388" height="92" rx="10" class="s-purple"/>
+        <text x="420" y="42" text-anchor="middle" font-size="13" class="s-t-purple">① 矩阵吸收绝技：提前把 W_UKᵀ 乘进「北京」的 Q！</text>
+        <text x="420" y="65" text-anchor="middle" font-size="11.5" class="s-mono">q_abs = q_nope [1,64,192] @ W_UKᵀ → [1, 64, 512]</text>
+        <text x="420" y="88" text-anchor="middle" font-size="11" class="s-sub">拼上位置 4 的 q_R(64) → 得到 <tspan class="s-mono">q_full [1, 64, 576]</tspan>（只算 1 词超快！）</text>
+
+        <!-- BOTTOM: Append Row #4 to KV Cache -->
+        <rect x="226" y="138" width="464" height="126" rx="10" class="s-green" stroke-width="2"/>
+        <text x="458" y="162" text-anchor="middle" font-size="13" class="s-t-green">② 压缩「北京」为 576 维，追加到 Layer 0 KV Cache 末尾！</text>
+
+        <rect x="242" y="176" width="76" height="50" rx="6" class="s-box-w"/><text x="280" y="198" text-anchor="middle" font-size="10.5" class="s-muted">行0 中国</text><text x="280" y="216" text-anchor="middle" font-size="9.5" class="s-mono">576维</text>
+        <rect x="326" y="176" width="76" height="50" rx="6" class="s-box-w"/><text x="364" y="198" text-anchor="middle" font-size="10.5" class="s-muted">行1 的</text><text x="364" y="216" text-anchor="middle" font-size="9.5" class="s-mono">576维</text>
+        <rect x="410" y="176" width="76" height="50" rx="6" class="s-box-w"/><text x="448" y="198" text-anchor="middle" font-size="10.5" class="s-muted">行2 首都</text><text x="448" y="216" text-anchor="middle" font-size="9.5" class="s-mono">576维</text>
+        <rect x="494" y="176" width="76" height="50" rx="6" class="s-box-w"/><text x="532" y="198" text-anchor="middle" font-size="10.5" class="s-muted">行3 是</text><text x="532" y="216" text-anchor="middle" font-size="9.5" class="s-mono">576维</text>
+        <rect x="578" y="176" width="98" height="50" rx="6" class="s-coral" stroke-width="2"/><text x="627" y="198" text-anchor="middle" font-size="10.5" class="s-t-coral">+ 行4 北京!</text><text x="627" y="216" text-anchor="middle" font-size="9.5" class="s-mono">新增 576维</text>
+
+        <text x="458" y="250" text-anchor="middle" font-size="11" class="s-t-green">Layer 0 KV Cache 实时长成 [5, 576] — 全程永不展开成庞大的 64 头 K/V！</text>
+
+        <!-- Direct Dot Product in 576-dim space! -->
+        <path d="M 614 64 L 740 64 L 740 112" class="s-arrow-purple" stroke-width="2.2" marker-end="url(#arr-purple)"/>
+        <path d="M 690 200 L 740 200 L 740 184" class="s-arrow-green" stroke-width="2.2" marker-end="url(#arr-green)"/>
+
+        <rect x="720" y="116" width="248" height="64" rx="10" class="s-teal" stroke-width="2"/>
+        <text x="844" y="142" text-anchor="middle" font-size="12.5" class="s-t-teal">③ FlashMLA 直接点积!</text>
+        <text x="844" y="164" text-anchor="middle" font-size="11" class="s-mono">[64, 576] · [5, 576]ᵀ → 5 权重</text>
+
+        <!-- Output -->
+        <line x1="968" y1="148" x2="1004" y2="148" class="s-arrow-teal" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+        <rect x="1008" y="96" width="158" height="104" rx="10" class="s-blue"/>
+        <text x="1087" y="124" text-anchor="middle" font-size="12.5" class="s-t-blue">加权融合 5 行</text>
+        <text x="1087" y="146" text-anchor="middle" font-size="10.5" class="s-sub">经 W_UV·W_O 映射</text>
+        <text x="1087" y="170" text-anchor="middle" font-size="11.5" class="s-mono">Δ₁ [1, 1, 6144]</text>
+        <text x="1087" y="189" text-anchor="middle" font-size="10" class="s-t-green">→ 进后续 77 层</text>
+      </svg>
+    </div>
+
+    <div class="card card-accent-green" style="padding:10px 14px;">
+      <div style="font-size:12.8px;color:var(--text-secondary);line-height:1.5;">
+        <strong>恍然大悟的瞬间！</strong> 还记得第 7 页为什么死活不肯给 192 维 <code class="inline">NoPE</code> 加 RoPE 吗？就是为了这一刻！因为没有旋转矩阵挡路，<code class="inline">W_UK</code> 才能提前吸收到「北京」这 1 个词的 Q 上，直接拿去扫描 576 维压缩胶囊——如果前面有 100 万字，显存读取量直降 <strong>56.9×</strong>！
+      </div>
+    </div>
+  </div>
+  
+  <div class="baton-bar">
+    <div class="baton-flow">
+      <span class="baton-pill bp-in">上一棒: "北京" [1, 1, 6144]</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-op">KV 追加第 5 行 + 矩阵吸收直查</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-out">下一棒: 「北京」穿过 78 层 → 吐出「。」</span>
+    </div>
+    <div class="baton-kv">📦 KV Cache: 78 层 × 5 行 [5, 576] (+1行)</div>
+  </div>
+  <template class="code-content" data-title="Slide 18 · Step 16 Decode 单词矩阵吸收代码">
+    <div class="card">
+      <div class="card-title">Decode 时 1 个新词 "北京" 怎么直接查 5 行压缩 KV Cache</div>
+      <pre class="code-block"><span class="cm"># 1. 只把新词 "北京" [1, 1, 6144] 压成 576 维，拼到缓存末尾</span>
+new_kv576 = <span class="fn">compress_and_rope_k</span>(h_beijing, pos=<span class="num">4</span>)  <span class="cm"># [1, 1, 576]</span>
+kv_cache_L0 = torch.<span class="fn">cat</span>([kv_cache_L0, new_kv576], dim=<span class="num">1</span>)  <span class="cm"># [1, 5, 576]</span>
+
+<span class="cm"># 2. 矩阵吸收: 把 W_UK 提前乘到 1 个词的 q_nope 上，永不还原历史 K/V！</span>
+q_abs  = torch.<span class="fn">einsum</span>(<span class="str">"bhd,hdc-&gt;bhc"</span>, q_nope, W_uk)       <span class="cm"># [1, 64, 512]</span>
+q_full = torch.<span class="fn">cat</span>([q_abs, q_rope_pos4], dim=-<span class="num">1</span>)          <span class="cm"># [1, 64, 576]</span>
+
+<span class="cm"># 3. 直接在 576 维空间算 1×5 注意力 (64 头共享同一份 5×576 Cache!)</span>
+w = F.<span class="fn">softmax</span>(q_full @ kv_cache_L0.transpose(-<span class="num">2</span>, -<span class="num">1</span>) / scale, -<span class="num">1</span>)</pre>
+    </div>
+  </template>
+</section>
+
+<section class="slide" data-act="第二幕 Decode" data-title="站 17 · 同屏对照：刚才的 Prefill 与此刻的 Decode 硬件体感天差地别">
+  
+  <div class="slide-header">
+    <div class="header-left">
+      <span class="act-pill act-2">第二幕 · Decode (逐字续写)</span>
+      <h2 class="slide-title">站 17 · 停下来复盘：同样穿过 78 层，Prefill 和 Decode 在 GPU 上差别有多大？</h2>
+    </div>
+    <div class="header-right"></div>
+  </div>
+    <div class="gps-bar"><span class="gps-step done">✓ ① 文本</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ② 切词ID</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ③ Excel查表</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ④ L0:MLA/DSA/Dense</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ⑤ L3:MoE</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ⑥ L4–77</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ⑦ 采样吐「北京」</span><span class="gps-arrow">›</span><span class="gps-step now-decode">● ⑧ Decode循环</span><span class="gps-arrow">›</span><span class="gps-step">⑨ MTP加速</span></div>
+  <div class="slide-body">
+    <div class="grid-2">
+      <!-- Left: Act I Prefill -->
+      <div class="card card-accent-teal" style="gap:10px;">
+        <div class="row" style="justify-content:space-between;">
+          <div class="card-title">第一幕 Prefill（吃「中国的首都是」）</div>
+          <span class="tag tag-teal">算力密集 Compute-Bound</span>
+        </div>
+        <div class="formula-box" style="font-size:12px;">
+          输入张量: <strong>[1, S, 6144]</strong>（例 S=4 或 100,000）<br>
+          运算形态: <strong>大矩阵 × 大矩阵 (GEMM)</strong><br>
+          权重利用: 读 1 遍权重，同时算完 S 个词！
+        </div>
+        <ul class="bullet-list bullet-teal">
+          <li><strong>像大巴车拉客</strong>：把 40GB 活跃权重从 HBM 显存请进 GPU 核心一次，车上坐满成千上万个 Token 一起算，Tensor Core 算力拉满！</li>
+          <li><strong>主要瓶颈</strong>：长文本时注意力 <code class="inline">O(S²)</code> 算力（→ 靠 <strong>DSA Top-2048 + IndexShare</strong> 砍掉！）。</li>
+          <li><strong>影响指标</strong>：决定 <strong>TTFT</strong>（多久蹦出“北京”）。</li>
+        </ul>
+      </div>
+
+      <!-- Right: Act II Decode -->
+      <div class="card card-accent-coral" style="gap:10px;">
+        <div class="row" style="justify-content:space-between;">
+          <div class="card-title">第二幕 Decode（吃「北京」吐「。」）</div>
+          <span class="tag tag-coral">带宽受限 Memory-Bound</span>
+        </div>
+        <div class="formula-box" style="font-size:12px;">
+          输入张量: <strong>[1, 1, 6144]</strong>（每次只有 1 行！）<br>
+          运算形态: <strong>1 行向量 × 大矩阵 (GEMV)</strong><br>
+          权重利用: 读 1 遍 40GB 权重，<strong>只吐出 1 个字！</strong>
+        </div>
+        <ul class="bullet-list bullet-coral">
+          <li><strong>像开大巴只拉 1 个人</strong>：为了吐出这一个句号 <code class="inline">"。"</code>，GPU 依然要把 78 层激活的 <strong>~40 GB FP8 权重</strong> 从 HBM 全部搬运一遍，99% 算力都在干等内存！</li>
+          <li><strong>主要瓶颈</strong>：HBM 显存带宽（单张 H200 4.8 TB/s）。</li>
+          <li><strong>引出下一页悬念</strong>：既然读 1 遍 40GB 权重算 1 个词和算 4 个词耗时几乎一样——<strong>能不能一次吐出好几个字？</strong></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card-white" style="padding:11px 16px;border-left:4px solid var(--c-amber);">
+      <div class="row" style="justify-content:space-between;">
+        <div style="font-size:13px;color:var(--text-secondary);">
+          <strong style="color:var(--text-primary);">AI Infra 两大破局思路</strong>：① 横向多接几个用户一起跑（<strong>Continuous Batching</strong>，靠 MLA 省下的显存塞大 Batch）；② 纵向让单个用户<strong>一次前向多吐几个字</strong> → 马上看 <strong>Layer 78 MTP</strong>！
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="baton-bar">
+    <div class="baton-flow">
+      <span class="baton-pill bp-in">上一棒: Decode 仅 1 行 [1,1,6144]</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-op">搬 40GB 权重却只吐 1 词 (太亏!)</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-out">下一棒: 引出 Layer 78 MTP 多词加速</span>
+    </div>
+    <div class="baton-kv">📦 KV Cache: 78 层 × 5 行 [5, 576]</div>
+  </div>
+</section>
+
+<section class="slide" data-act="第二幕 Decode" data-title="站 18 · Layer 78 MTP 投机解码：一次前向多吐「。它位于」！">
+  
+  <div class="slide-header">
+    <div class="header-left">
+      <span class="act-pill act-2">第二幕 · Decode (逐字续写)</span>
+      <h2 class="slide-title">站 18 · Layer 78 MTP 投机解码：花 1.4% 成本先草拟，主干一次并行验 4 词！</h2>
+    </div>
+    <div class="header-right"><button class="btn-code" title="快捷键 C">⌘ 单步 PyTorch 代码</button></div>
+  </div>
+    <div class="gps-bar"><span class="gps-step done">✓ ① 文本</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ② 切词ID</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ③ Excel查表</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ④ L0:MLA/DSA/Dense</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ⑤ L3:MoE</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ⑥ L4–77</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ⑦ 采样吐「北京」</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ⑧ Decode循环</span><span class="gps-arrow">›</span><span class="gps-step now-decode">● ⑨ MTP加速</span></div>
+  <div class="slide-body">
+    <p class="lead">如果用户问的是“详细介绍中国的首都”，模型刚吐出 <strong>“北京”</strong>，紧接着很可能会写 <strong>“。它位于华北平原……”</strong>。GLM-5.3 用内置的 <strong>第 78 层 MTP</strong> 把单步吞吐翻 2–3 倍：</p>
+
+    <div class="svg-panel" style="flex:0 0 278px;">
+      <svg viewBox="0 0 1180 256">
+        <!-- Step 1: MTP Drafts cheaply -->
+        <rect x="12" y="14" width="468" height="228" rx="11" class="s-amber"/>
+        <text x="28" y="39" font-size="13.5" class="s-t-amber">① Layer 78 MTP 快速打草稿（仅 1 层 · 激活 0.58B = 主干 1.4%）</text>
+
+        <rect x="28" y="56" width="174" height="50" rx="7" class="s-blue"/>
+        <text x="115" y="77" text-anchor="middle" font-size="11.5" class="s-t-blue">L77 隐藏态 h("是")</text>
+        <text x="115" y="96" text-anchor="middle" font-size="10.5" class="s-mono">+ Emb("北京")</text>
+
+        <line x1="202" y1="81" x2="234" y2="81" class="s-arrow-amber" marker-end="url(#arr-amber)"/>
+
+        <rect x="238" y="50" width="224" height="62" rx="8" class="s-box-w" stroke="var(--c-amber)"/>
+        <text x="350" y="74" text-anchor="middle" font-size="12" class="s-t-amber">12288→6144 + 1层精简Block</text>
+        <text x="350" y="96" text-anchor="middle" font-size="10.5" class="s-sub">复用 IndexShare + 共享 LM Head</text>
+
+        <!-- Draft Tokens -->
+        <line x1="350" y1="112" x2="350" y2="142" class="s-arrow-amber" marker-end="url(#arr-amber)"/>
+        <text x="246" y="160" text-anchor="middle" font-size="11.5" class="s-txt">极速串联起草 3 个候选词：</text>
+
+        <rect x="34" y="172" width="128" height="50" rx="8" class="s-box-w" stroke="var(--c-amber)"/>
+        <text x="98" y="194" text-anchor="middle" font-size="14" class="s-t-amber">草稿 1: "。"</text>
+        <text x="98" y="213" text-anchor="middle" font-size="10" class="s-muted">~0.05 ms</text>
+
+        <rect x="180" y="172" width="128" height="50" rx="8" class="s-box-w" stroke="var(--c-amber)"/>
+        <text x="244" y="194" text-anchor="middle" font-size="14" class="s-t-amber">草稿 2: "它"</text>
+        <text x="244" y="213" text-anchor="middle" font-size="10" class="s-muted">~0.05 ms</text>
+
+        <rect x="326" y="172" width="134" height="50" rx="8" class="s-box-w" stroke="var(--c-amber)"/>
+        <text x="393" y="194" text-anchor="middle" font-size="14" class="s-t-amber">草稿 3: "位于"</text>
+        <text x="393" y="213" text-anchor="middle" font-size="10" class="s-muted">~0.05 ms</text>
+
+        <!-- Arrow to Step 2 -->
+        <line x1="480" y1="128" x2="520" y2="128" class="s-arrow-green" stroke-width="2.4" marker-end="url(#arr-green)"/>
+
+        <!-- Step 2: 78L Backbone Parallel Verification! -->
+        <rect x="524" y="14" width="644" height="228" rx="11" class="s-green"/>
+        <text x="542" y="39" font-size="13.5" class="s-t-green">② 78 层主干一次前向并行验货（把 [1,1] GEMV 变回 [1,4] 小 GEMM！）</text>
+
+        <rect x="542" y="56" width="608" height="44" rx="7" class="s-box-w"/>
+        <text x="846" y="83" text-anchor="middle" font-size="12" class="s-mono">把 ["北京", "。", "它", "位于"] 4 个词一起塞进 78 层 → 仅读 1 遍 40GB 权重！</text>
+
+        <!-- Verification Results -->
+        <rect x="542" y="114" width="140" height="62" rx="8" class="s-box-w" stroke="var(--c-green)" stroke-width="2"/>
+        <text x="612" y="138" text-anchor="middle" font-size="13" class="s-t-green">"。" ✓ 通过!</text>
+        <text x="612" y="160" text-anchor="middle" font-size="10.5" class="s-sub">主干也认可</text>
+
+        <rect x="698" y="114" width="140" height="62" rx="8" class="s-box-w" stroke="var(--c-green)" stroke-width="2"/>
+        <text x="768" y="138" text-anchor="middle" font-size="13" class="s-t-green">"它" ✓ 通过!</text>
+        <text x="768" y="160" text-anchor="middle" font-size="10.5" class="s-sub">主干也认可</text>
+
+        <rect x="854" y="114" width="140" height="62" rx="8" class="s-coral"/>
+        <text x="924" y="138" text-anchor="middle" font-size="13" class="s-t-coral">"位于" ✗ 改写</text>
+        <text x="924" y="160" text-anchor="middle" font-size="10.5" class="s-t-coral">主干改为 "是"</text>
+
+        <rect x="1010" y="114" width="140" height="62" rx="8" class="s-blue"/>
+        <text x="1080" y="138" text-anchor="middle" font-size="12.5" class="s-t-blue">本轮净赚 3 词!</text>
+        <text x="1080" y="160" text-anchor="middle" font-size="11" class="s-mono">"。它是" 齐出!</text>
+
+        <text x="846" y="216" text-anchor="middle" font-size="12" class="s-t-green">★ 数学证明 100% 无损精度：猜错处立刻用主干概率覆盖，输出分布与原模型完全等价！★</text>
+      </svg>
+    </div>
+
+    <div class="card card-accent-amber" style="padding:10px 14px;">
+      <div style="font-size:12.8px;color:var(--text-secondary);">
+        <strong>像老师批改作业</strong>：老师（78 层主干）自己一字一字写太慢，让助教（1 层 MTP）先飞快写出 3 个字，老师一眼扫完 3 个字打勾或改错——<strong>改完一次直接前进 3 个字</strong>！
+      </div>
+    </div>
+  </div>
+  
+  <div class="baton-bar">
+    <div class="baton-flow">
+      <span class="baton-pill bp-in">上一棒: 刚吐出的 "北京"</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-op">L78 MTP 起草 + 78L 主干并行验货</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-out">下一棒: 单步吐出多个字 (提速 2–3×)</span>
+    </div>
+    <div class="baton-kv">📦 KV Cache: 同步追加通过词的 KV 行</div>
+  </div>
+  <template class="code-content" data-title="Slide 20 · Step 18 MTP 投机解码追踪代码">
+    <div class="card">
+      <div class="card-title">MTP 草拟 + 主干一次验证 4 个词</div>
+      <pre class="code-block"><span class="cm"># 1. MTP 1 层廉价草拟 3 词: ["。", "它", "位于"]</span>
+drafts = <span class="fn">mtp_draft</span>(h_last, token=<span class="str">"北京"</span>, steps=<span class="num">3</span>)
+<span class="cm"># 2. 把 4 词一起喂进 78 层主干 (耗时几乎等于算 1 词!)</span>
+verify_logits = <span class="fn">backbone_78L</span>([<span class="str">"北京"</span>] + drafts, kv_cache)
+<span class="cm"># 3. 逐位验收，第一个猜错的位置直接换成主干采样词，丢弃后续草稿 KV</span>
+accepted_tokens = <span class="fn">accept_or_correct</span>(verify_logits, drafts)</pre>
+    </div>
+  </template>
+</section>
+
+<section class="slide" data-act="第二幕 Decode" data-title="站 19 · 自回归闭环与 <eos>：模型怎么知道该停下来？">
+  
+  <div class="slide-header">
+    <div class="header-left">
+      <span class="act-pill act-2">第二幕 · Decode (逐字续写)</span>
+      <h2 class="slide-title">站 19 · 完整自回归闭环：吐出「北京。」后，模型怎么知道该闭嘴停机？</h2>
+    </div>
+    <div class="header-right"></div>
+  </div>
+    <div class="gps-bar"><span class="gps-step done">✓ ① 文本</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ② 切词ID</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ③ Excel查表</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ④ L0:MLA/DSA/Dense</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ⑤ L3:MoE</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ⑥ L4–77</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ⑦ 采样吐「北京」</span><span class="gps-arrow">›</span><span class="gps-step done">✓ ⑧ Decode循环</span><span class="gps-arrow">›</span><span class="gps-step now-decode">● ⑨ MTP加速</span></div>
+  <div class="slide-body">
+    <div class="svg-panel" style="flex:0 0 278px;">
+      <svg viewBox="0 0 1180 256">
+        <!-- Step 0: Prefill -->
+        <rect x="14" y="20" width="248" height="156" rx="10" class="s-teal"/>
+        <text x="138" y="45" text-anchor="middle" font-size="13" class="s-t-teal">轮次 0 · Prefill</text>
+        <text x="138" y="70" text-anchor="middle" font-size="11.5" class="s-sub">输入: "中国的首都是" (4词)</text>
+        <text x="138" y="96" text-anchor="middle" font-size="11" class="s-mono">KV Cache: 0 → 4 行</text>
+        <rect x="44" y="114" width="188" height="44" rx="7" class="s-green"/>
+        <text x="138" y="141" text-anchor="middle" font-size="14" class="s-t-green">吐出: "北京" (6201)</text>
+
+        <line x1="262" y1="98" x2="298" y2="98" class="s-arrow-coral" stroke-width="2.2" marker-end="url(#arr-coral)"/>
+
+        <!-- Step 1: Decode 1 -->
+        <rect x="302" y="20" width="248" height="156" rx="10" class="s-coral"/>
+        <text x="426" y="45" text-anchor="middle" font-size="13" class="s-t-coral">轮次 1 · Decode</text>
+        <text x="426" y="70" text-anchor="middle" font-size="11.5" class="s-sub">只输: "北京" (位置 4)</text>
+        <text x="426" y="96" text-anchor="middle" font-size="11" class="s-mono">KV Cache: 4 → 5 行</text>
+        <rect x="332" y="114" width="188" height="44" rx="7" class="s-green"/>
+        <text x="426" y="141" text-anchor="middle" font-size="14" class="s-t-green">吐出: "。" (1773)</text>
+
+        <line x1="550" y1="98" x2="586" y2="98" class="s-arrow-coral" stroke-width="2.2" marker-end="url(#arr-coral)"/>
+
+        <!-- Step 2: Decode 2 -> EOS! -->
+        <rect x="590" y="20" width="268" height="156" rx="10" class="s-amber" stroke-width="2.2"/>
+        <text x="724" y="45" text-anchor="middle" font-size="13" class="s-t-amber">轮次 2 · Decode (停机判定!)</text>
+        <text x="724" y="70" text-anchor="middle" font-size="11.5" class="s-sub">只输: "。" (位置 5)</text>
+        <text x="724" y="96" text-anchor="middle" font-size="11" class="s-mono">KV Cache: 5 → 6 行</text>
+        <rect x="614" y="114" width="220" height="44" rx="7" class="s-coral"/>
+        <text x="724" y="141" text-anchor="middle" font-size="13.5" class="s-t-coral">抽中 &lt;eos&gt; (ID 154820)!</text>
+
+        <line x1="858" y1="98" x2="894" y2="98" class="s-arrow-blue" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+
+        <!-- Step 3: Cleanup -->
+        <rect x="898" y="20" width="268" height="156" rx="10" class="s-blue"/>
+        <text x="1032" y="48" text-anchor="middle" font-size="13.5" class="s-t-blue">推理引擎收尾释放</text>
+        <text x="1032" y="78" text-anchor="middle" font-size="11.5" class="s-sub">1. 检测到 eos_token_id</text>
+        <text x="1032" y="102" text-anchor="middle" font-size="11.5" class="s-sub">2. 立刻终止 while 循环</text>
+        <text x="1032" y="126" text-anchor="middle" font-size="11.5" class="s-t-green">3. 归还 6 行 KV Cache 显存页</text>
+        <text x="1032" y="152" text-anchor="middle" font-size="11" class="s-mono">(或保留在 Prefix Cache 中!)</text>
+
+        <!-- Final User Screen Output -->
+        <rect x="14" y="194" width="1152" height="48" rx="9" class="s-green"/>
+        <text x="590" y="223" text-anchor="middle" font-size="14" class="s-t-green">最终用户界面完整呈现：问「中国的首都是」 → 答「北京。」（流畅流式输出，耗时仅数十毫秒！）</text>
+      </svg>
+    </div>
+
+    <div class="grid-2">
+      <div class="card card-accent-amber" style="padding:10px 14px;">
+        <div class="card-title" style="font-size:13.5px;">模型怎么“决定”什么时候吐 <code class="inline">&lt;eos&gt;</code>？</div>
+        <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.48;">
+          <code class="inline">&lt;eos&gt;</code> 就是词表 154,880 个词里的普通一员（GLM-5.3 的 <code class="inline">eos_token_id = [154820, 154827, 154829]</code>）。训练时每条回答结尾都贴着它，所以当说完「北京。」后，LM Head 给 <code class="inline">&lt;eos&gt;</code> 打出最高分，自然就停了！
+        </div>
+      </div>
+      <div class="card card-accent-blue" style="padding:10px 14px;">
+        <div class="card-title" style="font-size:13.5px;">AI Infra 伏笔：KV 显存页回收与 Prefix Caching</div>
+        <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.48;">
+          在 vLLM / SGLang 里，这 6 行 KV 存在 <strong>PagedAttention 显存页</strong> 里；如果用户下一秒追问“那里有什么好吃的？”，系统直接复用刚才的 6 行 Prefix Cache，连 Prefill 都省了！
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="baton-bar">
+    <div class="baton-flow">
+      <span class="baton-pill bp-in">上一棒: 抽中 <eos> (154820)</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-op">终止自回归循环 + 归还/缓存 KV 页</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-out">下一棒: 圆满交付「北京。」！</span>
+    </div>
+    <div class="baton-kv">📦 KV Cache: 6 行归还显存池 / 留作前缀缓存</div>
+  </div>
+</section>
+
+<section class="slide" data-act="终章回顾" data-title="终章 · 一张表复盘「中国的首都是 → 北京。」全链路与 AI Infra 映射">
+  
+  <div class="slide-header">
+    <div class="header-left">
+      <span class="act-pill act-3">终章 · 全链路 X 光复盘</span>
+      <h2 class="slide-title">一张全景账本回望刚才的旅程：每一步干了什么 → 对应什么 AI Infra 技术</h2>
+    </div>
+    <div class="header-right"></div>
+  </div>
+  <div class="slide-body">
+    <div class="card-white" style="padding:12px 16px;flex:1;display:flex;flex-direction:column;justify-content:center;">
+      <table class="data-table" style="font-size:12.4px;line-height:1.55;">
+        <thead>
+          <tr>
+            <th style="width:16%;">旅程站点</th>
+            <th style="width:22%;">手里的数据变化</th>
+            <th style="width:31%;">内部到底做了什么事？</th>
+            <th style="width:31%;">对应的 AI Infra 核心工程</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>①② 切词 + 查表</strong></td>
+            <td class="mono">"中国的首都是" → [1,4,6144]</td>
+            <td>BPE 切 4 个行号 → 去 Excel 表拷出 4 行向量</td>
+            <td>异步 CPU Tokenizer · 纯 HBM 查表 (0 乘法)</td>
+          </tr>
+          <tr>
+            <td><strong>③ Pre-Norm 残差</strong></td>
+            <td class="mono">[1,4,6144] 贯穿 156 次</td>
+            <td>原稿走高速路直通，支路先 RMSNorm 稳压再加增量 Δ</td>
+            <td><strong>FusedAddRMSNorm</strong> 算子融合省一半显存搬运</td>
+          </tr>
+          <tr>
+            <td><strong>④ MLA + RoPE</strong></td>
+            <td class="mono">KV 压成 [4, 512+64]</td>
+            <td>64 头提问，KV 压成 576 维胶囊写入显存 + 64 维位置旋转</td>
+            <td>KV Cache 压缩 <strong>56.9×</strong> · 1M 上下文仅 43.9 GiB (FP8)</td>
+          </tr>
+          <tr>
+            <td><strong>⑤ DSA + IndexShare</strong></td>
+            <td class="mono">1M → Top-2048 名单</td>
+            <td>FP8 轻量索引器粗筛相关词，每 4 层共享一次名单</td>
+            <td>消灭 1M 上下文 <code class="inline">O(S²)</code> 算力墙 · Indexer 提速 <strong>2.9×</strong></td>
+          </tr>
+          <tr>
+            <td><strong>⑥ 4×4 因果注意力</strong></td>
+            <td class="mono">Δ₁ [1,4,6144]</td>
+            <td>上三角 -∞ 禁偷看，Softmax 融合 V 让「是」懂「中国+首都」</td>
+            <td>FlashAttention / FlashMLA 分块计算防显存爆炸</td>
+          </tr>
+          <tr>
+            <td><strong>⑦ Dense &amp; MoE</strong></td>
+            <td class="mono">256 选 8 + 1 共享</td>
+            <td>L0–2 Dense 稳地基；L3–77 路由器点亮地理/常识 8 专家</td>
+            <td>EP 专家并行 · DeepEP All-to-All · FP8 Grouped GEMM</td>
+          </tr>
+          <tr>
+            <td><strong>⑧ LM Head + 采样</strong></td>
+            <td class="mono">[1,1,6144] → "北京"</td>
+            <td>只切末行「是」算 154,880 词打分，÷T Softmax 抽中北京</td>
+            <td>仅算末 Token 省 310GB OOM · 决定首字延迟 <strong>TTFT</strong></td>
+          </tr>
+          <tr>
+            <td><strong>⑨ Decode + MTP</strong></td>
+            <td class="mono">[1,1,6144] + 矩阵吸收</td>
+            <td>只喂新词追加 KV，矩阵吸收直查缓存，L78 MTP 一次验多词</td>
+            <td>破解 Decode 带宽墙 · MTP 提速 <strong>2–3×</strong> · PagedAttention</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid-2" style="flex:0 0 auto;">
+      <div class="card card-accent-blue" style="padding:10px 14px;">
+        <div class="card-title" style="font-size:13.5px;">🎯 你已经打通了大模型内部工作的完整任督二脉！</div>
+        <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.45;">
+          记住一条主线：<strong>Prefill 把整段题浓缩进 KV Cache 并吐第 1 字；Decode 靠 KV Cache 每次只喂 1 个新字滚雪球，直到抽中 <code class="inline">&lt;eos&gt;</code>！</strong>
+        </div>
+      </div>
+      <div class="card card-accent-purple" style="padding:10px 14px;">
+        <div class="card-title" style="font-size:13.5px;">🚀 下一步进阶：回头翻看第 1 版架构手册！</div>
+        <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.45;">
+          现在再打开 <code class="inline">glm53-architecture-infra.html</code>，里面的 <strong>78 层浏览器、1M 显存计算器、Roofline 与 vLLM/SGLang 参数</strong> 你就能全盘秒懂！
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="baton-bar">
+    <div class="baton-flow">
+      <span class="baton-pill bp-in">上一棒: "中国的首都是"</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-op">全程 22 页单步 X 光追踪完结 ✓</span>
+      <span style="color:var(--text-muted);font-weight:700;">→</span>
+      <span class="baton-pill bp-out">下一棒: 彻底看懂大模型怎么吐出「北京。」</span>
+    </div>
+    <div class="baton-kv">📦 KV Cache: 按 G 可随时回跳任意一站复习！</div>
+  </div>
+</section>
+
+
+      <footer id="deck-bar">
+        <div id="progress-track" title="点击跳转任意一站">
+          <div id="progress-fill"></div>
+        </div>
+        <div class="bar-group">
+          <span style="font-weight:700;color:var(--text-primary);">一条 Prompt 的奇幻漂流 · 单步 X 光版</span>
+          <span style="opacity:0.45;">|</span>
+          <span>主线：「中国的首都是」→「北京。」(GLM-5.3 真实架构)</span>
+        </div>
+        <div class="bar-group">
+          <button id="btn-overview" class="icon-btn" title="22页路线图 (G)">☰ 路线图</button>
+          <button id="btn-theme" class="icon-btn" title="深浅色切换 (T)">☾ 深色</button>
+          <button id="btn-fs" class="icon-btn" title="全屏演示 (F)">⛶ 全屏</button>
+          <button id="btn-prev" class="icon-btn" title="上一步 (←)">‹ 上一步</button>
+          <span id="slide-num" class="slide-num">01 / 22</span>
+          <button id="btn-next" class="icon-btn" title="下一步 (→ / Space)">下一步 ›</button>
+        </div>
+      </footer>
+
+      <div id="overlay-backdrop" class="overlay-backdrop"></div>
+
+      <aside id="code-drawer" aria-label="单步 PyTorch 代码追踪">
+        <div class="drawer-head">
+          <strong id="code-drawer-title" style="font-size:15px;">单步 PyTorch 代码追踪</strong>
+          <button id="btn-close-code" class="icon-btn">✕ 关闭 (Esc)</button>
+        </div>
+        <div id="code-drawer-body" class="drawer-body"></div>
+      </aside>
+
+      <div id="overview-modal" role="dialog" aria-label="22 页全链路路线图">
+        <div class="drawer-head">
+          <strong style="font-size:15px;">22 页单步路线图（点击任意一站快速跳转）</strong>
+          <button id="btn-close-overview" class="icon-btn">✕ 关闭 (Esc / G)</button>
+        </div>
+        <div id="overview-grid" class="overview-grid"></div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+(function() {
+  const stage = document.getElementById('stage');
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const totalSlides = slides.length;
+  const slideNumEl = document.getElementById('slide-num');
+  const progressFill = document.getElementById('progress-fill');
+  const progressTrack = document.getElementById('progress-track');
+  const themeBtn = document.getElementById('btn-theme');
+  const backdrop = document.getElementById('overlay-backdrop');
+  const codeDrawer = document.getElementById('code-drawer');
+  const codeDrawerTitle = document.getElementById('code-drawer-title');
+  const codeDrawerBody = document.getElementById('code-drawer-body');
+  const overviewModal = document.getElementById('overview-modal');
+  const overviewGrid = document.getElementById('overview-grid');
+
+  let current = 0;
+
+  function fitStage() {
+    const pad = 20;
+    const vw = Math.max(320, window.innerWidth - pad);
+    const vh = Math.max(240, window.innerHeight - pad);
+    const scale = Math.min(vw / 1280, vh / 720);
+    stage.style.transform = `scale(${scale.toFixed(4)})`;
+  }
+  window.addEventListener('resize', fitStage);
+  fitStage();
+
+  function closeOverlays() {
+    codeDrawer.classList.remove('open');
+    overviewModal.classList.remove('open');
+    backdrop.classList.remove('open');
+  }
+
+  function showSlide(idx, updateHash = true) {
+    const target = Math.max(0, Math.min(totalSlides - 1, idx));
+    slides.forEach((s, i) => s.classList.toggle('active', i === target));
+    current = target;
+    slideNumEl.textContent = `${String(current + 1).padStart(2, '0')} / ${totalSlides}`;
+    progressFill.style.width = `${((current + 1) / totalSlides) * 100}%`;
+    closeOverlays();
+    if (updateHash) history.replaceState(null, '', `#slide-${current + 1}`);
+    Array.from(overviewGrid.children).forEach((el, i) => el.classList.toggle('current', i === current));
+  }
+
+  document.getElementById('btn-prev').addEventListener('click', () => showSlide(current - 1));
+  document.getElementById('btn-next').addEventListener('click', () => showSlide(current + 1));
+  progressTrack.addEventListener('click', (e) => {
+    const rect = progressTrack.getBoundingClientRect();
+    showSlide(Math.floor(((e.clientX - rect.left) / rect.width) * totalSlides));
+  });
+
+  // Theme Toggle
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    themeBtn.textContent = theme === 'dark' ? '☀ 浅色' : '☾ 深色';
+    try { localStorage.setItem('glm53-journey-theme', theme); } catch (_) {}
+  }
+  let savedTheme = 'light';
+  try { savedTheme = localStorage.getItem('glm53-journey-theme') || 'light'; } catch (_) {}
+  applyTheme(savedTheme);
+  themeBtn.addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme') || 'light';
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+  });
+
+  document.getElementById('btn-fs').addEventListener('click', () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    else document.exitFullscreen && document.exitFullscreen();
+  });
+
+  backdrop.addEventListener('click', closeOverlays);
+  document.getElementById('btn-close-code').addEventListener('click', closeOverlays);
+  document.getElementById('btn-close-overview').addEventListener('click', closeOverlays);
+
+  function openCodeForCurrent() {
+    const tpl = slides[current].querySelector('template.code-content');
+    if (!tpl) return;
+    codeDrawerTitle.textContent = tpl.getAttribute('data-title') || 'PyTorch 单步追踪代码';
+    codeDrawerBody.innerHTML = '';
+    codeDrawerBody.appendChild(tpl.content.cloneNode(true));
+    overviewModal.classList.remove('open');
+    codeDrawer.classList.add('open');
+    backdrop.classList.add('open');
+  }
+  document.querySelectorAll('.btn-code').forEach(btn => btn.addEventListener('click', openCodeForCurrent));
+
+  // Overview Directory
+  overviewGrid.innerHTML = '';
+  slides.forEach((s, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'ov-item';
+    btn.innerHTML = `<div class="ov-num">P${String(i + 1).padStart(2, '0')} · ${s.getAttribute('data-act') || ''}</div><div class="ov-title">${s.getAttribute('data-title') || ''}</div>`;
+    btn.addEventListener('click', () => showSlide(i));
+    overviewGrid.appendChild(btn);
+  });
+  function toggleOverview() {
+    if (overviewModal.classList.contains('open')) closeOverlays();
+    else {
+      codeDrawer.classList.remove('open');
+      overviewModal.classList.add('open');
+      backdrop.classList.add('open');
+    }
+  }
+  document.getElementById('btn-overview').addEventListener('click', toggleOverview);
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); showSlide(current + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); showSlide(current - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); showSlide(0); }
+    else if (e.key === 'End') { e.preventDefault(); showSlide(totalSlides - 1); }
+    else if (e.key === 'Escape') closeOverlays();
+    else if (e.key === 't' || e.key === 'T') themeBtn.click();
+    else if (e.key === 'g' || e.key === 'G') toggleOverview();
+    else if (e.key === 'c' || e.key === 'C') {
+      if (codeDrawer.classList.contains('open')) closeOverlays();
+      else openCodeForCurrent();
+    } else if (e.key === 'f' || e.key === 'F') document.getElementById('btn-fs').click();
+  });
+
+  function syncFromHash() {
+    const m = window.location.hash.match(/^#slide-(\d+)$/);
+    showSlide(m ? parseInt(m[1], 10) - 1 : 0, false);
+  }
+  window.addEventListener('hashchange', syncFromHash);
+  syncFromHash();
+
+  // =========================================================
+  // LAB 1: 4x4 Interactive Causal Attention Matrix (Slide 10)
+  // =========================================================
+  const attnGrid = document.getElementById('lab1-attn-grid');
+  if (attnGrid) {
+    const tokens = ['"中国"', '"的"', '"首都"', '"是"'];
+    const rawScores = [
+      [2.40, null, null, null],
+      [1.90, 1.41, null, null],
+      [2.78, 0.66, 2.27, null],
+      [2.70, 0.85, 2.93, 1.14],
+    ];
+    const explainMap = [
+      '词 0「中国」位于最开头，后面 3 个词全部被 Causal Mask 设为 -∞ 遮住，所以它只能 100% 专注看自己，保留纯净的“中国”语义。',
+      '词 1「的」可以看到「中国」和自己；它把 62% 注意力连向「中国」，把自己绑定成“中国的……”定语结构。',
+      '词 2「首都」能看到前 3 个词；它把 58% 注意力拉向「中国」、35% 留在自己，融合后的向量立刻变成“中国之首都”而不是泛泛的首都！',
+      '最关键的词 3「是」站在末尾，能看全前文！它把 48% 权重给「首都」、38% 给「中国」，融合完的向量已经稳稳携带着“准备回答：中国的首都是谁”的全部信息！',
+    ];
+
+    function softmaxRow(row) {
+      const valid = row.filter(v => v !== null);
+      const maxV = Math.max(...valid);
+      const exps = row.map(v => v === null ? 0 : Math.exp(v - maxV));
+      const sum = exps.reduce((a, b) => a + b, 0);
+      return exps.map((e, i) => row[i] === null ? null : e / sum);
+    }
+
+    const probs = rawScores.map(softmaxRow);
+    const outTitle = document.getElementById('lab1-title');
+    const outFormula = document.getElementById('lab1-formula');
+    const outExplain = document.getElementById('lab1-explain');
+
+    // Build header + 4 rows
+    const hdrs = ['Query \\ Key', 'K₀ "中国"', 'K₁ "的"', 'K₂ "首都"', 'K₃ "是"'];
+    hdrs.forEach(h => {
+      const d = document.createElement('div');
+      d.className = 'attn-head';
+      d.textContent = h;
+      attnGrid.appendChild(d);
+    });
+
+    const rowBtns = [];
+    const cellRefs = [[], [], [], []];
+
+    for (let r = 0; r < 4; r++) {
+      const qb = document.createElement('button');
+      qb.className = 'attn-qbtn';
+      qb.textContent = `Q${r} ${tokens[r]}`;
+      qb.addEventListener('click', () => selectRow(r));
+      attnGrid.appendChild(qb);
+      rowBtns.push(qb);
+
+      for (let c = 0; c < 4; c++) {
+        const cell = document.createElement('div');
+        const p = probs[r][c];
+        if (p === null) {
+          cell.className = 'attn-cell masked';
+          cell.innerHTML = `<div class="attn-pct">🔒 0%</div><div class="attn-raw">Mask -∞</div>`;
+        } else {
+          cell.className = 'attn-cell';
+          const pct = Math.round(p * 100);
+          const alpha = (0.08 + p * 0.42).toFixed(2);
+          cell.style.background = `rgba(13, 148, 136, ${alpha})`;
+          cell.innerHTML = `<div class="attn-pct">${pct}%</div><div class="attn-raw">分 ${rawScores[r][c].toFixed(2)}</div>`;
+        }
+        cell.addEventListener('click', () => selectRow(r));
+        attnGrid.appendChild(cell);
+        cellRefs[r].push(cell);
+      }
+    }
+
+    function selectRow(r) {
+      rowBtns.forEach((b, i) => b.classList.toggle('active', i === r));
+      for (let rr = 0; rr < 4; rr++) {
+        for (let cc = 0; cc < 4; cc++) {
+          cellRefs[rr][cc].classList.toggle('row-hi', rr === r && probs[rr][cc] !== null);
+        }
+      }
+      outTitle.textContent = `当前聚焦：Q${r} ${tokens[r]} 正在融合历史 Value`;
+      const terms = [];
+      for (let c = 0; c < 4; c++) {
+        if (probs[r][c] !== null) {
+          terms.push(`${(probs[r][c] * 100).toFixed(0)}%×V(${tokens[c]})`);
+        }
+      }
+      outFormula.textContent = `Out[${r}] = ${terms.join('  +  ')}`;
+      outExplain.textContent = explainMap[r];
+    }
+    selectRow(3); // Default to most dramatic last token "是"
+  }
+
+  // =========================================================
+  // LAB 2: Layer 3 MoE 256-Expert Router Simulator (Slide 13)
+  // =========================================================
+  const moeGrid = document.getElementById('lab2-moe-grid');
+  if (moeGrid) {
+    const moeData = {
+      0: {
+        tok: '"中国" (行 0)',
+        desc: '名词实体，路由唤醒“国家/地理/中文专有名词”相关专家。',
+        experts: [
+          { id: 17, name: '地理国家', w: 0.44 }, { id: 39, name: '中文实体', w: 0.39 },
+          { id: 73, name: '东亚常识', w: 0.34 }, { id: 112, name: '主语定位', w: 0.31 },
+          { id: 145, name: '百科知识', w: 0.29 }, { id: 189, name: '词组边界', w: 0.26 },
+          { id: 214, name: '文化背景', w: 0.24 }, { id: 241, name: '专名编码', w: 0.23 },
+        ]
+      },
+      1: {
+        tok: '"的" (行 1)',
+        desc: '高频结构助词，路由唤醒“中文语法修饰/定语连接”专家。',
+        experts: [
+          { id: 4, name: '虚词语法', w: 0.49 }, { id: 28, name: '定语领属', w: 0.41 },
+          { id: 61, name: '短语连接', w: 0.36 }, { id: 95, name: '中文句法', w: 0.30 },
+          { id: 130, name: '高频功能词', w: 0.27 }, { id: 168, name: '依存修饰', w: 0.24 },
+          { id: 202, name: '语序关系', w: 0.22 }, { id: 233, name: '结构平滑', w: 0.21 },
+        ]
+      },
+      2: {
+        tok: '"首都" (行 2)',
+        desc: '核心关系词，激活“政区首都/地名映射/属性抽取”专家！',
+        experts: [
+          { id: 17, name: '地理国家', w: 0.46 }, { id: 42, name: '首都映射', w: 0.45 },
+          { id: 84, name: '行政区划', w: 0.36 }, { id: 105, name: '实体属性', w: 0.32 },
+          { id: 145, name: '百科知识', w: 0.28 }, { id: 177, name: '城市检索', w: 0.25 },
+          { id: 219, name: '语义关联', w: 0.20 }, { id: 250, name: '名实对齐', w: 0.18 },
+        ]
+      },
+      3: {
+        tok: '"是" (行 3 · 预测位)',
+        desc: '已融合「中国+首都」，路由同时点亮“事实检索 + 问答生成”专家组！',
+        experts: [
+          { id: 42, name: '首都映射', w: 0.48 }, { id: 88, name: '问答断言', w: 0.42 },
+          { id: 17, name: '地理国家', w: 0.38 }, { id: 121, name: '事实检索', w: 0.33 },
+          { id: 145, name: '百科知识', w: 0.29 }, { id: 196, name: '下词预备', w: 0.25 },
+          { id: 224, name: '中文谓语', w: 0.19 }, { id: 251, name: '答案聚焦', w: 0.16 },
+        ]
+      }
+    };
+
+    const ecells = [];
+    for (let i = 0; i < 256; i++) {
+      const c = document.createElement('div');
+      c.className = 'ecell';
+      c.textContent = i;
+      c.title = `Expert #${i}`;
+      moeGrid.appendChild(c);
+      ecells.push(c);
+    }
+
+    const expListEl = document.getElementById('lab2-exp-list');
+    const expDescEl = document.getElementById('lab2-desc');
+    const tokTabs = Array.from(document.querySelectorAll('.tok-tab'));
+
+    function selectTok(idx) {
+      const d = moeData[idx];
+      tokTabs.forEach(t => t.classList.toggle('active', parseInt(t.getAttribute('data-tok'), 10) === idx));
+      const litSet = new Set(d.experts.map(e => e.id));
+      ecells.forEach((el, i) => el.classList.toggle('lit', litSet.has(i)));
+      expDescEl.textContent = `${d.tok}：${d.desc}`;
+      expListEl.innerHTML = d.experts.map(e =>
+        `<div class="exp-item"><strong class="mono" style="color:var(--c-purple);">E${e.id}</strong><span>${e.name}</span><span class="mono" style="color:var(--c-teal);font-weight:700;">w=${e.w.toFixed(2)}</span></div>`
+      ).join('');
+    }
+
+    tokTabs.forEach(t => t.addEventListener('click', () => selectTok(parseInt(t.getAttribute('data-tok'), 10))));
+    selectTok(3);
+  }
+
+  // =========================================================
+  // LAB 3: Softmax & Temperature Sampling Playground (Slide 16)
+  // =========================================================
+  const tempSlider = document.getElementById('lab3-temp');
+  if (tempSlider) {
+    const candidates = [
+      { word: '"北京"', id: 6201, logit: 18.4, color: 'var(--c-green)' },
+      { word: '"上海"', id: 7120, logit: 16.0, color: 'var(--c-blue)' },
+      { word: '"南京"', id: 9415, logit: 15.4, color: 'var(--c-teal)' },
+      { word: '"西安"', id: 11082, logit: 14.9, color: 'var(--c-amber)' },
+      { word: '其他 154,876 词合计', id: null, logit: 13.5, color: 'var(--text-muted)' },
+    ];
+    let topP = true;
+    const tempValEl = document.getElementById('lab3-temp-val');
+    const barsWrap = document.getElementById('lab3-bars');
+    const topPBtn = document.getElementById('lab3-topp');
+    const rollBtn = document.getElementById('lab3-roll');
+    const rollOut = document.getElementById('lab3-roll-out');
+
+    let latestProbs = [];
+
+    function renderSampling() {
+      const T = parseFloat(tempSlider.value);
+      tempValEl.textContent = `T = ${T.toFixed(1)}`;
+      document.querySelectorAll('.temp-preset').forEach(b => {
+        b.classList.toggle('active', Math.abs(parseFloat(b.getAttribute('data-t')) - T) < 0.05);
+      });
+
+      const scaled = candidates.map(c => c.logit / T);
+      const maxS = Math.max(...scaled);
+      const exps = scaled.map(s => Math.exp(s - maxS));
+      const sum = exps.reduce((a, b) => a + b, 0);
+      const probs = exps.map(e => e / sum);
+
+      // Nucleus Top-p (0.90) pruning
+      let cum = 0;
+      const kept = probs.map((p, i) => {
+        if (!topP) return true;
+        if (i === 0) { cum += p; return true; }
+        const keep = cum < 0.90;
+        cum += p;
+        return keep;
+      });
+
+      const keptSum = probs.reduce((acc, p, i) => acc + (kept[i] ? p : 0), 0);
+      latestProbs = probs.map((p, i) => kept[i] ? p / keptSum : 0);
+
+      barsWrap.innerHTML = candidates.map((c, i) => {
+        const rawPct = (probs[i] * 100).toFixed(1);
+        const effPct = (latestProbs[i] * 100).toFixed(1);
+        const pruned = !kept[i];
+        return `
+          <div class="prob-row ${pruned ? 'pruned' : ''}">
+            <div class="prob-meta">
+              <span>${c.word} ${c.id ? `<span class="mono" style="font-size:11px;color:var(--text-muted);">(ID ${c.id})</span>` : ''} · <span class="mono" style="font-size:11px;color:var(--text-muted);">Logit ${c.logit}</span></span>
+              <span class="mono" style="color:${pruned ? 'var(--text-muted)' : c.color};">${pruned ? `已被 Top-p 剪枝 (${rawPct}%)` : `${effPct}%`}</span>
+            </div>
+            <div class="prob-track"><div class="prob-fill" style="width:${Math.max(1.5, parseFloat(effPct))}%;background:${c.color};"></div></div>
+          </div>`;
+      }).join('');
+    }
+
+    tempSlider.addEventListener('input', renderSampling);
+    document.querySelectorAll('.temp-preset').forEach(b => {
+      b.addEventListener('click', () => {
+        tempSlider.value = b.getAttribute('data-t');
+        renderSampling();
+      });
+    });
+    topPBtn.addEventListener('click', () => {
+      topP = !topP;
+      topPBtn.classList.toggle('active', topP);
+      topPBtn.textContent = topP ? 'Top-p (0.90): 开启' : 'Top-p (0.90): 关闭';
+      renderSampling();
+    });
+    rollBtn.addEventListener('click', () => {
+      const r = Math.random();
+      let acc = 0;
+      let picked = candidates[0];
+      for (let i = 0; i < latestProbs.length; i++) {
+        acc += latestProbs[i];
+        if (r <= acc) { picked = candidates[i]; break; }
+      }
+      rollOut.innerHTML = `抽中：<strong style="color:var(--c-green);">${picked.word}</strong> ${picked.id ? `(ID ${picked.id})` : ''}`;
+    });
+
+    renderSampling();
+  }
+})();
+</script>
+</body>
+</html>

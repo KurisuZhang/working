@@ -1,0 +1,625 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "explainer",
+  "quality": "showcase",
+  "startedAt": "2026-12-04T15:58:29.149Z",
+  "specification": {
+    "path": "/Users/lin/Desktop/work/大模型部署/acend910b-DeepSeek/v0.32.0rc1/.archify/explainer-dsv41-crash-report-20261204-235300/candidate.archify.md",
+    "sha256": "ddbc5e692a19feaba8be559276fc6e2e1abdd995a29187b0d51086432eef68d4",
+    "bytes": 17982
+  },
+  "artifact": {
+    "path": "/Users/lin/Desktop/work/大模型部署/acend910b-DeepSeek/v0.32.0rc1/.archify/explainer-dsv41-crash-report-20261204-235300/dsv41-crash-report.html",
+    "sha256": "4251a49d71e96893e8fd325d946cb124a5de676be8dd34b2f99860e944a12aaf",
+    "bytes": 1485832
+  },
+  "stages": {
+    "browser-check": {
+      "status": "not-run",
+      "execution": "not-requested"
+    },
+    "validate": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": null,
+      "execution": "embedded-in-deliver",
+      "command": [
+        "/opt/homebrew/Cellar/node/26.13.0_2/bin/node",
+        "/Users/lin/.agents/skills/archify/bin/archify.mjs",
+        "deliver",
+        "explainer",
+        "/Users/lin/Desktop/work/大模型部署/acend910b-DeepSeek/v0.32.0rc1/.archify/explainer-dsv41-crash-report-20261204-235300/candidate.archify.md",
+        "/Users/lin/Desktop/work/大模型部署/acend910b-DeepSeek/v0.32.0rc1/.archify/explainer-dsv41-crash-report-20261204-235300/dsv41-crash-report.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "validate",
+        "specification": {
+          "sha256": "ddbc5e692a19feaba8be559276fc6e2e1abdd995a29187b0d51086432eef68d4",
+          "bytes": 17982
+        },
+        "validation": {
+          "checksPassed": 4,
+          "checkCount": 4,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        }
+      }
+    },
+    "deliver": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 725,
+      "command": [
+        "/opt/homebrew/Cellar/node/26.13.0_2/bin/node",
+        "/Users/lin/.agents/skills/archify/bin/archify.mjs",
+        "deliver",
+        "explainer",
+        "/Users/lin/Desktop/work/大模型部署/acend910b-DeepSeek/v0.32.0rc1/.archify/explainer-dsv41-crash-report-20261204-235300/candidate.archify.md",
+        "/Users/lin/Desktop/work/大模型部署/acend910b-DeepSeek/v0.32.0rc1/.archify/explainer-dsv41-crash-report-20261204-235300/dsv41-crash-report.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "receiptId": "39fd147b-fbfe-4c04-87f0-d5d83949d0cc",
+        "ok": true,
+        "command": "deliver",
+        "type": "explainer",
+        "input": "/Users/lin/Desktop/work/大模型部署/acend910b-DeepSeek/v0.32.0rc1/.archify/explainer-dsv41-crash-report-20261204-235300/candidate.archify.md",
+        "output": "/Users/lin/Desktop/work/大模型部署/acend910b-DeepSeek/v0.32.0rc1/.archify/explainer-dsv41-crash-report-20261204-235300/dsv41-crash-report.html",
+        "explainer": {
+          "preparedSha256": "519b9564b07fc2da77e9b65c944d37dc901360c5e2ca695e5ab890c52548f765",
+          "dependencies": [
+            {
+              "kind": "diagram-spec",
+              "id": "crash-sequence",
+              "inline": true,
+              "sha256": "103d24febfa15db7c6dbbe48e9cdeb00bb4ae7102f34a93f6efc15d886f289bf",
+              "bytes": 1915
+            },
+            {
+              "kind": "diagram-spec",
+              "id": "roce-topology",
+              "inline": true,
+              "sha256": "4e9b473640c758324b94a1103c4941232e621939d7837557aa684cdf394b394d",
+              "bytes": 1885
+            },
+            {
+              "kind": "diagram-spec",
+              "id": "triage-flow",
+              "inline": true,
+              "sha256": "ff459f688f816d7dbc588a0ec0561cd5c5e12fe2e3576cc13f9e3d3ee2cc79ee",
+              "bytes": 1184
+            }
+          ]
+        },
+        "specification": {
+          "sha256": "ddbc5e692a19feaba8be559276fc6e2e1abdd995a29187b0d51086432eef68d4",
+          "bytes": 17982
+        },
+        "artifact": {
+          "sha256": "4251a49d71e96893e8fd325d946cb124a5de676be8dd34b2f99860e944a12aaf",
+          "bytes": 1485832
+        },
+        "validation": {
+          "checksPassed": 4,
+          "checkCount": 4,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        },
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      }
+    },
+    "check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 385,
+      "command": [
+        "/opt/homebrew/Cellar/node/26.13.0_2/bin/node",
+        "/Users/lin/.agents/skills/archify/bin/archify.mjs",
+        "check",
+        "/Users/lin/Desktop/work/大模型部署/acend910b-DeepSeek/v0.32.0rc1/.archify/explainer-dsv41-crash-report-20261204-235300/dsv41-crash-report.html",
+        "--require-provenance"
+      ],
+      "receipt": {
+        "ok": true,
+        "file": "/Users/lin/Desktop/work/大模型部署/acend910b-DeepSeek/v0.32.0rc1/.archify/explainer-dsv41-crash-report-20261204-235300/dsv41-crash-report.html",
+        "family": "explainer",
+        "artifact": {
+          "sha256": "4251a49d71e96893e8fd325d946cb124a5de676be8dd34b2f99860e944a12aaf",
+          "bytes": 1485832
+        },
+        "checks": [
+          {
+            "name": "explainer_structure",
+            "ok": true,
+            "details": [
+              "120 unique DOM IDs"
+            ]
+          },
+          {
+            "name": "explainer_payload_identity",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "explainer_dependencies",
+            "ok": true,
+            "details": [
+              "3 frozen dependencies"
+            ]
+          },
+          {
+            "name": "explainer_native_diagrams",
+            "ok": true,
+            "details": [
+              "crash-sequence: pass",
+              "roce-topology: pass",
+              "triage-flow: pass"
+            ]
+          }
+        ],
+        "composition": {
+          "schemaVersion": 1,
+          "profile": "showcase",
+          "status": "pass",
+          "summary": {
+            "errors": 0,
+            "warnings": 0
+          },
+          "issues": [],
+          "nativeDiagrams": [
+            {
+              "id": "crash-sequence",
+              "receipt": {
+                "ok": true,
+                "file": "/var/folders/10/v7w9jxkx0p719pm_y5hxf_180000gn/T/archify-explainer-check-NOp4wy/child.html",
+                "artifact": {
+                  "sha256": "28c24750b96f9386c4a6234fca8e9a6fae388f2ea179f8a20ca5bb2115e820e3",
+                  "bytes": 832917
+                },
+                "checks": [
+                  {
+                    "name": "single_svg",
+                    "ok": true,
+                    "details": [
+                      "found 1 <svg> block(s)"
+                    ]
+                  },
+                  {
+                    "name": "finite_svg",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "orthogonal_arrows",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "label_route_clearance",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "relationship_crossings",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "relationship_corridors",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "container_border_runs",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "route_rhythm",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "legend_clearance",
+                    "ok": true,
+                    "details": []
+                  }
+                ],
+                "composition": {
+                  "schemaVersion": 1,
+                  "profile": "showcase",
+                  "status": "pass",
+                  "summary": {
+                    "errors": 0,
+                    "warnings": 0
+                  },
+                  "metrics": {
+                    "properCrossings": 0,
+                    "resolvedCrossovers": 0,
+                    "ambiguousCorridors": 0,
+                    "arrowheadCollisions": 0,
+                    "containerBorderRuns": 0,
+                    "labelRouteClearanceIssues": 0,
+                    "labelCanvasOverflowIssues": 0,
+                    "minLabelRouteClearance": 28,
+                    "desktopReadabilityIssues": 0,
+                    "viewportHeightIssues": 0,
+                    "minProjectedNodeTextPx": 11,
+                    "maxBends": 0,
+                    "routesOverSuggestedBends": 0,
+                    "maxStretch": 1,
+                    "routesOverSuggestedStretch": 0,
+                    "minSegmentPx": 200.3,
+                    "minInteriorSegmentPx": null,
+                    "shortSegmentCount": 0,
+                    "shortEndpointSegmentCount": 0,
+                    "shortInteriorSegmentCount": 0,
+                    "microSegmentCount": 0
+                  },
+                  "suggestedLimits": {
+                    "bendsPerRelationship": 2,
+                    "stretch": 1.35,
+                    "segmentPx": 16,
+                    "microSegmentPx": 8
+                  },
+                  "routeReview": {
+                    "crossings": [],
+                    "detours": []
+                  },
+                  "leadingSpace": {
+                    "measured": false,
+                    "reviewSuggested": false
+                  },
+                  "sequenceColumnSpace": {
+                    "measured": true,
+                    "columnFit": "spread",
+                    "participantCount": 4,
+                    "occupiedRight": 880,
+                    "viewBoxLeft": 0,
+                    "canvasWidth": 920,
+                    "emptyRightPx": 40,
+                    "emptyRightRatio": 0.043,
+                    "typicalParticipantWidth": 175,
+                    "reviewSuggested": false
+                  },
+                  "desktopReadability": {
+                    "budgetBasis": "legacy-930",
+                    "readerContract": "declared-wide-v1",
+                    "availableDiagramWidth": 930,
+                    "actualBudgetPx": 930,
+                    "limit": "legacy",
+                    "requestedTargetPx": null,
+                    "requestedTargetMet": null,
+                    "hardFloorPx": 6,
+                    "hardFloorMet": true,
+                    "minimumOwner": {
+                      "kind": "edge",
+                      "id": "npu4-to-sw-1",
+                      "from": "npu4",
+                      "to": "sw"
+                    },
+                    "minimumSourceTextPx": 11,
+                    "minimumProjectedTextPx": 11,
+                    "semanticTextCount": 13
+                  },
+                  "issues": []
+                }
+              }
+            },
+            {
+              "id": "roce-topology",
+              "receipt": {
+                "ok": true,
+                "file": "/var/folders/10/v7w9jxkx0p719pm_y5hxf_180000gn/T/archify-explainer-check-BVaRHd/child.html",
+                "artifact": {
+                  "sha256": "d6aee0b4f83b7167d0500d9e990e2c8647f26db7e1d371a8fa3f433175923d93",
+                  "bytes": 843074
+                },
+                "checks": [
+                  {
+                    "name": "single_svg",
+                    "ok": true,
+                    "details": [
+                      "found 1 <svg> block(s)"
+                    ]
+                  },
+                  {
+                    "name": "finite_svg",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "orthogonal_arrows",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "label_route_clearance",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "relationship_crossings",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "relationship_corridors",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "container_border_runs",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "route_rhythm",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "legend_clearance",
+                    "ok": true,
+                    "details": []
+                  }
+                ],
+                "composition": {
+                  "schemaVersion": 1,
+                  "profile": "showcase",
+                  "status": "pass",
+                  "summary": {
+                    "errors": 0,
+                    "warnings": 0
+                  },
+                  "metrics": {
+                    "properCrossings": 0,
+                    "resolvedCrossovers": 0,
+                    "ambiguousCorridors": 0,
+                    "arrowheadCollisions": 0,
+                    "containerBorderRuns": 0,
+                    "labelRouteClearanceIssues": 0,
+                    "labelCanvasOverflowIssues": 0,
+                    "minLabelRouteClearance": 70.7,
+                    "desktopReadabilityIssues": 0,
+                    "viewportHeightIssues": 0,
+                    "minProjectedNodeTextPx": 7.237354085603113,
+                    "maxBends": 2,
+                    "routesOverSuggestedBends": 0,
+                    "maxStretch": 1,
+                    "routesOverSuggestedStretch": 0,
+                    "minSegmentPx": 63,
+                    "minInteriorSegmentPx": 276,
+                    "shortSegmentCount": 0,
+                    "shortEndpointSegmentCount": 0,
+                    "shortInteriorSegmentCount": 0,
+                    "microSegmentCount": 0
+                  },
+                  "suggestedLimits": {
+                    "bendsPerRelationship": 2,
+                    "stretch": 1.35,
+                    "segmentPx": 16,
+                    "microSegmentPx": 8
+                  },
+                  "routeReview": {
+                    "crossings": [],
+                    "detours": []
+                  },
+                  "leadingSpace": {
+                    "measured": true,
+                    "emptyTopPx": 80,
+                    "emptyTopRatio": 0.084,
+                    "occupiedTop": 80,
+                    "viewBoxTop": 0,
+                    "canvasHeight": 952,
+                    "typicalNodeHeight": 60,
+                    "reviewSuggested": false
+                  },
+                  "desktopReadability": {
+                    "budgetBasis": "legacy-930",
+                    "readerContract": "declared-wide-v1",
+                    "availableDiagramWidth": 930,
+                    "actualBudgetPx": 930,
+                    "limit": "legacy",
+                    "requestedTargetPx": 7.5,
+                    "requestedTargetMet": false,
+                    "hardFloorPx": 6,
+                    "hardFloorMet": true,
+                    "minimumOwner": {
+                      "kind": "edge",
+                      "id": "n0-03-to-p78-1",
+                      "from": "n0-03",
+                      "to": "p78"
+                    },
+                    "minimumSourceTextPx": 8,
+                    "minimumProjectedTextPx": 7.237354085603113,
+                    "semanticTextCount": 19
+                  },
+                  "issues": []
+                }
+              }
+            },
+            {
+              "id": "triage-flow",
+              "receipt": {
+                "ok": true,
+                "file": "/var/folders/10/v7w9jxkx0p719pm_y5hxf_180000gn/T/archify-explainer-check-7T576R/child.html",
+                "artifact": {
+                  "sha256": "26c144b0f1dcdc9212235f69d750fca02c65221a72750cd7f31d754567401d29",
+                  "bytes": 832014
+                },
+                "checks": [
+                  {
+                    "name": "single_svg",
+                    "ok": true,
+                    "details": [
+                      "found 1 <svg> block(s)"
+                    ]
+                  },
+                  {
+                    "name": "finite_svg",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "orthogonal_arrows",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "label_route_clearance",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "relationship_crossings",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "relationship_corridors",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "container_border_runs",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "route_rhythm",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "legend_clearance",
+                    "ok": true,
+                    "details": []
+                  }
+                ],
+                "composition": {
+                  "schemaVersion": 1,
+                  "profile": "showcase",
+                  "status": "pass",
+                  "summary": {
+                    "errors": 0,
+                    "warnings": 0
+                  },
+                  "metrics": {
+                    "properCrossings": 0,
+                    "resolvedCrossovers": 0,
+                    "ambiguousCorridors": 0,
+                    "arrowheadCollisions": 0,
+                    "containerBorderRuns": 0,
+                    "labelRouteClearanceIssues": 0,
+                    "labelCanvasOverflowIssues": 0,
+                    "minLabelRouteClearance": 108.2,
+                    "desktopReadabilityIssues": 0,
+                    "viewportHeightIssues": 0,
+                    "minProjectedNodeTextPx": 7.790575916230367,
+                    "maxBends": 0,
+                    "routesOverSuggestedBends": 0,
+                    "maxStretch": 1,
+                    "routesOverSuggestedStretch": 0,
+                    "minSegmentPx": 42,
+                    "minInteriorSegmentPx": null,
+                    "shortSegmentCount": 0,
+                    "shortEndpointSegmentCount": 0,
+                    "shortInteriorSegmentCount": 0,
+                    "microSegmentCount": 0
+                  },
+                  "suggestedLimits": {
+                    "bendsPerRelationship": 2,
+                    "stretch": 1.35,
+                    "segmentPx": 16,
+                    "microSegmentPx": 8
+                  },
+                  "routeReview": {
+                    "crossings": [],
+                    "detours": []
+                  },
+                  "leadingSpace": {
+                    "measured": false,
+                    "reviewSuggested": false
+                  },
+                  "desktopReadability": {
+                    "budgetBasis": "legacy-930",
+                    "readerContract": "declared-wide-v1",
+                    "availableDiagramWidth": 930,
+                    "actualBudgetPx": 930,
+                    "limit": "legacy",
+                    "requestedTargetPx": null,
+                    "requestedTargetMet": null,
+                    "hardFloorPx": 6,
+                    "hardFloorMet": true,
+                    "minimumOwner": {
+                      "kind": "edge",
+                      "id": "s1-to-s2-1",
+                      "from": "s1",
+                      "to": "s2"
+                    },
+                    "minimumSourceTextPx": 8,
+                    "minimumProjectedTextPx": 7.790575916230367,
+                    "semanticTextCount": 9
+                  },
+                  "issues": []
+                }
+              }
+            }
+          ]
+        },
+        "diagnostics": [],
+        "provenance": "current",
+        "deliveryReceiptId": "39fd147b-fbfe-4c04-87f0-d5d83949d0cc"
+      }
+    }
+  },
+  "browserCheck": {
+    "requested": false,
+    "ran": false
+  },
+  "diagnostics": [],
+  "evidence": {
+    "receipt": "/Users/lin/Desktop/work/大模型部署/acend910b-DeepSeek/v0.32.0rc1/.archify/explainer-dsv41-crash-report-20261204-235300/dsv41-crash-report.finalize.json",
+    "summaryReceipt": "/Users/lin/Desktop/work/大模型部署/acend910b-DeepSeek/v0.32.0rc1/.archify/explainer-dsv41-crash-report-20261204-235300/dsv41-crash-report.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "finishedAt": "2026-12-04T15:58:30.361Z",
+  "durationMs": 1211,
+  "update": {
+    "status": "unavailable",
+    "installedVersion": null,
+    "availableVersion": null,
+    "releaseNotes": null,
+    "checkedAt": null,
+    "source": null,
+    "noticeRequired": false,
+    "noticeText": null,
+    "reason": "cache-valid"
+  }
+}
