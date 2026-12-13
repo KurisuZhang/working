@@ -1,0 +1,18 @@
+.ruff_cache
+_version.py
+build
+*.so
+*.pyc
+.pytest_cache
+.env
+_build_info.py
+.vscode
+*.pt
+
+# Ascend Specific
+fusion_result.json
+kernel_meta
+
+output
+schedule.log
+
