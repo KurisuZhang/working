@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>算力卡推理通关图鉴 · 6 幕互动动画彻底读懂 GPU 算力与测谎逻辑</title>
+<style>
+  :root[data-theme="dark"] {
+    --bg: #080c14;
+    --bg2: #0f1624;
+    --card: #141d2e;
+    --card-hi: #1a253b;
+    --border: rgba(148, 163, 184, 0.16);
+    --border-hi: rgba(56, 189, 248, 0.45);
+    --text: #eef3fb;
+    --muted: #98a9c4;
+    --dim: #64748b;
+    --cyan: #38bdf8;
+    --cyan-bg: rgba(56, 189, 248, 0.13);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.15);
+    --green: #34d399;
+    --green-bg: rgba(52, 211, 153, 0.14);
+    --amber: #fbbf24;
+    --amber-bg: rgba(251, 191, 36, 0.15);
+    --rose: #fb7185;
+    --rose-bg: rgba(251, 113, 133, 0.16);
+    --shadow: 0 18px 45px rgba(0, 0, 0, 0.42);
+  }
+  :root[data-theme="light"] {
+    --bg: #f6f8fc;
+    --bg2: #ffffff;
+    --card: #ffffff;
+    --card-hi: #f1f5fb;
+    --border: rgba(15, 23, 42, 0.11);
+    --border-hi: rgba(2, 132, 199, 0.45);
+    --text: #0f172a;
+    --muted: #475569;
+    --dim: #64748b;
+    --cyan: #0284c7;
+    --cyan-bg: rgba(2, 132, 199, 0.1);
+    --purple: #7c3aed;
+    --purple-bg: rgba(124, 58, 237, 0.11);
+    --green: #059669;
+    --green-bg: rgba(5, 150, 105, 0.11);
+    --amber: #d97706;
+    --amber-bg: rgba(217, 119, 6, 0.12);
+    --rose: #e11d48;
+    --rose-bg: rgba(225, 29, 72, 0.11);
+    --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  .mono { font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+  /* Sticky Top Progress Bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(14px);
+    background: color-mix(in srgb, var(--bg2) 86%, transparent);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand-mini { font-weight: 800; font-size: 14px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+  .nav-pills { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .nav-pills::-webkit-scrollbar { display: none; }
+  .nav-pill {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .nav-pill:hover, .nav-pill.active { background: var(--cyan-bg); color: var(--cyan); }
+  .progress-line { height: 2px; background: var(--cyan); width: 0%; transition: width 0.1s linear; }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 22px 90px; }
+
+  /* Hero */
+  .hero {
+    padding: 46px 0 34px;
+    text-align: center;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: var(--cyan-bg);
+    color: var(--cyan);
+    font-size: 12.5px;
+    font-weight: 700;
+    border: 1px solid var(--border-hi);
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    margin: 0 auto 14px;
+    font-size: clamp(28px, 4.4vw, 44px);
+    line-height: 1.18;
+    font-weight: 900;
+    letter-spacing: -0.025em;
+    max-width: 820px;
+  }
+  .grad {
+    background: linear-gradient(120deg, var(--cyan), var(--purple), var(--rose));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero-lead {
+    margin: 0 auto 26px;
+    max-width: 680px;
+    font-size: 15.5px;
+    color: var(--muted);
+  }
+  .hero-canvas-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px 18px 14px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-canvas-box canvas { width: 100%; height: 210px; display: block; border-radius: 10px; }
+  .hero-caption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  /* Chapter sections */
+  .chapter {
+    margin-top: 64px;
+    scroll-margin-top: 72px;
+  }
+  .ch-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .ch-num {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 4px;
+  }
+  .ch-header h2 {
+    margin: 0;
+    font-size: clamp(22px, 3vw, 29px);
+    font-weight: 850;
+    letter-spacing: -0.02em;
+  }
+  .ch-story {
+    font-size: 15px;
+    color: var(--muted);
+    max-width: 820px;
+    margin: 0 0 20px;
+  }
+  .ch-story strong { color: var(--text); }
+
+  /* Interactive Stage Card */
+  .stage {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 22px 24px;
+    box-shadow: var(--shadow);
+  }
+  .stage + .stage { margin-top: 18px; }
+
+  .insight-callout {
+    margin-top: 16px;
+    padding: 13px 16px;
+    border-radius: 12px;
+    background: var(--cyan-bg);
+    border-left: 4px solid var(--cyan);
+    font-size: 13.5px;
+  }
+  .insight-callout.warn { background: var(--amber-bg); border-left-color: var(--amber); }
+  .insight-callout.danger { background: var(--rose-bg); border-left-color: var(--rose); }
+  .insight-callout.good { background: var(--green-bg); border-left-color: var(--green); }
+
+  /* Controls & Buttons */
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .chip-btn, .seg-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--bg2);
+    color: var(--muted);
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.16s;
+  }
+  .chip-btn:hover, .seg-btn:hover { border-color: var(--cyan); color: var(--text); transform: translateY(-1px); }
+  .chip-btn.active, .seg-btn.active {
+    background: var(--cyan);
+    border-color: var(--cyan);
+    color: #06131f;
+    box-shadow: 0 4px 16px rgba(56, 189, 248, 0.35);
+  }
+  .theme-btn {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    padding: 5px 11px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 860px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  /* Chapter 1: Anatomy Bars & Analogy */
+  .anat-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .anat-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .meter-row { margin-bottom: 14px; }
+  .meter-top { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 5px; }
+  .meter-track {
+    height: 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+  }
+  .meter-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.45s cubic-bezier(.22,.9,.3,1);
+  }
+  .pipe-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 220px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    position: relative;
+  }
+
+  /* Chapter 2: Model Layer Stacks & KV Tanks */
+  .layer-vis {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .layer-bars {
+    display: flex;
+    gap: 2px;
+    height: 54px;
+    align-items: flex-end;
+    margin: 10px 0 8px;
+  }
+  .l-bar {
+    flex: 1;
+    border-radius: 3px 3px 0 0;
+    transition: all 0.35s ease;
+    min-width: 2px;
+  }
+  .tank-wrap {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+  @media (max-width: 780px) { .tank-wrap { grid-template-columns: 1fr; } }
+  .hbm-tank {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+  }
+  .hbm-tank.oom { border-color: var(--rose); box-shadow: 0 0 0 2px var(--rose-bg); }
+  .tank-tube {
+    height: 150px;
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    margin: 10px 0;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .tank-seg {
+    width: 100%;
+    transition: height 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .oom-stamp {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(225, 29, 72, 0.25);
+    color: #fff;
+    font-weight: 900;
+    font-size: 16px;
+    letter-spacing: 0.04em;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+    pointer-events: none;
+  }
+
+  /* Sliders */
+  .slider-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+    padding: 12px 16px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 14px;
+  }
+  .slider-item { flex: 1; min-width: 210px; }
+  .slider-item label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--muted);
+  }
+  .slider-item label span { color: var(--cyan); }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--cyan);
+    cursor: pointer;
+  }
+
+  /* Chapter 3: EP Conveyor */
+  .ep-canvas { width: 100%; height: 225px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; display: block; }
+  .stat-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+  @media (max-width: 740px) { .stat-strip { grid-template-columns: repeat(2, 1fr); } }
+  .mini-stat {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 11px 13px;
+  }
+  .mini-stat small { display: block; font-size: 11.5px; color: var(--muted); }
+  .mini-stat strong { font-size: 19px; font-weight: 850; }
+
+  /* Chapter 4: PD Cluster Grid & Token Race */
+  .cluster-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 7px;
+    padding: 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .gpu-tile {
+    aspect-ratio: 1.25;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    transition: all 0.25s ease;
+    border: 1px solid transparent;
+  }
+  .gpu-tile.p-card { background: var(--cyan-bg); border-color: var(--cyan); color: var(--cyan); }
+  .gpu-tile.d-card { background: var(--purple-bg); border-color: var(--purple); color: var(--purple); }
+
+  .race-lane {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr) 105px;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 12px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    margin-bottom: 9px;
+  }
+  .race-stream {
+    font-size: 13px;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    height: 36px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-family: "SF Mono", "PingFang SC", monospace;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+  .b-l1 { background: var(--green-bg); color: var(--green); }
+  .b-l2 { background: var(--cyan-bg); color: var(--cyan); }
+  .b-l3 { background: var(--amber-bg); color: var(--amber); }
+
+  /* Chapter 5: Interactive Formula Lab */
+  .formula-box {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    text-align: center;
+  }
+  .eq-big {
+    font-size: clamp(14px, 2vw, 18px);
+    font-weight: 800;
+    padding: 12px;
+    background: var(--bg);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    margin: 10px 0;
+    line-height: 1.9;
+  }
+  .eq-hi { padding: 2px 7px; border-radius: 6px; }
+  .eq-c { background: var(--cyan-bg); color: var(--cyan); }
+  .eq-p { background: var(--purple-bg); color: var(--purple); }
+  .eq-g { background: var(--green-bg); color: var(--green); }
+  .eq-r { background: var(--rose-bg); color: var(--rose); }
+
+  /* Chapter 6: BS Detector Quiz Game & Flip Cards */
+  .quiz-progress {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .q-dot {
+    flex: 1;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    transition: all 0.25s;
+  }
+  .q-dot.cur { background: var(--cyan); border-color: var(--cyan); }
+  .q-dot.ok { background: var(--green); border-color: var(--green); }
+  .q-dot.no { background: var(--rose); border-color: var(--rose); }
+
+  .vendor-pitch {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--purple);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+  .vendor-pitch .who { font-size: 12px; font-weight: 800; color: var(--purple); text-transform: uppercase; margin-bottom: 6px; }
+  .vendor-pitch .quote { font-size: 15.5px; font-weight: 700; margin: 0 0 8px; }
+  .vendor-pitch .specs { font-size: 12.5px; color: var(--muted); }
+
+  .opt-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 12px 15px;
+    margin-bottom: 9px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--bg2);
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--cyan); background: var(--card-hi); }
+  .opt-btn.correct { border-color: var(--green); background: var(--green-bg); color: var(--green); }
+  .opt-btn.wrong { border-color: var(--rose); background: var(--rose-bg); color: var(--rose); }
+
+  .flip-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 760px) { .flip-grid { grid-template-columns: 1fr; } }
+  .flip-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .flip-card:hover { border-color: var(--cyan); transform: translateY(-2px); }
+  .flip-card.flipped { border-color: var(--green); background: color-mix(in srgb, var(--green-bg) 55%, var(--bg2)); }
+  .flip-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 750; font-size: 13.5px; }
+  .flip-ans { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+
+  .footer-cta {
+    margin-top: 48px;
+    text-align: center;
+    padding: 28px 24px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, var(--cyan-bg), var(--purple-bg));
+    border: 1px solid var(--border-hi);
+  }
+  .cta-link {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 10px 22px;
+    border-radius: 10px;
+    background: var(--cyan);
+    color: #06131f;
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-mini">⚡ 算力卡推理通关图鉴 <span class="badge b-l1">2026-12 互动版</span></div>
+    <div class="nav-pills" id="nav-pills">
+      <a class="nav-pill" href="#ch1">1. 5卡解剖</a>
+      <a class="nav-pill" href="#ch2">2. 双模型对比</a>
+      <a class="nav-pill" href="#ch3">3. 大EP魔法</a>
+      <a class="nav-pill" href="#ch4">4. PD分离与赛马</a>
+      <a class="nav-pill" href="#ch5">5. 3分钟速算</a>
+      <a class="nav-pill" href="#ch6">6. 测谎闯关</a>
+    </div>
+    <button class="theme-btn" onclick="toggleTheme()">🌗 主题</button>
+  </div>
+  <div class="progress-line" id="progress-line"></div>
+</div>
+
+<div class="wrap">
+  <!-- ==================== HERO ==================== -->
+  <section class="hero">
+    <div class="eyebrow">不用啃干巴巴的 Markdown · 6 幕可交互动画彻底吃透底层物理</div>
+    <h1>一张算力卡到底能跑多少 <span class="grad">Token/s</span>？<br>动手玩一遍，再也没人能用 PPT 忽悠你</h1>
+    <p class="hero-lead">
+      把 NVIDIA B300 / B200 / H200 / H20、华为昇腾 950DT，以及 DeepSeek-V4.1-Flash、GLM-5.3 的真实物理账本拆成 <strong>6 个可玩的小实验</strong>。划滑块、切模式、闯测谎关，10 分钟建立钢铁般的算力直觉。
+    </p>
+
+    <div class="hero-canvas-box">
+      <canvas id="heroCanvas" width="1040" height="210"></canvas>
+      <div class="hero-caption">
+        <span>👆 <strong>实时原理动画</strong>：大模型推理天生分成两个“性格完全相反”的阶段——左边的 <b>Prefill 吃算力</b>，右边的 <b>Decode 吃显存带宽</b>。</span>
+        <div>
+          <button class="seg-btn active" style="padding:4px 10px;font-size:12px;" onclick="setHeroMode('pd', this)">PD 分离（高效各干各的）</button>
+          <button class="seg-btn" style="padding:4px 10px;font-size:12px;" onclick="setHeroMode('colo', this)">PD 混部（长输入插队卡死）</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CH 1: 5 CHIPS ANATOMY ==================== -->
+  <section class="chapter" id="ch1">
+    <div class="ch-header">
+      <div>
+        <div class="ch-num">CHAPTER 01 · 硬件体检室</div>
+        <h2>先把 5 张卡扒光看透：谁是引擎怪兽？谁是传菜神管？</h2>
+      </div>
+    </div>
+    <p class="ch-story">
+      忘掉复杂的参数表！把一张 AI 算力卡想象成一家餐馆：<strong>稠密算力 (TFLOPS)</strong> 是灶头数量（决定 Prefill 一口气炒多少菜），<strong>显存带宽 (TB/s)</strong> 是传菜传送带速度（决定 Decode 每出一个字搬权重有多快），<strong>可用显存 (GB)</strong> 是备菜台面积（决定 64K 长对话能摆多少桌）。点击下方任意卡片，看它的真实体型：
+    </p>
+
+    <div class="stage">
+      <div class="btn-row" id="ch1-chip-btns"></div>
+      <div class="grid-2">
+        <div class="anat-card" id="ch1-meters"></div>
+        <div class="pipe-box" id="ch1-visual"></div>
+      </div>
+      <div class="insight-callout" id="ch1-insight"></div>
+    </div>
+  </section>
+
+  <!-- ==================== CH 2: MODEL ANATOMY & 64K KV TANK ==================== -->
+  <section class="chapter" id="ch2">
+    <div class="ch-header">
+      <div>
+        <div class="ch-num">CHAPTER 02 · 模型透视镜</div>
+        <h2>同样叫“~750B 大模型”，为什么跑起来能差 5 倍？</h2>
+      </div>
+    </div>
+    <p class="ch-story">
+      和厂商对线的第一大坑，就是对方说“我们跑 750B 大模型都能上万 tok/s”。实际上，<strong>DeepSeek-V4.1-Flash</strong> 和 <strong>GLM-5.3</strong> 虽然总参数都在 750B 左右，但物理推理负担完全不是一个物种！先切一下 <b>Prefill / Decode</b> 看看层激活差异，再往下拉 <b>64K 显存装箱实验</b>：
+    </p>
+
+    <div class="stage">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <strong>实验 2A：点亮神经网络层（看一个 Token 到底走多少路）</strong>
+        <div>
+          <button class="seg-btn active" onclick="setModelPhase('prefill', this)">📥 Prefill（读提示词）</button>
+          <button class="seg-btn" onclick="setModelPhase('decode', this)">✍️ Decode（逐字生成）</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="layer-vis">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>DeepSeek-V4.1-Flash (40层 非对称 CED)</strong>
+            <span class="badge b-l1 mono" id="m-ds-act">激活 8B · 18.5 GF/tok</span>
+          </div>
+          <div class="layer-bars" id="bars-ds"></div>
+          <div style="font-size:12px;color:var(--muted);" id="desc-ds"></div>
+        </div>
+        <div class="layer-vis">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>GLM-5.3 (78层 对称 MoE · 同 GLM-5 底座)</strong>
+            <span class="badge b-l3 mono" id="m-glm-act">激活 40B · 88 GF/tok</span>
+          </div>
+          <div class="layer-bars" id="bars-glm"></div>
+          <div style="font-size:12px;color:var(--muted);" id="desc-glm"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <strong>实验 2B：64K 长上下文“显存装箱实验”（亲眼见证 H200 撞墙、昇腾 950DT 逆袭！）</strong>
+        <div>
+          <button class="seg-btn active" onclick="setTankModel('GLM_53', this)">装 GLM-5.3 (KV 50KB/tok)</button>
+          <button class="seg-btn" onclick="setTankModel('DS_V41_Flash', this)">装 DeepSeek-V4.1-Flash (KV 0.89KB/tok)</button>
+        </div>
+      </div>
+      <div class="slider-row">
+        <div class="slider-item">
+          <label>上下文长度 (Context Length) <span class="mono" id="lbl-ctx">64K tokens</span></label>
+          <input type="range" id="sl-ctx" min="4" max="128" step="4" value="64" oninput="renderTanks()" />
+        </div>
+        <div class="slider-item">
+          <label>每张卡并发用户数 (Concurrency / GPU) <span class="mono" id="lbl-conc">20 路/卡</span></label>
+          <input type="range" id="sl-conc" min="2" max="64" step="2" value="20" oninput="renderTanks()" />
+        </div>
+      </div>
+      <div class="tank-wrap" id="tank-wrap"></div>
+      <div class="insight-callout" id="tank-insight"></div>
+    </div>
+  </section>
+
+  <!-- ==================== CH 3: WIDE EP MAGIC ==================== -->
+  <section class="chapter" id="ch3">
+    <div class="ch-header">
+      <div>
+        <div class="ch-num">CHAPTER 03 · MoE 吞吐暴涨的终极秘密</div>
+        <h2>为什么单机 8 卡撞死墙，换上 64 卡超节点单卡暴涨 4 倍？</h2>
+      </div>
+    </div>
+    <p class="ch-story">
+      这是大模型推理最反直觉的物理现象：<strong>同样一张 B200 芯片，在 72 卡 NVL72 里单卡 Decode 速度是单机 8 卡的 3.5~4.5 倍</strong>；昇腾 950DT 仅仅把并行从 EP32 扩到 EP64，离线 Decode 就从 2,469 暴涨到 6,800 tok/s！点击下方开关，观察 HBM 搬运权重巨石的变化：
+    </p>
+
+    <div class="stage">
+      <div class="btn-row">
+        <button class="seg-btn active" id="ep-b1" onclick="setEpDemo('ep8_fp8', this)">🐢 单机 8 卡 (EP8) + FP8</button>
+        <button class="seg-btn" id="ep-b2" onclick="setEpDemo('ep8_fp4', this)">⚡ 单机 8 卡 (EP8) + FP4</button>
+        <button class="seg-btn" id="ep-b3" onclick="setEpDemo('ep64_fp4', this)">🚀 64卡超节点 (EP64) + FP4</button>
+        <button class="seg-btn" id="ep-b4" onclick="setEpDemo('ep64_fp4_mtp', this)">🔥 超节点 EP64 + FP4 + MTP 投机解码</button>
+      </div>
+      <canvas class="ep-canvas" id="epCanvas" width="1040" height="225"></canvas>
+      <div class="stat-strip" id="ep-stats"></div>
+      <div class="insight-callout good" id="ep-insight"></div>
+    </div>
+  </section>
+
+  <!-- ==================== CH 4: PD SANDBOX & TOKEN RACE ==================== -->
+  <section class="chapter" id="ch4">
+    <div class="ch-header">
+      <div>
+        <div class="ch-num">CHAPTER 04 · PD 分离与真实战力</div>
+        <h2>拆穿“只报 D 卡不报 P 卡”：动手拼装你的 PD 分离集群</h2>
+      </div>
+    </div>
+    <p class="ch-story">
+      厂商最爱把<strong>纯 D 卡 Decode 吞吐</strong>标在 PPT 最显眼的位置，却藏起前面喂数据的 P 卡数量。下面假设你买了 <strong>24 张卡</strong>，拖动 <strong>Prefix Cache 缓存命中率</strong>，亲眼看看 P 卡和 D 卡是怎么动态抢地盘的：
+    </p>
+
+    <div class="stage">
+      <div class="btn-row">
+        <button class="seg-btn active" onclick="setPdModel('DS_V41_Flash', this)">DeepSeek-V4.1-Flash</button>
+        <button class="seg-btn" onclick="setPdModel('GLM_53', this)">GLM-5.3</button>
+        <span style="width:12px;"></span>
+        <select id="pd-chip-sel" class="chip-btn" style="padding:7px 12px;" onchange="renderPdSandbox()">
+          <option value="Ascend_950DT" selected>华为昇腾 950DT (UBL128 EP64 · L1 实测)</option>
+          <option value="GB200_NVL72">NVIDIA GB200 NVL72 (SM100 EP64 · L1 实测)</option>
+          <option value="GB300_NVL72">NVIDIA GB300 NVL72 (Blackwell Ultra)</option>
+          <option value="HGX_B200">NVIDIA HGX B200 (单机8卡)</option>
+          <option value="H200_SXM">NVIDIA H200 SXM (单机8卡 FP8)</option>
+          <option value="H20_141G">NVIDIA H20-141GB (FP8)</option>
+        </select>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-item">
+          <label>平均输入长度 (ISL) <span class="mono" id="pd-in-lbl">8K tokens</span></label>
+          <input type="range" id="pd-in" min="4" max="98" step="2" value="8" oninput="renderPdSandbox()" />
+        </div>
+        <div class="slider-item">
+          <label>Prefix Cache 命中率（Agent 多轮对话关键！） <span class="mono" id="pd-hit-lbl">0%</span></label>
+          <input type="range" id="pd-hit" min="0" max="97" step="1" value="0" oninput="renderPdSandbox()" />
+        </div>
+      </div>
+
+      <div class="grid-2" style="align-items:center;">
+        <div>
+          <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;">
+            <span><strong>24 卡集群实时分工图</strong></span>
+            <span><span style="color:var(--cyan);">■ P 卡 (Prefill)</span> &nbsp; <span style="color:var(--purple);">■ D 卡 (Decode)</span></span>
+          </div>
+          <div class="cluster-grid" id="pd-grid"></div>
+        </div>
+        <div id="pd-summary"></div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div>
+          <strong>实验 4B：5 张卡真实体感“吐字赛马场”</strong>
+          <span style="font-size:12.5px;color:var(--muted);margin-left:8px;">直接用肉眼感受不同卡的真实单路流速与单卡极限吞吐</span>
+        </div>
+        <div>
+          <button class="seg-btn active" onclick="setRaceModel('DS_V41_Flash', this)">DeepSeek-V4.1-Flash</button>
+          <button class="seg-btn" onclick="setRaceModel('GLM_53', this)">GLM-5.3</button>
+          <button class="seg-btn" onclick="restartRace()" style="margin-left:6px;">🔄 重新起跑</button>
+        </div>
+      </div>
+      <div id="race-container"></div>
+    </div>
+  </section>
+
+  <!-- ==================== CH 5: FIRST PRINCIPLES FORMULA LAB ==================== -->
+  <section class="chapter" id="ch5">
+    <div class="ch-header">
+      <div>
+        <div class="ch-num">CHAPTER 05 · 你的随身物理脑</div>
+        <h2>3 分钟心算模型：拉动滑块，看懂“算力墙”与“带宽墙”的交界</h2>
+      </div>
+    </div>
+    <p class="ch-story">
+      不用死背公式！只需要记住两件事：<strong>① Prefill 是算力除法，MFU 超过 60%(FP8) 或 42%(FP4) 必有假；② Decode 随着并发增大，会从“HBM 带宽斜坡”爬上“Tensor Core 算力天花板”</strong>。动手拖一下下方滑块，看红点怎么在 Roofline 上爬坡：
+    </p>
+
+    <div class="stage">
+      <div class="grid-2" style="align-items:center;">
+        <div>
+          <div class="slider-row" style="flex-direction:column;align-items:stretch;gap:12px;">
+            <div class="slider-item">
+              <label>假设国产新卡 Dense 算力 (TFLOPS) <span class="mono" id="f-tf-lbl">1000 TF</span></label>
+              <input type="range" id="f-tf" min="250" max="10000" step="50" value="1000" oninput="renderFormulaLab()" />
+            </div>
+            <div class="slider-item">
+              <label>单卡 HBM 带宽 (TB/s) <span class="mono" id="f-bw-lbl">4.0 TB/s</span></label>
+              <input type="range" id="f-bw" min="1.2" max="8.0" step="0.2" value="4.0" oninput="renderFormulaLab()" />
+            </div>
+            <div class="slider-item">
+              <label>当前单卡批处理并发 (Batch Size) <span class="mono" id="f-bs-lbl">16 路</span></label>
+              <input type="range" id="f-bs" min="1" max="256" step="1" value="16" oninput="renderFormulaLab()" />
+            </div>
+          </div>
+          <div class="formula-box" id="f-calc-box"></div>
+        </div>
+        <div>
+          <div id="f-roof-svg" style="background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:12px;"></div>
+          <div class="insight-callout" id="f-roof-note" style="margin-top:12px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CH 6: INTERACTIVE BS DETECTOR GAME ==================== -->
+  <section class="chapter" id="ch6">
+    <div class="ch-header">
+      <div>
+        <div class="ch-num">CHAPTER 06 · 会议室测谎实战演练</div>
+        <h2>6 关“国产卡 PPT 鉴伪挑战”：现在轮到你当技术评审官！</h2>
+      </div>
+      <div class="mono" style="font-size:14px;font-weight:800;color:var(--green);" id="quiz-score-lbl">当前战绩：0 / 6</div>
+    </div>
+    <p class="ch-story">
+      下面 6 个场景全部改编自行业真实对线案例（其中<strong>混入了一道“真·国产突破”</strong>，考验你既能识破吹牛，也不会误杀真高手）。点选你的判断，立刻解锁物理拆穿过程与现场反问话术！
+    </p>
+
+    <div class="stage">
+      <div class="quiz-progress" id="quiz-dots"></div>
+      <div id="quiz-body"></div>
+    </div>
+
+    <div class="stage">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <strong>🃏 10 大厂商注水套路翻翻卡（点击任意卡片翻面看破局绝招）</strong>
+        <span style="font-size:12px;color:var(--muted);">已翻开 <span id="flip-cnt">0</span> / 10</span>
+      </div>
+      <div class="flip-grid" id="flip-grid"></div>
+    </div>
+  </section>
+
+  <div class="footer-cta">
+    <h3 style="margin:0 0 6px;font-size:20px;">🎉 恭喜通关！你现在已经建立了完整的算力卡物理认知模型</h3>
+    <p style="margin:0;font-size:14px;color:var(--muted);">下次进会议室和国产厂商对线，直接打开同目录的<strong>专业实测验真计算器</strong>，把对方 PPT 数字填进去 3 秒自动亮红/绿灯：</p>
+    <a class="cta-link" href="./gpu_benchmark_verifier.html">打开国产卡实测“测谎仪”计算器 →</a>
+  </div>
+</div>
+
+<script>
+const VDATA = {"chips": {"GB300_NVL72": {"name": "NVIDIA GB300 NVL72", "short": "GB300 (NVL72)", "topology": "72卡超节点 (NVLink 5.0, EP64)", "family": "B300", "fp4_dense_tf": 15000.0, "fp8_dense_tf": 5000.0, "bf16_dense_tf": 2500.0, "hbm_gb": 268.0, "hbm_bw_tbs": 8.0, "interconnect_gbs": 1800.0, "domain_gpus": 72, "tdp_w": 1400, "native_fp4": true, "sfu_2x": true, "ep_default": 64}, "HGX_B300": {"name": "NVIDIA HGX B300", "short": "B300 (HGX 8卡)", "topology": "单机8卡 (NVSwitch 5.0, EP8)", "family": "B300", "fp4_dense_tf": 13500.0, "fp8_dense_tf": 4500.0, "bf16_dense_tf": 2250.0, "hbm_gb": 268.0, "hbm_bw_tbs": 8.0, "interconnect_gbs": 1800.0, "domain_gpus": 8, "tdp_w": 1100, "native_fp4": true, "sfu_2x": true, "ep_default": 8}, "GB200_NVL72": {"name": "NVIDIA GB200 NVL72", "short": "GB200 (NVL72)", "topology": "72卡超节点 (NVLink 5.0, EP64)", "family": "B200", "fp4_dense_tf": 10000.0, "fp8_dense_tf": 5000.0, "bf16_dense_tf": 2500.0, "hbm_gb": 186.0, "hbm_bw_tbs": 8.0, "interconnect_gbs": 1800.0, "domain_gpus": 72, "tdp_w": 1200, "native_fp4": true, "sfu_2x": false, "ep_default": 64}, "HGX_B200": {"name": "NVIDIA HGX B200", "short": "B200 (HGX 8卡)", "topology": "单机8卡 (NVSwitch 5.0, EP8)", "family": "B200", "fp4_dense_tf": 9000.0, "fp8_dense_tf": 4500.0, "bf16_dense_tf": 2250.0, "hbm_gb": 180.0, "hbm_bw_tbs": 8.0, "interconnect_gbs": 1800.0, "domain_gpus": 8, "tdp_w": 1000, "native_fp4": true, "sfu_2x": false, "ep_default": 8}, "H200_SXM": {"name": "NVIDIA H200 SXM", "short": "H200 (8卡)", "topology": "单机8卡 (NVLink 4.0, EP8)", "family": "H200", "fp4_dense_tf": 0.0, "fp8_dense_tf": 1979.0, "bf16_dense_tf": 989.5, "hbm_gb": 141.0, "hbm_bw_tbs": 4.8, "interconnect_gbs": 900.0, "domain_gpus": 8, "tdp_w": 700, "native_fp4": false, "sfu_2x": false, "ep_default": 8}, "H20_141G": {"name": "NVIDIA H20 (141GB)", "short": "H20 (141G)", "topology": "单机8卡 (NVLink 4.0, EP8)", "family": "H20", "fp4_dense_tf": 0.0, "fp8_dense_tf": 296.0, "bf16_dense_tf": 148.0, "hbm_gb": 141.0, "hbm_bw_tbs": 4.8, "interconnect_gbs": 900.0, "domain_gpus": 8, "tdp_w": 400, "native_fp4": false, "sfu_2x": false, "ep_default": 8}, "H20_96G": {"name": "NVIDIA H20 (96GB)", "short": "H20 (96G)", "topology": "双机16卡 (跨机 RDMA, EP16)", "family": "H20", "fp4_dense_tf": 0.0, "fp8_dense_tf": 296.0, "bf16_dense_tf": 148.0, "hbm_gb": 96.0, "hbm_bw_tbs": 4.0, "interconnect_gbs": 900.0, "domain_gpus": 8, "tdp_w": 400, "native_fp4": false, "sfu_2x": false, "ep_default": 16}, "Ascend_950DT": {"name": "华为昇腾 950DT", "short": "昇腾 950DT", "topology": "PC16 UBL128 超节点 (灵衢 2.0, EP64)", "family": "950DT", "fp4_dense_tf": 2000.0, "fp8_dense_tf": 1034.0, "bf16_dense_tf": 512.0, "hbm_gb": 144.0, "hbm_bw_tbs": 4.0, "interconnect_gbs": 2000.0, "domain_gpus": 64, "tdp_w": 550, "native_fp4": true, "sfu_2x": false, "ep_default": 64}, "Ascend_950PR": {"name": "华为昇腾 950PR (对照: 专职 Prefill)", "short": "昇腾 950PR", "topology": "超节点 Prefill 池 (HiBL 1.0, 1.6TB/s)", "family": "950PR", "fp4_dense_tf": 2000.0, "fp8_dense_tf": 1000.0, "bf16_dense_tf": 500.0, "hbm_gb": 128.0, "hbm_bw_tbs": 1.6, "interconnect_gbs": 2000.0, "domain_gpus": 64, "tdp_w": 450, "native_fp4": true, "sfu_2x": false, "ep_default": 64}}, "models": {"DS_V41_Flash": {"name": "DeepSeek-V4.1-Flash", "total_params_b": 763.0, "backbone_b": 552.0, "prefill_active_b": 8.0, "decode_active_b": 16.0, "layers": 40, "routed_experts": 384, "active_experts": 6, "hbm_weights_fp4_gb": 310.0, "hbm_weights_fp8_gb": 565.0, "shared_attn_fp4_gb": 22.0, "shared_attn_fp8_gb": 34.0, "kv_bytes_fp8": 890.0, "sparse_topk": 2048, "indexer_bytes_tok": 128.0, "prefill_gflops_8k": 18.5, "prefill_gflops_64k": 21.5, "decode_gflops_8k": 35.5, "decode_gflops_64k": 36.5, "spec_name": "DSpark (block=5)"}, "GLM_53": {"name": "GLM-5.3 (GLM-5.2/5.0 同底座)", "total_params_b": 744.0, "backbone_b": 744.0, "prefill_active_b": 40.0, "decode_active_b": 40.0, "layers": 78, "routed_experts": 256, "active_experts": 8, "hbm_weights_fp4_gb": 395.0, "hbm_weights_fp8_gb": 744.0, "shared_attn_fp4_gb": 36.0, "shared_attn_fp8_gb": 60.0, "kv_bytes_fp8": 50000.0, "sparse_topk": 2048, "indexer_bytes_tok": 1600.0, "prefill_gflops_8k": 88.0, "prefill_gflops_64k": 102.0, "decode_gflops_8k": 88.0, "decode_gflops_64k": 98.0, "spec_name": "MTP / EAGLE-3"}}, "DS_V41_Flash": {"GB300_NVL72": {"prec": "fp4", "ep": 64, "p_8k": 117568, "p_64k": 109960, "mfu_p": 14.5, "u_max_spec": 441.5, "u_max_nospec": 180.3, "d_100u": 13120, "d_50u": 17266, "d_pk_8k": 17657, "d_pk_64k": 18006, "d_pk_8k_nospec": 17815, "w_res_gpu_gb": 8.3, "max_b_8k": 32326, "max_b_64k": 4040, "eff_8k_0hit": {"pd_ratio": 1.17, "eff_out": 7939, "eff_total": 71450}, "eff_64k_0hit": {"pd_ratio": 10.3, "eff_out": 1566, "eff_total": 101796}, "eff_64k_85hit": {"pd_ratio": 1.55, "eff_out": 6954, "eff_total": 452001}, "pareto_8k_spec": [{"b_gpu": 0.125, "user_tps": 441.5, "tpot_ms": 2.3, "card_tps": 55, "w_read_gb": 5.6, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 425.2, "tpot_ms": 2.4, "card_tps": 106, "w_read_gb": 6.8, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 408.0, "tpot_ms": 2.5, "card_tps": 204, "w_read_gb": 8.0, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 398.5, "tpot_ms": 2.5, "card_tps": 399, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 386.8, "tpot_ms": 2.6, "card_tps": 774, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 375.9, "tpot_ms": 2.7, "card_tps": 1128, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 365.7, "tpot_ms": 2.7, "card_tps": 1463, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 347.3, "tpot_ms": 2.9, "card_tps": 2084, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 331.1, "tpot_ms": 3.0, "card_tps": 2649, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 303.7, "tpot_ms": 3.3, "card_tps": 3644, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 281.4, "tpot_ms": 3.6, "card_tps": 4502, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 262.8, "tpot_ms": 3.8, "card_tps": 5257, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 247.1, "tpot_ms": 4.0, "card_tps": 5931, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 32, "user_tps": 221.9, "tpot_ms": 4.5, "card_tps": 7101, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 48, "user_tps": 183.3, "tpot_ms": 5.5, "card_tps": 8800, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 64, "user_tps": 156.0, "tpot_ms": 6.4, "card_tps": 9986, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 96, "user_tps": 122.2, "tpot_ms": 8.2, "card_tps": 11731, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 128, "user_tps": 101.6, "tpot_ms": 9.8, "card_tps": 13003, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 192, "user_tps": 77.1, "tpot_ms": 13.0, "card_tps": 14799, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 256, "user_tps": 62.6, "tpot_ms": 16.0, "card_tps": 16036, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 384, "user_tps": 46.0, "tpot_ms": 21.7, "card_tps": 17657, "w_read_gb": 8.3, "bottleneck": "Compute"}], "pareto_64k_spec": [{"b_gpu": 0.125, "user_tps": 441.5, "tpot_ms": 2.3, "card_tps": 55, "w_read_gb": 5.6, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 425.2, "tpot_ms": 2.4, "card_tps": 106, "w_read_gb": 6.8, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 408.0, "tpot_ms": 2.5, "card_tps": 204, "w_read_gb": 8.0, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 398.5, "tpot_ms": 2.5, "card_tps": 398, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 386.7, "tpot_ms": 2.6, "card_tps": 773, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 375.8, "tpot_ms": 2.7, "card_tps": 1127, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 365.6, "tpot_ms": 2.7, "card_tps": 1462, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 347.1, "tpot_ms": 2.9, "card_tps": 2083, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 330.8, "tpot_ms": 3.0, "card_tps": 2647, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 303.4, "tpot_ms": 3.3, "card_tps": 3640, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 281.0, "tpot_ms": 3.6, "card_tps": 4496, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 262.4, "tpot_ms": 3.8, "card_tps": 5248, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 246.7, "tpot_ms": 4.1, "card_tps": 5920, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 32, "user_tps": 221.3, "tpot_ms": 4.5, "card_tps": 7082, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 48, "user_tps": 185.5, "tpot_ms": 5.4, "card_tps": 8906, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 64, "user_tps": 158.1, "tpot_ms": 6.3, "card_tps": 10118, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 96, "user_tps": 124.0, "tpot_ms": 8.1, "card_tps": 11906, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 128, "user_tps": 103.2, "tpot_ms": 9.7, "card_tps": 13212, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 192, "user_tps": 78.4, "tpot_ms": 12.8, "card_tps": 15059, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 256, "user_tps": 63.8, "tpot_ms": 15.7, "card_tps": 16333, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 384, "user_tps": 46.9, "tpot_ms": 21.3, "card_tps": 18006, "w_read_gb": 8.3, "bottleneck": "Compute"}], "pareto_8k_nospec": [{"b_gpu": 0.125, "user_tps": 180.3, "tpot_ms": 5.5, "card_tps": 23, "w_read_gb": 4.4, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 177.3, "tpot_ms": 5.6, "card_tps": 44, "w_read_gb": 4.9, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 172.6, "tpot_ms": 5.8, "card_tps": 86, "w_read_gb": 5.8, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 166.3, "tpot_ms": 6.0, "card_tps": 166, "w_read_gb": 7.0, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 160.2, "tpot_ms": 6.2, "card_tps": 320, "w_read_gb": 8.2, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 158.9, "tpot_ms": 6.3, "card_tps": 477, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 158.1, "tpot_ms": 6.3, "card_tps": 633, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 156.6, "tpot_ms": 6.4, "card_tps": 940, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 155.2, "tpot_ms": 6.4, "card_tps": 1241, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 152.3, "tpot_ms": 6.6, "card_tps": 1828, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 149.5, "tpot_ms": 6.7, "card_tps": 2393, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 146.9, "tpot_ms": 6.8, "card_tps": 2938, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 144.3, "tpot_ms": 6.9, "card_tps": 3463, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 32, "user_tps": 139.4, "tpot_ms": 7.2, "card_tps": 4462, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 48, "user_tps": 130.6, "tpot_ms": 7.7, "card_tps": 6268, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 64, "user_tps": 122.8, "tpot_ms": 8.1, "card_tps": 7860, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 96, "user_tps": 108.5, "tpot_ms": 9.2, "card_tps": 10412, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 128, "user_tps": 94.4, "tpot_ms": 10.6, "card_tps": 12086, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 192, "user_tps": 75.0, "tpot_ms": 13.3, "card_tps": 14402, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 256, "user_tps": 62.2, "tpot_ms": 16.1, "card_tps": 15927, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 384, "user_tps": 46.4, "tpot_ms": 21.6, "card_tps": 17815, "w_read_gb": 8.3, "bottleneck": "Compute"}]}, "HGX_B300": {"prec": "fp4", "ep": 8, "p_8k": 109459, "p_64k": 102376, "mfu_p": 15.0, "u_max_spec": 513.9, "u_max_nospec": 216.2, "d_100u": 3948, "d_50u": 11930, "d_pk_8k": 13437, "d_pk_64k": 13752, "d_pk_8k_nospec": 13496, "w_res_gpu_gb": 38.8, "max_b_8k": 27841, "max_b_64k": 3480, "eff_8k_0hit": {"pd_ratio": 0.87, "eff_out": 6373, "eff_total": 57358}, "eff_64k_0hit": {"pd_ratio": 7.59, "eff_out": 1413, "eff_total": 91877}, "eff_64k_85hit": {"pd_ratio": 1.14, "eff_out": 5679, "eff_total": 369115}, "pareto_8k_spec": [{"b_gpu": 0.125, "user_tps": 513.9, "tpot_ms": 1.9, "card_tps": 64, "w_read_gb": 4.9, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 472.7, "tpot_ms": 2.1, "card_tps": 118, "w_read_gb": 7.0, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 411.8, "tpot_ms": 2.4, "card_tps": 206, "w_read_gb": 10.6, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 336.8, "tpot_ms": 3.0, "card_tps": 337, "w_read_gb": 16.6, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 262.5, "tpot_ms": 3.8, "card_tps": 525, "w_read_gb": 24.6, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 225.0, "tpot_ms": 4.4, "card_tps": 675, "w_read_gb": 29.7, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 201.9, "tpot_ms": 5.0, "card_tps": 808, "w_read_gb": 33.1, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 174.2, "tpot_ms": 5.7, "card_tps": 1045, "w_read_gb": 37.1, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 158.7, "tpot_ms": 6.3, "card_tps": 1270, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 142.7, "tpot_ms": 7.0, "card_tps": 1712, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 131.4, "tpot_ms": 7.6, "card_tps": 2102, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 122.9, "tpot_ms": 8.1, "card_tps": 2458, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 116.3, "tpot_ms": 8.6, "card_tps": 2790, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 32, "user_tps": 106.4, "tpot_ms": 9.4, "card_tps": 3403, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 48, "user_tps": 93.6, "tpot_ms": 10.7, "card_tps": 4493, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 64, "user_tps": 85.3, "tpot_ms": 11.7, "card_tps": 5459, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 96, "user_tps": 74.3, "tpot_ms": 13.5, "card_tps": 7131, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 128, "user_tps": 66.7, "tpot_ms": 15.0, "card_tps": 8544, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 192, "user_tps": 56.3, "tpot_ms": 17.7, "card_tps": 10819, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 256, "user_tps": 48.0, "tpot_ms": 20.8, "card_tps": 12283, "w_read_gb": 38.8, "bottleneck": "Compute"}, {"b_gpu": 384, "user_tps": 35.0, "tpot_ms": 28.6, "card_tps": 13437, "w_read_gb": 38.8, "bottleneck": "Compute"}], "pareto_64k_spec": [{"b_gpu": 0.125, "user_tps": 513.9, "tpot_ms": 1.9, "card_tps": 64, "w_read_gb": 4.9, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 472.7, "tpot_ms": 2.1, "card_tps": 118, "w_read_gb": 7.0, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 411.8, "tpot_ms": 2.4, "card_tps": 206, "w_read_gb": 10.6, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 336.8, "tpot_ms": 3.0, "card_tps": 337, "w_read_gb": 16.6, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 262.5, "tpot_ms": 3.8, "card_tps": 525, "w_read_gb": 24.6, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 225.0, "tpot_ms": 4.4, "card_tps": 675, "w_read_gb": 29.7, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 201.9, "tpot_ms": 5.0, "card_tps": 808, "w_read_gb": 33.1, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 174.2, "tpot_ms": 5.7, "card_tps": 1045, "w_read_gb": 37.1, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 158.7, "tpot_ms": 6.3, "card_tps": 1270, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 142.6, "tpot_ms": 7.0, "card_tps": 1711, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 131.3, "tpot_ms": 7.6, "card_tps": 2101, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 122.8, "tpot_ms": 8.1, "card_tps": 2456, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 116.1, "tpot_ms": 8.6, "card_tps": 2787, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 32, "user_tps": 106.2, "tpot_ms": 9.4, "card_tps": 3398, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 48, "user_tps": 93.4, "tpot_ms": 10.7, "card_tps": 4482, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 64, "user_tps": 85.0, "tpot_ms": 11.8, "card_tps": 5441, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 96, "user_tps": 73.9, "tpot_ms": 13.5, "card_tps": 7097, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 128, "user_tps": 66.3, "tpot_ms": 15.1, "card_tps": 8493, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 192, "user_tps": 55.9, "tpot_ms": 17.9, "card_tps": 10733, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 256, "user_tps": 48.7, "tpot_ms": 20.5, "card_tps": 12459, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 384, "user_tps": 35.8, "tpot_ms": 27.9, "card_tps": 13752, "w_read_gb": 38.8, "bottleneck": "Compute"}], "pareto_8k_nospec": [{"b_gpu": 0.125, "user_tps": 216.2, "tpot_ms": 4.6, "card_tps": 27, "w_read_gb": 3.4, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 210.8, "tpot_ms": 4.7, "card_tps": 53, "w_read_gb": 4.0, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 200.9, "tpot_ms": 5.0, "card_tps": 100, "w_read_gb": 5.2, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 184.5, "tpot_ms": 5.4, "card_tps": 184, "w_read_gb": 7.5, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 160.5, "tpot_ms": 6.2, "card_tps": 321, "w_read_gb": 11.7, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 143.9, "tpot_ms": 7.0, "card_tps": 432, "w_read_gb": 15.4, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 131.7, "tpot_ms": 7.6, "card_tps": 527, "w_read_gb": 18.7, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 115.4, "tpot_ms": 8.7, "card_tps": 693, "w_read_gb": 24.1, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 105.1, "tpot_ms": 9.5, "card_tps": 841, "w_read_gb": 28.4, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 93.1, "tpot_ms": 10.7, "card_tps": 1118, "w_read_gb": 34.2, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 86.7, "tpot_ms": 11.5, "card_tps": 1387, "w_read_gb": 37.7, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 84.2, "tpot_ms": 11.9, "card_tps": 1684, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 83.1, "tpot_ms": 12.0, "card_tps": 1995, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 32, "user_tps": 81.1, "tpot_ms": 12.3, "card_tps": 2595, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 48, "user_tps": 77.3, "tpot_ms": 12.9, "card_tps": 3711, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 64, "user_tps": 73.9, "tpot_ms": 13.5, "card_tps": 4727, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 96, "user_tps": 67.8, "tpot_ms": 14.7, "card_tps": 6510, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 128, "user_tps": 62.7, "tpot_ms": 16.0, "card_tps": 8023, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 192, "user_tps": 54.4, "tpot_ms": 18.4, "card_tps": 10453, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 256, "user_tps": 48.0, "tpot_ms": 20.8, "card_tps": 12294, "w_read_gb": 38.8, "bottleneck": "Compute"}, {"b_gpu": 384, "user_tps": 35.1, "tpot_ms": 28.5, "card_tps": 13496, "w_read_gb": 38.8, "bottleneck": "Compute"}]}, "GB200_NVL72": {"prec": "fp4", "ep": 64, "p_8k": 90270, "p_64k": 77674, "mfu_p": 16.7, "u_max_spec": 412.8, "u_max_nospec": 168.2, "d_100u": 10626, "d_50u": 14116, "d_pk_8k": 15078, "d_pk_64k": 14831, "d_pk_8k_nospec": 15264, "w_res_gpu_gb": 8.3, "max_b_8k": 22061, "max_b_64k": 2757, "eff_8k_0hit": {"pd_ratio": 1.25, "eff_out": 6271, "eff_total": 56439}, "eff_64k_0hit": {"pd_ratio": 11.4, "eff_out": 1116, "eff_total": 72523}, "eff_64k_85hit": {"pd_ratio": 1.71, "eff_out": 5105, "eff_total": 331802}, "pareto_8k_spec": [{"b_gpu": 0.125, "user_tps": 412.8, "tpot_ms": 2.4, "card_tps": 52, "w_read_gb": 5.6, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 398.4, "tpot_ms": 2.5, "card_tps": 100, "w_read_gb": 6.8, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 382.9, "tpot_ms": 2.6, "card_tps": 191, "w_read_gb": 8.0, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 374.1, "tpot_ms": 2.7, "card_tps": 374, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 362.8, "tpot_ms": 2.8, "card_tps": 726, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 352.3, "tpot_ms": 2.8, "card_tps": 1057, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 342.6, "tpot_ms": 2.9, "card_tps": 1370, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 325.0, "tpot_ms": 3.1, "card_tps": 1950, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 309.5, "tpot_ms": 3.2, "card_tps": 2476, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 283.4, "tpot_ms": 3.5, "card_tps": 3401, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 262.2, "tpot_ms": 3.8, "card_tps": 4196, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 244.7, "tpot_ms": 4.1, "card_tps": 4893, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 229.8, "tpot_ms": 4.4, "card_tps": 5515, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 32, "user_tps": 200.9, "tpot_ms": 5.0, "card_tps": 6429, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 48, "user_tps": 162.0, "tpot_ms": 6.2, "card_tps": 7778, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 64, "user_tps": 137.2, "tpot_ms": 7.3, "card_tps": 8781, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 96, "user_tps": 106.7, "tpot_ms": 9.4, "card_tps": 10242, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 128, "user_tps": 88.3, "tpot_ms": 11.3, "card_tps": 11297, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 192, "user_tps": 66.5, "tpot_ms": 15.0, "card_tps": 12770, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 256, "user_tps": 53.8, "tpot_ms": 18.6, "card_tps": 13774, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 384, "user_tps": 39.3, "tpot_ms": 25.5, "card_tps": 15078, "w_read_gb": 8.3, "bottleneck": "Compute"}], "pareto_64k_spec": [{"b_gpu": 0.125, "user_tps": 412.7, "tpot_ms": 2.4, "card_tps": 52, "w_read_gb": 5.6, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 398.3, "tpot_ms": 2.5, "card_tps": 100, "w_read_gb": 6.8, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 382.9, "tpot_ms": 2.6, "card_tps": 191, "w_read_gb": 8.0, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 374.0, "tpot_ms": 2.7, "card_tps": 374, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 362.6, "tpot_ms": 2.8, "card_tps": 725, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 352.0, "tpot_ms": 2.8, "card_tps": 1056, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 342.2, "tpot_ms": 2.9, "card_tps": 1369, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 324.5, "tpot_ms": 3.1, "card_tps": 1947, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 308.8, "tpot_ms": 3.2, "card_tps": 2471, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 282.5, "tpot_ms": 3.5, "card_tps": 3391, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 261.2, "tpot_ms": 3.8, "card_tps": 4180, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 243.6, "tpot_ms": 4.1, "card_tps": 4871, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 228.6, "tpot_ms": 4.4, "card_tps": 5487, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 32, "user_tps": 199.4, "tpot_ms": 5.0, "card_tps": 6380, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 48, "user_tps": 160.6, "tpot_ms": 6.2, "card_tps": 7707, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 64, "user_tps": 135.8, "tpot_ms": 7.4, "card_tps": 8692, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 96, "user_tps": 105.5, "tpot_ms": 9.5, "card_tps": 10123, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 128, "user_tps": 87.1, "tpot_ms": 11.5, "card_tps": 11154, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 192, "user_tps": 65.6, "tpot_ms": 15.2, "card_tps": 12590, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 256, "user_tps": 53.0, "tpot_ms": 18.9, "card_tps": 13567, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 384, "user_tps": 38.6, "tpot_ms": 25.9, "card_tps": 14831, "w_read_gb": 8.3, "bottleneck": "Compute"}], "pareto_8k_nospec": [{"b_gpu": 0.125, "user_tps": 168.2, "tpot_ms": 5.9, "card_tps": 21, "w_read_gb": 4.4, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 165.6, "tpot_ms": 6.0, "card_tps": 41, "w_read_gb": 4.9, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 161.4, "tpot_ms": 6.2, "card_tps": 81, "w_read_gb": 5.8, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 155.9, "tpot_ms": 6.4, "card_tps": 156, "w_read_gb": 7.0, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 150.4, "tpot_ms": 6.6, "card_tps": 301, "w_read_gb": 8.2, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 149.2, "tpot_ms": 6.7, "card_tps": 448, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 148.4, "tpot_ms": 6.7, "card_tps": 594, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 147.0, "tpot_ms": 6.8, "card_tps": 882, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 145.5, "tpot_ms": 6.9, "card_tps": 1164, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 142.7, "tpot_ms": 7.0, "card_tps": 1713, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 140.0, "tpot_ms": 7.1, "card_tps": 2240, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 137.4, "tpot_ms": 7.3, "card_tps": 2749, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 134.9, "tpot_ms": 7.4, "card_tps": 3238, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 32, "user_tps": 130.2, "tpot_ms": 7.7, "card_tps": 4166, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 48, "user_tps": 121.6, "tpot_ms": 8.2, "card_tps": 5839, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 64, "user_tps": 113.9, "tpot_ms": 8.8, "card_tps": 7287, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 96, "user_tps": 96.0, "tpot_ms": 10.4, "card_tps": 9212, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 128, "user_tps": 82.9, "tpot_ms": 12.1, "card_tps": 10615, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 192, "user_tps": 65.2, "tpot_ms": 15.3, "card_tps": 12522, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 256, "user_tps": 53.7, "tpot_ms": 18.6, "card_tps": 13758, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 384, "user_tps": 39.7, "tpot_ms": 25.2, "card_tps": 15264, "w_read_gb": 8.3, "bottleneck": "Compute"}]}, "HGX_B200": {"prec": "fp4", "ep": 8, "p_8k": 83676, "p_64k": 72000, "mfu_p": 17.2, "u_max_spec": 475.1, "u_max_nospec": 198.9, "d_100u": 3385, "d_50u": 9860, "d_pk_8k": 11444, "d_pk_64k": 11242, "d_pk_8k_nospec": 11505, "w_res_gpu_gb": 38.8, "max_b_8k": 16825, "max_b_64k": 2103, "eff_8k_0hit": {"pd_ratio": 0.94, "eff_out": 5075, "eff_total": 45679}, "eff_64k_0hit": {"pd_ratio": 8.58, "eff_out": 1008, "eff_total": 65489}, "eff_64k_85hit": {"pd_ratio": 1.29, "eff_out": 4220, "eff_total": 274295}, "pareto_8k_spec": [{"b_gpu": 0.125, "user_tps": 475.1, "tpot_ms": 2.1, "card_tps": 59, "w_read_gb": 4.9, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 439.4, "tpot_ms": 2.3, "card_tps": 110, "w_read_gb": 7.0, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 385.7, "tpot_ms": 2.6, "card_tps": 193, "w_read_gb": 10.6, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 318.4, "tpot_ms": 3.1, "card_tps": 318, "w_read_gb": 16.6, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 250.4, "tpot_ms": 4.0, "card_tps": 501, "w_read_gb": 24.6, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 215.4, "tpot_ms": 4.6, "card_tps": 646, "w_read_gb": 29.7, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 193.7, "tpot_ms": 5.2, "card_tps": 775, "w_read_gb": 33.1, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 167.4, "tpot_ms": 6.0, "card_tps": 1004, "w_read_gb": 37.1, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 152.6, "tpot_ms": 6.6, "card_tps": 1221, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 137.0, "tpot_ms": 7.3, "card_tps": 1644, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 126.0, "tpot_ms": 7.9, "card_tps": 2016, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 117.7, "tpot_ms": 8.5, "card_tps": 2355, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 111.3, "tpot_ms": 9.0, "card_tps": 2670, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 32, "user_tps": 101.6, "tpot_ms": 9.8, "card_tps": 3252, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 48, "user_tps": 89.2, "tpot_ms": 11.2, "card_tps": 4280, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 64, "user_tps": 81.1, "tpot_ms": 12.3, "card_tps": 5187, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 96, "user_tps": 70.3, "tpot_ms": 14.2, "card_tps": 6746, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 128, "user_tps": 62.9, "tpot_ms": 15.9, "card_tps": 8053, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 192, "user_tps": 51.0, "tpot_ms": 19.6, "card_tps": 9784, "w_read_gb": 38.8, "bottleneck": "Compute"}, {"b_gpu": 256, "user_tps": 41.1, "tpot_ms": 24.3, "card_tps": 10534, "w_read_gb": 38.8, "bottleneck": "Compute"}, {"b_gpu": 384, "user_tps": 29.8, "tpot_ms": 33.6, "card_tps": 11444, "w_read_gb": 38.8, "bottleneck": "Compute"}], "pareto_64k_spec": [{"b_gpu": 0.125, "user_tps": 475.1, "tpot_ms": 2.1, "card_tps": 59, "w_read_gb": 4.9, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 439.3, "tpot_ms": 2.3, "card_tps": 110, "w_read_gb": 7.0, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 385.6, "tpot_ms": 2.6, "card_tps": 193, "w_read_gb": 10.6, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 318.3, "tpot_ms": 3.1, "card_tps": 318, "w_read_gb": 16.6, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 250.2, "tpot_ms": 4.0, "card_tps": 500, "w_read_gb": 24.6, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 215.3, "tpot_ms": 4.6, "card_tps": 646, "w_read_gb": 29.7, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 193.6, "tpot_ms": 5.2, "card_tps": 774, "w_read_gb": 33.1, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 167.2, "tpot_ms": 6.0, "card_tps": 1003, "w_read_gb": 37.1, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 152.4, "tpot_ms": 6.6, "card_tps": 1219, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 136.7, "tpot_ms": 7.3, "card_tps": 1640, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 125.7, "tpot_ms": 8.0, "card_tps": 2011, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 117.4, "tpot_ms": 8.5, "card_tps": 2348, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 110.9, "tpot_ms": 9.0, "card_tps": 2661, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 32, "user_tps": 101.2, "tpot_ms": 9.9, "card_tps": 3238, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 48, "user_tps": 88.7, "tpot_ms": 11.3, "card_tps": 4256, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 64, "user_tps": 80.5, "tpot_ms": 12.4, "card_tps": 5151, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 96, "user_tps": 69.6, "tpot_ms": 14.4, "card_tps": 6682, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 128, "user_tps": 62.2, "tpot_ms": 16.1, "card_tps": 7961, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 192, "user_tps": 50.2, "tpot_ms": 19.9, "card_tps": 9634, "w_read_gb": 38.8, "bottleneck": "Compute"}, {"b_gpu": 256, "user_tps": 40.5, "tpot_ms": 24.7, "card_tps": 10362, "w_read_gb": 38.8, "bottleneck": "Compute"}, {"b_gpu": 384, "user_tps": 29.3, "tpot_ms": 34.2, "card_tps": 11242, "w_read_gb": 38.8, "bottleneck": "Compute"}], "pareto_8k_nospec": [{"b_gpu": 0.125, "user_tps": 198.9, "tpot_ms": 5.0, "card_tps": 25, "w_read_gb": 3.4, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 194.3, "tpot_ms": 5.1, "card_tps": 49, "w_read_gb": 4.0, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 185.9, "tpot_ms": 5.4, "card_tps": 93, "w_read_gb": 5.2, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 171.7, "tpot_ms": 5.8, "card_tps": 172, "w_read_gb": 7.5, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 150.6, "tpot_ms": 6.6, "card_tps": 301, "w_read_gb": 11.7, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 135.8, "tpot_ms": 7.4, "card_tps": 407, "w_read_gb": 15.4, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 124.9, "tpot_ms": 8.0, "card_tps": 500, "w_read_gb": 18.7, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 110.0, "tpot_ms": 9.1, "card_tps": 660, "w_read_gb": 24.1, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 100.5, "tpot_ms": 9.9, "card_tps": 804, "w_read_gb": 28.4, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 89.4, "tpot_ms": 11.2, "card_tps": 1073, "w_read_gb": 34.2, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 83.3, "tpot_ms": 12.0, "card_tps": 1333, "w_read_gb": 37.7, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 80.9, "tpot_ms": 12.4, "card_tps": 1618, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 79.8, "tpot_ms": 12.5, "card_tps": 1916, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 32, "user_tps": 77.7, "tpot_ms": 12.9, "card_tps": 2488, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 48, "user_tps": 73.9, "tpot_ms": 13.5, "card_tps": 3547, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 64, "user_tps": 70.4, "tpot_ms": 14.2, "card_tps": 4506, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 96, "user_tps": 64.3, "tpot_ms": 15.5, "card_tps": 6176, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 128, "user_tps": 59.2, "tpot_ms": 16.9, "card_tps": 7581, "w_read_gb": 38.8, "bottleneck": "HBM_BW"}, {"b_gpu": 192, "user_tps": 50.8, "tpot_ms": 19.7, "card_tps": 9760, "w_read_gb": 38.8, "bottleneck": "Compute"}, {"b_gpu": 256, "user_tps": 41.3, "tpot_ms": 24.2, "card_tps": 10561, "w_read_gb": 38.8, "bottleneck": "Compute"}, {"b_gpu": 384, "user_tps": 30.0, "tpot_ms": 33.4, "card_tps": 11505, "w_read_gb": 38.8, "bottleneck": "Compute"}]}, "H200_SXM": {"prec": "fp8", "ep": 8, "p_8k": 38510, "p_64k": 33137, "mfu_p": 36.0, "u_max_spec": 317.4, "u_max_nospec": 141.5, "d_100u": 287, "d_50u": 1138, "d_pk_8k": 5658, "d_pk_64k": 5542, "d_pk_8k_nospec": 5697, "w_res_gpu_gb": 70.6, "max_b_8k": 7249, "max_b_64k": 906, "eff_8k_0hit": {"pd_ratio": 0.24, "eff_out": 920, "eff_total": 8284}, "eff_64k_0hit": {"pd_ratio": 2.18, "eff_out": 355, "eff_total": 23067}, "eff_64k_85hit": {"pd_ratio": 0.33, "eff_out": 850, "eff_total": 55261}, "pareto_8k_spec": [{"b_gpu": 0.125, "user_tps": 317.4, "tpot_ms": 3.2, "card_tps": 40, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 274.5, "tpot_ms": 3.6, "card_tps": 69, "w_read_gb": 12.1, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 219.8, "tpot_ms": 4.5, "card_tps": 110, "w_read_gb": 18.8, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 163.9, "tpot_ms": 6.1, "card_tps": 164, "w_read_gb": 29.7, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 118.0, "tpot_ms": 8.5, "card_tps": 236, "w_read_gb": 44.6, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 97.7, "tpot_ms": 10.2, "card_tps": 293, "w_read_gb": 54.0, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 86.1, "tpot_ms": 11.6, "card_tps": 345, "w_read_gb": 60.2, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 73.0, "tpot_ms": 13.7, "card_tps": 438, "w_read_gb": 67.6, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 66.2, "tpot_ms": 15.1, "card_tps": 530, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 59.8, "tpot_ms": 16.7, "card_tps": 717, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 55.3, "tpot_ms": 18.1, "card_tps": 884, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 51.9, "tpot_ms": 19.3, "card_tps": 1037, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 49.2, "tpot_ms": 20.3, "card_tps": 1181, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 32, "user_tps": 45.3, "tpot_ms": 22.1, "card_tps": 1449, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 48, "user_tps": 40.3, "tpot_ms": 24.8, "card_tps": 1932, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 64, "user_tps": 37.0, "tpot_ms": 27.0, "card_tps": 2368, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 96, "user_tps": 32.7, "tpot_ms": 30.6, "card_tps": 3142, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 128, "user_tps": 29.8, "tpot_ms": 33.6, "card_tps": 3815, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 192, "user_tps": 25.7, "tpot_ms": 38.9, "card_tps": 4937, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 256, "user_tps": 20.6, "tpot_ms": 48.6, "card_tps": 5269, "w_read_gb": 70.6, "bottleneck": "Compute"}, {"b_gpu": 384, "user_tps": 14.7, "tpot_ms": 67.9, "card_tps": 5658, "w_read_gb": 70.6, "bottleneck": "Compute"}], "pareto_64k_spec": [{"b_gpu": 0.125, "user_tps": 317.4, "tpot_ms": 3.2, "card_tps": 40, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 274.5, "tpot_ms": 3.6, "card_tps": 69, "w_read_gb": 12.1, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 219.7, "tpot_ms": 4.6, "card_tps": 110, "w_read_gb": 18.8, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 163.8, "tpot_ms": 6.1, "card_tps": 164, "w_read_gb": 29.7, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 117.9, "tpot_ms": 8.5, "card_tps": 236, "w_read_gb": 44.6, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 97.7, "tpot_ms": 10.2, "card_tps": 293, "w_read_gb": 54.0, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 86.1, "tpot_ms": 11.6, "card_tps": 344, "w_read_gb": 60.2, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 73.0, "tpot_ms": 13.7, "card_tps": 438, "w_read_gb": 67.6, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 66.2, "tpot_ms": 15.1, "card_tps": 529, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 59.7, "tpot_ms": 16.8, "card_tps": 716, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 55.1, "tpot_ms": 18.1, "card_tps": 882, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 51.7, "tpot_ms": 19.3, "card_tps": 1035, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 49.1, "tpot_ms": 20.4, "card_tps": 1178, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 32, "user_tps": 45.1, "tpot_ms": 22.2, "card_tps": 1444, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 48, "user_tps": 40.1, "tpot_ms": 25.0, "card_tps": 1923, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 64, "user_tps": 36.8, "tpot_ms": 27.2, "card_tps": 2354, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 96, "user_tps": 32.5, "tpot_ms": 30.8, "card_tps": 3116, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 128, "user_tps": 29.5, "tpot_ms": 33.9, "card_tps": 3777, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 192, "user_tps": 25.3, "tpot_ms": 39.6, "card_tps": 4852, "w_read_gb": 70.6, "bottleneck": "Compute"}, {"b_gpu": 256, "user_tps": 20.2, "tpot_ms": 49.5, "card_tps": 5168, "w_read_gb": 70.6, "bottleneck": "Compute"}, {"b_gpu": 384, "user_tps": 14.4, "tpot_ms": 69.3, "card_tps": 5542, "w_read_gb": 70.6, "bottleneck": "Compute"}], "pareto_8k_nospec": [{"b_gpu": 0.125, "user_tps": 141.5, "tpot_ms": 7.1, "card_tps": 18, "w_read_gb": 5.4, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 134.7, "tpot_ms": 7.4, "card_tps": 34, "w_read_gb": 6.6, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 123.0, "tpot_ms": 8.1, "card_tps": 62, "w_read_gb": 8.8, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 105.6, "tpot_ms": 9.5, "card_tps": 106, "w_read_gb": 13.0, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 83.9, "tpot_ms": 11.9, "card_tps": 168, "w_read_gb": 20.8, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 71.0, "tpot_ms": 14.1, "card_tps": 213, "w_read_gb": 27.6, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 62.5, "tpot_ms": 16.0, "card_tps": 250, "w_read_gb": 33.7, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 52.1, "tpot_ms": 19.2, "card_tps": 312, "w_read_gb": 43.7, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 46.0, "tpot_ms": 21.7, "card_tps": 368, "w_read_gb": 51.5, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 39.5, "tpot_ms": 25.3, "card_tps": 474, "w_read_gb": 62.2, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 36.3, "tpot_ms": 27.6, "card_tps": 580, "w_read_gb": 68.7, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 35.2, "tpot_ms": 28.4, "card_tps": 703, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 34.8, "tpot_ms": 28.7, "card_tps": 836, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 32, "user_tps": 34.1, "tpot_ms": 29.3, "card_tps": 1093, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 48, "user_tps": 32.9, "tpot_ms": 30.4, "card_tps": 1579, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 64, "user_tps": 31.7, "tpot_ms": 31.5, "card_tps": 2030, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 96, "user_tps": 29.6, "tpot_ms": 33.8, "card_tps": 2842, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 128, "user_tps": 27.8, "tpot_ms": 36.0, "card_tps": 3553, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 192, "user_tps": 24.7, "tpot_ms": 40.5, "card_tps": 4739, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 256, "user_tps": 20.7, "tpot_ms": 48.3, "card_tps": 5298, "w_read_gb": 70.6, "bottleneck": "Compute"}, {"b_gpu": 384, "user_tps": 14.8, "tpot_ms": 67.4, "card_tps": 5697, "w_read_gb": 70.6, "bottleneck": "Compute"}]}, "H20_141G": {"prec": "fp8", "ep": 8, "p_8k": 7040, "p_64k": 6058, "mfu_p": 44.0, "u_max_spec": 289.5, "u_max_nospec": 127.7, "d_100u": 259, "d_50u": 795, "d_pk_8k": 1630, "d_pk_64k": 1589, "d_pk_8k_nospec": 1650, "w_res_gpu_gb": 70.6, "max_b_8k": 7249, "max_b_64k": 906, "eff_8k_0hit": {"pd_ratio": 0.9, "eff_out": 418, "eff_total": 3759}, "eff_64k_0hit": {"pd_ratio": 8.3, "eff_out": 84, "eff_total": 5491}, "eff_64k_85hit": {"pd_ratio": 1.25, "eff_out": 350, "eff_total": 22752}, "pareto_8k_spec": [{"b_gpu": 0.125, "user_tps": 289.5, "tpot_ms": 3.5, "card_tps": 36, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 252.9, "tpot_ms": 4.0, "card_tps": 63, "w_read_gb": 12.1, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 205.2, "tpot_ms": 4.9, "card_tps": 103, "w_read_gb": 18.8, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 154.8, "tpot_ms": 6.5, "card_tps": 155, "w_read_gb": 29.7, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 112.1, "tpot_ms": 8.9, "card_tps": 224, "w_read_gb": 44.6, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 92.9, "tpot_ms": 10.8, "card_tps": 279, "w_read_gb": 54.0, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 81.7, "tpot_ms": 12.2, "card_tps": 327, "w_read_gb": 60.2, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 68.8, "tpot_ms": 14.5, "card_tps": 413, "w_read_gb": 67.6, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 61.9, "tpot_ms": 16.2, "card_tps": 495, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 54.8, "tpot_ms": 18.2, "card_tps": 658, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 49.9, "tpot_ms": 20.0, "card_tps": 798, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 46.2, "tpot_ms": 21.7, "card_tps": 924, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 43.0, "tpot_ms": 23.3, "card_tps": 1032, "w_read_gb": 70.6, "bottleneck": "Compute"}, {"b_gpu": 32, "user_tps": 35.0, "tpot_ms": 28.6, "card_tps": 1120, "w_read_gb": 70.6, "bottleneck": "Compute"}, {"b_gpu": 48, "user_tps": 25.8, "tpot_ms": 38.7, "card_tps": 1239, "w_read_gb": 70.6, "bottleneck": "Compute"}, {"b_gpu": 64, "user_tps": 20.6, "tpot_ms": 48.6, "card_tps": 1317, "w_read_gb": 70.6, "bottleneck": "Compute"}, {"b_gpu": 96, "user_tps": 14.7, "tpot_ms": 67.8, "card_tps": 1416, "w_read_gb": 70.6, "bottleneck": "Compute"}, {"b_gpu": 128, "user_tps": 11.5, "tpot_ms": 86.7, "card_tps": 1476, "w_read_gb": 70.6, "bottleneck": "Compute"}, {"b_gpu": 192, "user_tps": 8.1, "tpot_ms": 124.1, "card_tps": 1547, "w_read_gb": 70.6, "bottleneck": "Compute"}, {"b_gpu": 256, "user_tps": 6.2, "tpot_ms": 161.4, "card_tps": 1586, "w_read_gb": 70.6, "bottleneck": "Compute"}, {"b_gpu": 384, "user_tps": 4.2, "tpot_ms": 235.6, "card_tps": 1630, "w_read_gb": 70.6, "bottleneck": "Compute"}], "pareto_64k_spec": [{"b_gpu": 0.125, "user_tps": 289.4, "tpot_ms": 3.5, "card_tps": 36, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 252.9, "tpot_ms": 4.0, "card_tps": 63, "w_read_gb": 12.1, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 205.1, "tpot_ms": 4.9, "card_tps": 103, "w_read_gb": 18.8, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 154.7, "tpot_ms": 6.5, "card_tps": 155, "w_read_gb": 29.7, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 112.0, "tpot_ms": 8.9, "card_tps": 224, "w_read_gb": 44.6, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 92.7, "tpot_ms": 10.8, "card_tps": 278, "w_read_gb": 54.0, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 81.5, "tpot_ms": 12.3, "card_tps": 326, "w_read_gb": 60.2, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 68.6, "tpot_ms": 14.6, "card_tps": 412, "w_read_gb": 67.6, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 61.7, "tpot_ms": 16.2, "card_tps": 494, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 54.6, "tpot_ms": 18.3, "card_tps": 656, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 49.7, "tpot_ms": 20.1, "card_tps": 795, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 46.0, "tpot_ms": 21.8, "card_tps": 919, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 42.2, "tpot_ms": 23.7, "card_tps": 1014, "w_read_gb": 70.6, "bottleneck": "Compute"}, {"b_gpu": 32, "user_tps": 34.3, "tpot_ms": 29.1, "card_tps": 1099, "w_read_gb": 70.6, "bottleneck": "Compute"}, {"b_gpu": 48, "user_tps": 25.3, "tpot_ms": 39.6, "card_tps": 1213, "w_read_gb": 70.6, "bottleneck": "Compute"}, {"b_gpu": 64, "user_tps": 20.1, "tpot_ms": 49.7, "card_tps": 1289, "w_read_gb": 70.6, "bottleneck": "Compute"}, {"b_gpu": 96, "user_tps": 14.4, "tpot_ms": 69.4, "card_tps": 1384, "w_read_gb": 70.6, "bottleneck": "Compute"}, {"b_gpu": 128, "user_tps": 11.3, "tpot_ms": 88.8, "card_tps": 1442, "w_read_gb": 70.6, "bottleneck": "Compute"}, {"b_gpu": 192, "user_tps": 7.9, "tpot_ms": 127.2, "card_tps": 1509, "w_read_gb": 70.6, "bottleneck": "Compute"}, {"b_gpu": 256, "user_tps": 6.0, "tpot_ms": 165.5, "card_tps": 1547, "w_read_gb": 70.6, "bottleneck": "Compute"}, {"b_gpu": 384, "user_tps": 4.1, "tpot_ms": 241.7, "card_tps": 1589, "w_read_gb": 70.6, "bottleneck": "Compute"}], "pareto_8k_nospec": [{"b_gpu": 0.125, "user_tps": 127.7, "tpot_ms": 7.8, "card_tps": 16, "w_read_gb": 5.4, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 122.1, "tpot_ms": 8.2, "card_tps": 31, "w_read_gb": 6.6, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 112.4, "tpot_ms": 8.9, "card_tps": 56, "w_read_gb": 8.8, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 97.5, "tpot_ms": 10.3, "card_tps": 98, "w_read_gb": 13.0, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 78.6, "tpot_ms": 12.7, "card_tps": 157, "w_read_gb": 20.8, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 67.0, "tpot_ms": 14.9, "card_tps": 201, "w_read_gb": 27.6, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 59.2, "tpot_ms": 16.9, "card_tps": 237, "w_read_gb": 33.7, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 49.5, "tpot_ms": 20.2, "card_tps": 297, "w_read_gb": 43.7, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 43.8, "tpot_ms": 22.9, "card_tps": 350, "w_read_gb": 51.5, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 37.4, "tpot_ms": 26.7, "card_tps": 449, "w_read_gb": 62.2, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 34.1, "tpot_ms": 29.3, "card_tps": 546, "w_read_gb": 68.7, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 32.7, "tpot_ms": 30.6, "card_tps": 654, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 32.0, "tpot_ms": 31.2, "card_tps": 768, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 32, "user_tps": 30.7, "tpot_ms": 32.6, "card_tps": 982, "w_read_gb": 70.6, "bottleneck": "HBM_BW"}, {"b_gpu": 48, "user_tps": 25.9, "tpot_ms": 38.6, "card_tps": 1245, "w_read_gb": 70.6, "bottleneck": "Compute"}, {"b_gpu": 64, "user_tps": 20.9, "tpot_ms": 47.8, "card_tps": 1339, "w_read_gb": 70.6, "bottleneck": "Compute"}, {"b_gpu": 96, "user_tps": 15.1, "tpot_ms": 66.3, "card_tps": 1448, "w_read_gb": 70.6, "bottleneck": "Compute"}, {"b_gpu": 128, "user_tps": 11.8, "tpot_ms": 84.8, "card_tps": 1510, "w_read_gb": 70.6, "bottleneck": "Compute"}, {"b_gpu": 192, "user_tps": 8.2, "tpot_ms": 121.7, "card_tps": 1577, "w_read_gb": 70.6, "bottleneck": "Compute"}, {"b_gpu": 256, "user_tps": 6.3, "tpot_ms": 158.7, "card_tps": 1613, "w_read_gb": 70.6, "bottleneck": "Compute"}, {"b_gpu": 384, "user_tps": 4.3, "tpot_ms": 232.7, "card_tps": 1650, "w_read_gb": 70.6, "bottleneck": "Compute"}]}, "H20_96G": {"prec": "fp8", "ep": 16, "p_8k": 6720, "p_64k": 5782, "mfu_p": 42.0, "u_max_spec": 187.4, "u_max_nospec": 80.3, "d_100u": 185, "d_50u": 902, "d_pk_8k": 1714, "d_pk_64k": 1674, "d_pk_8k_nospec": 1734, "w_res_gpu_gb": 37.4, "max_b_8k": 6503, "max_b_64k": 812, "eff_8k_0hit": {"pd_ratio": 1.07, "eff_out": 435, "eff_total": 3915}, "eff_64k_0hit": {"pd_ratio": 9.75, "eff_out": 82, "eff_total": 5326}, "eff_64k_85hit": {"pd_ratio": 1.46, "eff_out": 358, "eff_total": 23252}, "pareto_8k_spec": [{"b_gpu": 0.125, "user_tps": 187.4, "tpot_ms": 5.3, "card_tps": 23, "w_read_gb": 8.2, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 169.6, "tpot_ms": 5.9, "card_tps": 42, "w_read_gb": 11.7, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 145.6, "tpot_ms": 6.9, "card_tps": 73, "w_read_gb": 17.4, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 119.7, "tpot_ms": 8.4, "card_tps": 120, "w_read_gb": 25.4, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 97.2, "tpot_ms": 10.3, "card_tps": 194, "w_read_gb": 33.7, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 86.6, "tpot_ms": 11.5, "card_tps": 260, "w_read_gb": 37.3, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 81.8, "tpot_ms": 12.2, "card_tps": 327, "w_read_gb": 37.4, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 74.4, "tpot_ms": 13.4, "card_tps": 447, "w_read_gb": 37.4, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 68.7, "tpot_ms": 14.6, "card_tps": 550, "w_read_gb": 37.4, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 60.5, "tpot_ms": 16.5, "card_tps": 725, "w_read_gb": 37.4, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 53.8, "tpot_ms": 18.6, "card_tps": 861, "w_read_gb": 37.4, "bottleneck": "Compute"}, {"b_gpu": 20, "user_tps": 46.8, "tpot_ms": 21.4, "card_tps": 936, "w_read_gb": 37.4, "bottleneck": "Compute"}, {"b_gpu": 24, "user_tps": 41.6, "tpot_ms": 24.0, "card_tps": 998, "w_read_gb": 37.4, "bottleneck": "Compute"}, {"b_gpu": 32, "user_tps": 34.3, "tpot_ms": 29.2, "card_tps": 1097, "w_read_gb": 37.4, "bottleneck": "Compute"}, {"b_gpu": 48, "user_tps": 25.7, "tpot_ms": 38.9, "card_tps": 1234, "w_read_gb": 37.4, "bottleneck": "Compute"}, {"b_gpu": 64, "user_tps": 20.7, "tpot_ms": 48.3, "card_tps": 1326, "w_read_gb": 37.4, "bottleneck": "Compute"}, {"b_gpu": 96, "user_tps": 15.1, "tpot_ms": 66.4, "card_tps": 1445, "w_read_gb": 37.4, "bottleneck": "Compute"}, {"b_gpu": 128, "user_tps": 11.9, "tpot_ms": 84.2, "card_tps": 1520, "w_read_gb": 37.4, "bottleneck": "Compute"}, {"b_gpu": 192, "user_tps": 8.4, "tpot_ms": 119.4, "card_tps": 1608, "w_read_gb": 37.4, "bottleneck": "Compute"}, {"b_gpu": 256, "user_tps": 6.5, "tpot_ms": 154.4, "card_tps": 1658, "w_read_gb": 37.4, "bottleneck": "Compute"}, {"b_gpu": 384, "user_tps": 4.5, "tpot_ms": 224.0, "card_tps": 1714, "w_read_gb": 37.4, "bottleneck": "Compute"}], "pareto_64k_spec": [{"b_gpu": 0.125, "user_tps": 187.4, "tpot_ms": 5.3, "card_tps": 23, "w_read_gb": 8.2, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 169.5, "tpot_ms": 5.9, "card_tps": 42, "w_read_gb": 11.7, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 145.6, "tpot_ms": 6.9, "card_tps": 73, "w_read_gb": 17.4, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 119.7, "tpot_ms": 8.4, "card_tps": 120, "w_read_gb": 25.4, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 97.1, "tpot_ms": 10.3, "card_tps": 194, "w_read_gb": 33.7, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 86.5, "tpot_ms": 11.6, "card_tps": 259, "w_read_gb": 37.3, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 81.7, "tpot_ms": 12.2, "card_tps": 327, "w_read_gb": 37.4, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 74.2, "tpot_ms": 13.5, "card_tps": 445, "w_read_gb": 37.4, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 68.5, "tpot_ms": 14.6, "card_tps": 548, "w_read_gb": 37.4, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 60.2, "tpot_ms": 16.6, "card_tps": 723, "w_read_gb": 37.4, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 53.1, "tpot_ms": 18.8, "card_tps": 849, "w_read_gb": 37.4, "bottleneck": "Compute"}, {"b_gpu": 20, "user_tps": 46.1, "tpot_ms": 21.7, "card_tps": 922, "w_read_gb": 37.4, "bottleneck": "Compute"}, {"b_gpu": 24, "user_tps": 41.0, "tpot_ms": 24.4, "card_tps": 983, "w_read_gb": 37.4, "bottleneck": "Compute"}, {"b_gpu": 32, "user_tps": 33.7, "tpot_ms": 29.7, "card_tps": 1079, "w_read_gb": 37.4, "bottleneck": "Compute"}, {"b_gpu": 48, "user_tps": 25.2, "tpot_ms": 39.6, "card_tps": 1211, "w_read_gb": 37.4, "bottleneck": "Compute"}, {"b_gpu": 64, "user_tps": 20.3, "tpot_ms": 49.2, "card_tps": 1301, "w_read_gb": 37.4, "bottleneck": "Compute"}, {"b_gpu": 96, "user_tps": 14.7, "tpot_ms": 67.8, "card_tps": 1416, "w_read_gb": 37.4, "bottleneck": "Compute"}, {"b_gpu": 128, "user_tps": 11.6, "tpot_ms": 86.1, "card_tps": 1487, "w_read_gb": 37.4, "bottleneck": "Compute"}, {"b_gpu": 192, "user_tps": 8.2, "tpot_ms": 122.2, "card_tps": 1572, "w_read_gb": 37.4, "bottleneck": "Compute"}, {"b_gpu": 256, "user_tps": 6.3, "tpot_ms": 158.0, "card_tps": 1620, "w_read_gb": 37.4, "bottleneck": "Compute"}, {"b_gpu": 384, "user_tps": 4.4, "tpot_ms": 229.4, "card_tps": 1674, "w_read_gb": 37.4, "bottleneck": "Compute"}], "pareto_8k_nospec": [{"b_gpu": 0.125, "user_tps": 80.3, "tpot_ms": 12.5, "card_tps": 10, "w_read_gb": 5.4, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 77.7, "tpot_ms": 12.9, "card_tps": 19, "w_read_gb": 6.5, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 73.1, "tpot_ms": 13.7, "card_tps": 37, "w_read_gb": 8.6, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 66.0, "tpot_ms": 15.2, "card_tps": 66, "w_read_gb": 12.5, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 56.7, "tpot_ms": 17.6, "card_tps": 113, "w_read_gb": 19.0, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 51.0, "tpot_ms": 19.6, "card_tps": 153, "w_read_gb": 24.0, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 47.2, "tpot_ms": 21.2, "card_tps": 189, "w_read_gb": 27.9, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 42.6, "tpot_ms": 23.5, "card_tps": 256, "w_read_gb": 33.2, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 40.0, "tpot_ms": 25.0, "card_tps": 320, "w_read_gb": 36.5, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 38.3, "tpot_ms": 26.1, "card_tps": 460, "w_read_gb": 37.4, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 37.3, "tpot_ms": 26.8, "card_tps": 597, "w_read_gb": 37.4, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 36.3, "tpot_ms": 27.6, "card_tps": 726, "w_read_gb": 37.4, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 35.3, "tpot_ms": 28.3, "card_tps": 848, "w_read_gb": 37.4, "bottleneck": "HBM_BW"}, {"b_gpu": 32, "user_tps": 32.5, "tpot_ms": 30.8, "card_tps": 1040, "w_read_gb": 37.4, "bottleneck": "Compute"}, {"b_gpu": 48, "user_tps": 25.4, "tpot_ms": 39.4, "card_tps": 1217, "w_read_gb": 37.4, "bottleneck": "Compute"}, {"b_gpu": 64, "user_tps": 20.8, "tpot_ms": 48.1, "card_tps": 1331, "w_read_gb": 37.4, "bottleneck": "Compute"}, {"b_gpu": 96, "user_tps": 15.3, "tpot_ms": 65.4, "card_tps": 1467, "w_read_gb": 37.4, "bottleneck": "Compute"}, {"b_gpu": 128, "user_tps": 12.1, "tpot_ms": 82.8, "card_tps": 1547, "w_read_gb": 37.4, "bottleneck": "Compute"}, {"b_gpu": 192, "user_tps": 8.5, "tpot_ms": 117.4, "card_tps": 1635, "w_read_gb": 37.4, "bottleneck": "Compute"}, {"b_gpu": 256, "user_tps": 6.6, "tpot_ms": 152.1, "card_tps": 1683, "w_read_gb": 37.4, "bottleneck": "Compute"}, {"b_gpu": 384, "user_tps": 4.5, "tpot_ms": 221.4, "card_tps": 1734, "w_read_gb": 37.4, "bottleneck": "Compute"}]}, "Ascend_950DT": {"prec": "fp4", "ep": 64, "p_8k": 30270, "p_64k": 26047, "mfu_p": 28.0, "u_max_spec": 225.2, "u_max_nospec": 92.4, "d_100u": 3121, "d_50u": 4748, "d_pk_8k": 6623, "d_pk_64k": 6491, "d_pk_8k_nospec": 6760, "w_res_gpu_gb": 8.3, "max_b_8k": 16803, "max_b_64k": 2100, "eff_8k_0hit": {"pd_ratio": 1.25, "eff_out": 2106, "eff_total": 18951}, "eff_64k_0hit": {"pd_ratio": 11.42, "eff_out": 374, "eff_total": 24325}, "eff_64k_85hit": {"pd_ratio": 1.71, "eff_out": 1713, "eff_total": 111365}, "pareto_8k_spec": [{"b_gpu": 0.125, "user_tps": 225.2, "tpot_ms": 4.4, "card_tps": 28, "w_read_gb": 5.6, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 216.1, "tpot_ms": 4.6, "card_tps": 54, "w_read_gb": 6.8, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 206.5, "tpot_ms": 4.8, "card_tps": 103, "w_read_gb": 8.0, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 201.3, "tpot_ms": 5.0, "card_tps": 201, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 195.1, "tpot_ms": 5.1, "card_tps": 390, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 189.3, "tpot_ms": 5.3, "card_tps": 568, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 183.9, "tpot_ms": 5.4, "card_tps": 735, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 174.1, "tpot_ms": 5.7, "card_tps": 1045, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 165.5, "tpot_ms": 6.0, "card_tps": 1324, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 151.2, "tpot_ms": 6.6, "card_tps": 1814, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 138.7, "tpot_ms": 7.2, "card_tps": 2219, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 20, "user_tps": 125.5, "tpot_ms": 8.0, "card_tps": 2509, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 24, "user_tps": 114.8, "tpot_ms": 8.7, "card_tps": 2755, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 32, "user_tps": 98.6, "tpot_ms": 10.1, "card_tps": 3156, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 48, "user_tps": 77.9, "tpot_ms": 12.8, "card_tps": 3740, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 64, "user_tps": 65.1, "tpot_ms": 15.4, "card_tps": 4163, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 96, "user_tps": 49.6, "tpot_ms": 20.2, "card_tps": 4763, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 128, "user_tps": 40.5, "tpot_ms": 24.7, "card_tps": 5185, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 192, "user_tps": 30.0, "tpot_ms": 33.3, "card_tps": 5759, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 256, "user_tps": 24.0, "tpot_ms": 41.7, "card_tps": 6140, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 384, "user_tps": 17.2, "tpot_ms": 58.0, "card_tps": 6623, "w_read_gb": 8.3, "bottleneck": "Compute"}], "pareto_64k_spec": [{"b_gpu": 0.125, "user_tps": 225.2, "tpot_ms": 4.4, "card_tps": 28, "w_read_gb": 5.6, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 216.1, "tpot_ms": 4.6, "card_tps": 54, "w_read_gb": 6.8, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 206.5, "tpot_ms": 4.8, "card_tps": 103, "w_read_gb": 8.0, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 201.3, "tpot_ms": 5.0, "card_tps": 201, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 194.9, "tpot_ms": 5.1, "card_tps": 390, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 189.0, "tpot_ms": 5.3, "card_tps": 567, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 183.6, "tpot_ms": 5.4, "card_tps": 734, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 173.7, "tpot_ms": 5.8, "card_tps": 1042, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 165.1, "tpot_ms": 6.1, "card_tps": 1321, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 150.6, "tpot_ms": 6.6, "card_tps": 1807, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 137.6, "tpot_ms": 7.3, "card_tps": 2202, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 20, "user_tps": 124.4, "tpot_ms": 8.0, "card_tps": 2487, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 24, "user_tps": 113.7, "tpot_ms": 8.8, "card_tps": 2729, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 32, "user_tps": 97.6, "tpot_ms": 10.2, "card_tps": 3123, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 48, "user_tps": 77.0, "tpot_ms": 13.0, "card_tps": 3695, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 64, "user_tps": 64.2, "tpot_ms": 15.6, "card_tps": 4107, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 96, "user_tps": 48.9, "tpot_ms": 20.5, "card_tps": 4691, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 128, "user_tps": 39.9, "tpot_ms": 25.1, "card_tps": 5101, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 192, "user_tps": 29.5, "tpot_ms": 33.9, "card_tps": 5657, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 256, "user_tps": 23.5, "tpot_ms": 42.5, "card_tps": 6025, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 384, "user_tps": 16.9, "tpot_ms": 59.2, "card_tps": 6491, "w_read_gb": 8.3, "bottleneck": "Compute"}], "pareto_8k_nospec": [{"b_gpu": 0.125, "user_tps": 92.4, "tpot_ms": 10.8, "card_tps": 12, "w_read_gb": 4.4, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 90.7, "tpot_ms": 11.0, "card_tps": 23, "w_read_gb": 4.9, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 88.0, "tpot_ms": 11.4, "card_tps": 44, "w_read_gb": 5.8, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 84.5, "tpot_ms": 11.8, "card_tps": 84, "w_read_gb": 7.0, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 81.1, "tpot_ms": 12.3, "card_tps": 162, "w_read_gb": 8.2, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 80.3, "tpot_ms": 12.5, "card_tps": 241, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 79.9, "tpot_ms": 12.5, "card_tps": 320, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 79.0, "tpot_ms": 12.7, "card_tps": 474, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 78.2, "tpot_ms": 12.8, "card_tps": 626, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 76.6, "tpot_ms": 13.1, "card_tps": 919, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 75.1, "tpot_ms": 13.3, "card_tps": 1201, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 73.6, "tpot_ms": 13.6, "card_tps": 1472, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 72.2, "tpot_ms": 13.9, "card_tps": 1732, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 32, "user_tps": 69.5, "tpot_ms": 14.4, "card_tps": 2224, "w_read_gb": 8.3, "bottleneck": "HBM_BW"}, {"b_gpu": 48, "user_tps": 63.5, "tpot_ms": 15.7, "card_tps": 3050, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 64, "user_tps": 56.5, "tpot_ms": 17.7, "card_tps": 3617, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 96, "user_tps": 46.3, "tpot_ms": 21.6, "card_tps": 4443, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 128, "user_tps": 39.2, "tpot_ms": 25.5, "card_tps": 5016, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 192, "user_tps": 30.0, "tpot_ms": 33.3, "card_tps": 5759, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 256, "user_tps": 24.3, "tpot_ms": 41.2, "card_tps": 6219, "w_read_gb": 8.3, "bottleneck": "Compute"}, {"b_gpu": 384, "user_tps": 17.6, "tpot_ms": 56.8, "card_tps": 6760, "w_read_gb": 8.3, "bottleneck": "Compute"}]}}, "GLM_53": {"GB300_NVL72": {"prec": "fp4", "ep": 64, "p_8k": 39205, "p_64k": 36765, "mfu_p": 23.0, "u_max_nospec": 89.2, "u_max_spec": 202.1, "d_67u_nospec": 2506, "d_50u_nospec": 4720, "d_30u_nospec": 6593, "d_50u_spec": 5310, "d_30u_spec": 6565, "d_pk_8k_nospec": 7555, "d_pk_8k_spec": 7419, "d_pk_64k_spec": 4328, "w_res_gpu_gb": 15.1, "max_b_8k": 557, "max_b_64k": 69, "eff_8k_50u_nospec": {"pd_ratio": 0.96, "eff_out": 2404, "eff_total": 21639}, "eff_8k_67u_nospec": {"pd_ratio": 0.51, "eff_out": 1658, "eff_total": 14923}, "eff_8k_50u_spec": {"pd_ratio": 1.08, "eff_out": 2549, "eff_total": 22937}, "eff_64k_0hit_spec": {"pd_ratio": 7.53, "eff_out": 507, "eff_total": 32964}, "eff_64k_85hit_spec": {"pd_ratio": 1.13, "eff_out": 2032, "eff_total": 132068}, "pareto_8k_nospec": [{"b_gpu": 0.125, "user_tps": 89.2, "tpot_ms": 11.2, "card_tps": 11, "w_read_gb": 10.9, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 87.7, "tpot_ms": 11.4, "card_tps": 22, "w_read_gb": 12.0, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 85.6, "tpot_ms": 11.7, "card_tps": 43, "w_read_gb": 13.5, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 83.6, "tpot_ms": 12.0, "card_tps": 84, "w_read_gb": 15.0, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 82.8, "tpot_ms": 12.1, "card_tps": 166, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 82.3, "tpot_ms": 12.2, "card_tps": 247, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 81.7, "tpot_ms": 12.2, "card_tps": 327, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 80.7, "tpot_ms": 12.4, "card_tps": 484, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 79.6, "tpot_ms": 12.6, "card_tps": 637, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 77.6, "tpot_ms": 12.9, "card_tps": 932, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 75.7, "tpot_ms": 13.2, "card_tps": 1212, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 73.9, "tpot_ms": 13.5, "card_tps": 1479, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 72.2, "tpot_ms": 13.8, "card_tps": 1733, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 32, "user_tps": 69.0, "tpot_ms": 14.5, "card_tps": 2208, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 48, "user_tps": 63.4, "tpot_ms": 15.8, "card_tps": 3041, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 64, "user_tps": 58.6, "tpot_ms": 17.1, "card_tps": 3748, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 96, "user_tps": 49.6, "tpot_ms": 20.1, "card_tps": 4765, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 128, "user_tps": 42.4, "tpot_ms": 23.6, "card_tps": 5434, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 192, "user_tps": 32.9, "tpot_ms": 30.4, "card_tps": 6321, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 256, "user_tps": 26.9, "tpot_ms": 37.2, "card_tps": 6883, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 384, "user_tps": 19.7, "tpot_ms": 50.8, "card_tps": 7555, "w_read_gb": 15.1, "bottleneck": "Compute"}], "pareto_8k_spec": [{"b_gpu": 0.125, "user_tps": 202.1, "tpot_ms": 4.9, "card_tps": 25, "w_read_gb": 13.1, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 196.9, "tpot_ms": 5.1, "card_tps": 49, "w_read_gb": 14.7, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 194.0, "tpot_ms": 5.2, "card_tps": 97, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 190.9, "tpot_ms": 5.2, "card_tps": 191, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 185.0, "tpot_ms": 5.4, "card_tps": 370, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 179.6, "tpot_ms": 5.6, "card_tps": 539, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 174.5, "tpot_ms": 5.7, "card_tps": 698, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 165.3, "tpot_ms": 6.0, "card_tps": 992, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 157.2, "tpot_ms": 6.4, "card_tps": 1258, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 143.7, "tpot_ms": 7.0, "card_tps": 1724, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 132.7, "tpot_ms": 7.5, "card_tps": 2122, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 123.5, "tpot_ms": 8.1, "card_tps": 2470, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 115.8, "tpot_ms": 8.6, "card_tps": 2779, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 32, "user_tps": 101.3, "tpot_ms": 9.9, "card_tps": 3240, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 48, "user_tps": 81.5, "tpot_ms": 12.3, "card_tps": 3911, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 64, "user_tps": 68.9, "tpot_ms": 14.5, "card_tps": 4407, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 96, "user_tps": 53.4, "tpot_ms": 18.7, "card_tps": 5125, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 128, "user_tps": 44.0, "tpot_ms": 22.7, "card_tps": 5637, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 192, "user_tps": 33.0, "tpot_ms": 30.3, "card_tps": 6343, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 256, "user_tps": 26.6, "tpot_ms": 37.6, "card_tps": 6816, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 384, "user_tps": 19.3, "tpot_ms": 51.8, "card_tps": 7419, "w_read_gb": 15.1, "bottleneck": "Compute"}], "pareto_64k_spec": [{"b_gpu": 0.125, "user_tps": 202.1, "tpot_ms": 4.9, "card_tps": 25, "w_read_gb": 13.1, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 196.8, "tpot_ms": 5.1, "card_tps": 49, "w_read_gb": 14.7, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 193.9, "tpot_ms": 5.2, "card_tps": 97, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 190.6, "tpot_ms": 5.2, "card_tps": 191, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 184.5, "tpot_ms": 5.4, "card_tps": 369, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 178.8, "tpot_ms": 5.6, "card_tps": 536, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 173.5, "tpot_ms": 5.8, "card_tps": 694, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 163.9, "tpot_ms": 6.1, "card_tps": 983, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 155.5, "tpot_ms": 6.4, "card_tps": 1244, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 141.5, "tpot_ms": 7.1, "card_tps": 1698, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 130.1, "tpot_ms": 7.7, "card_tps": 2082, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 120.7, "tpot_ms": 8.3, "card_tps": 2414, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 112.8, "tpot_ms": 8.9, "card_tps": 2707, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 32, "user_tps": 99.9, "tpot_ms": 10.0, "card_tps": 3198, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 48, "user_tps": 80.2, "tpot_ms": 12.5, "card_tps": 3849, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 64, "user_tps": 67.6, "tpot_ms": 14.8, "card_tps": 4328, "w_read_gb": 15.1, "bottleneck": "Compute"}]}, "HGX_B300": {"prec": "fp4", "ep": 8, "p_8k": 36051, "p_64k": 33808, "mfu_p": 23.5, "u_max_nospec": 112.0, "u_max_spec": 243.1, "d_67u_nospec": 268, "d_50u_nospec": 1579, "d_30u_nospec": 4646, "d_50u_spec": 2923, "d_30u_spec": 4704, "d_pk_8k_nospec": 5698, "d_pk_8k_spec": 5655, "d_pk_64k_spec": 2496, "w_res_gpu_gb": 49.4, "max_b_8k": 467, "max_b_64k": 58, "eff_8k_50u_nospec": {"pd_ratio": 0.35, "eff_out": 1169, "eff_total": 10524}, "eff_8k_67u_nospec": {"pd_ratio": 0.06, "eff_out": 253, "eff_total": 2277}, "eff_8k_50u_spec": {"pd_ratio": 0.65, "eff_out": 1773, "eff_total": 15957}, "eff_64k_0hit_spec": {"pd_ratio": 4.73, "eff_out": 436, "eff_total": 28339}, "eff_64k_85hit_spec": {"pd_ratio": 0.71, "eff_out": 1461, "eff_total": 94946}, "pareto_8k_nospec": [{"b_gpu": 0.125, "user_tps": 112.0, "tpot_ms": 8.9, "card_tps": 14, "w_read_gb": 6.1, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 108.5, "tpot_ms": 9.2, "card_tps": 27, "w_read_gb": 7.6, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 102.3, "tpot_ms": 9.8, "card_tps": 51, "w_read_gb": 10.5, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 92.6, "tpot_ms": 10.8, "card_tps": 93, "w_read_gb": 15.8, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 80.0, "tpot_ms": 12.5, "card_tps": 160, "w_read_gb": 24.5, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 72.2, "tpot_ms": 13.9, "card_tps": 217, "w_read_gb": 31.3, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 67.0, "tpot_ms": 14.9, "card_tps": 268, "w_read_gb": 36.6, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 60.8, "tpot_ms": 16.4, "card_tps": 365, "w_read_gb": 43.8, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 57.3, "tpot_ms": 17.4, "card_tps": 459, "w_read_gb": 48.2, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 55.4, "tpot_ms": 18.1, "card_tps": 664, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 54.2, "tpot_ms": 18.5, "card_tps": 867, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 53.0, "tpot_ms": 18.9, "card_tps": 1061, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 51.9, "tpot_ms": 19.3, "card_tps": 1247, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 32, "user_tps": 49.9, "tpot_ms": 20.0, "card_tps": 1597, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 48, "user_tps": 46.2, "tpot_ms": 21.6, "card_tps": 2220, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 64, "user_tps": 43.1, "tpot_ms": 23.2, "card_tps": 2758, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 96, "user_tps": 37.9, "tpot_ms": 26.4, "card_tps": 3640, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 128, "user_tps": 33.9, "tpot_ms": 29.5, "card_tps": 4333, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 192, "user_tps": 25.9, "tpot_ms": 38.6, "card_tps": 4975, "w_read_gb": 49.4, "bottleneck": "Compute"}, {"b_gpu": 256, "user_tps": 20.7, "tpot_ms": 48.2, "card_tps": 5312, "w_read_gb": 49.4, "bottleneck": "Compute"}, {"b_gpu": 384, "user_tps": 14.8, "tpot_ms": 67.4, "card_tps": 5698, "w_read_gb": 49.4, "bottleneck": "Compute"}], "pareto_8k_spec": [{"b_gpu": 0.125, "user_tps": 243.1, "tpot_ms": 4.1, "card_tps": 30, "w_read_gb": 9.6, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 221.6, "tpot_ms": 4.5, "card_tps": 55, "w_read_gb": 14.1, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 192.2, "tpot_ms": 5.2, "card_tps": 96, "w_read_gb": 21.6, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 159.6, "tpot_ms": 6.3, "card_tps": 160, "w_read_gb": 32.2, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 130.8, "tpot_ms": 7.6, "card_tps": 262, "w_read_gb": 43.5, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 117.2, "tpot_ms": 8.5, "card_tps": 351, "w_read_gb": 48.7, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 111.0, "tpot_ms": 9.0, "card_tps": 444, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 102.3, "tpot_ms": 9.8, "card_tps": 614, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 95.5, "tpot_ms": 10.5, "card_tps": 764, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 85.5, "tpot_ms": 11.7, "card_tps": 1026, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 78.4, "tpot_ms": 12.8, "card_tps": 1254, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 73.0, "tpot_ms": 13.7, "card_tps": 1461, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 68.8, "tpot_ms": 14.5, "card_tps": 1651, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 32, "user_tps": 62.3, "tpot_ms": 16.0, "card_tps": 1995, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 48, "user_tps": 53.8, "tpot_ms": 18.6, "card_tps": 2585, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 64, "user_tps": 48.2, "tpot_ms": 20.8, "card_tps": 3083, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 96, "user_tps": 40.6, "tpot_ms": 24.6, "card_tps": 3895, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 128, "user_tps": 34.6, "tpot_ms": 28.9, "card_tps": 4433, "w_read_gb": 49.4, "bottleneck": "Compute"}, {"b_gpu": 192, "user_tps": 25.8, "tpot_ms": 38.8, "card_tps": 4952, "w_read_gb": 49.4, "bottleneck": "Compute"}, {"b_gpu": 256, "user_tps": 20.6, "tpot_ms": 48.5, "card_tps": 5274, "w_read_gb": 49.4, "bottleneck": "Compute"}, {"b_gpu": 384, "user_tps": 14.7, "tpot_ms": 67.9, "card_tps": 5655, "w_read_gb": 49.4, "bottleneck": "Compute"}], "pareto_64k_spec": [{"b_gpu": 0.125, "user_tps": 243.1, "tpot_ms": 4.1, "card_tps": 30, "w_read_gb": 9.6, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 221.5, "tpot_ms": 4.5, "card_tps": 55, "w_read_gb": 14.1, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 192.0, "tpot_ms": 5.2, "card_tps": 96, "w_read_gb": 21.6, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 159.3, "tpot_ms": 6.3, "card_tps": 159, "w_read_gb": 32.2, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 130.4, "tpot_ms": 7.7, "card_tps": 261, "w_read_gb": 43.5, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 116.7, "tpot_ms": 8.6, "card_tps": 350, "w_read_gb": 48.7, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 110.5, "tpot_ms": 9.1, "card_tps": 442, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 101.6, "tpot_ms": 9.8, "card_tps": 610, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 94.7, "tpot_ms": 10.6, "card_tps": 758, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 84.5, "tpot_ms": 11.8, "card_tps": 1014, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 77.2, "tpot_ms": 12.9, "card_tps": 1236, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 71.7, "tpot_ms": 13.9, "card_tps": 1435, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 67.4, "tpot_ms": 14.8, "card_tps": 1617, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 32, "user_tps": 60.8, "tpot_ms": 16.5, "card_tps": 1944, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 48, "user_tps": 52.0, "tpot_ms": 19.2, "card_tps": 2496, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}]}, "GB200_NVL72": {"prec": "fp4", "ep": 64, "p_8k": 31250, "p_64k": 26961, "mfu_p": 27.5, "u_max_nospec": 83.4, "u_max_spec": 189.3, "d_67u_nospec": 1712, "d_50u_nospec": 3772, "d_30u_nospec": 5506, "d_50u_spec": 4419, "d_30u_spec": 5514, "d_pk_8k_nospec": 6056, "d_pk_8k_spec": 5973, "d_pk_64k_spec": 2801, "w_res_gpu_gb": 15.1, "max_b_8k": 374, "max_b_64k": 46, "eff_8k_50u_nospec": {"pd_ratio": 0.97, "eff_out": 1919, "eff_total": 17271}, "eff_8k_67u_nospec": {"pd_ratio": 0.44, "eff_out": 1190, "eff_total": 10713}, "eff_8k_50u_spec": {"pd_ratio": 1.13, "eff_out": 2073, "eff_total": 18661}, "eff_64k_0hit_spec": {"pd_ratio": 6.65, "eff_out": 366, "eff_total": 23802}, "eff_64k_85hit_spec": {"pd_ratio": 1.0, "eff_out": 1402, "eff_total": 91153}, "pareto_8k_nospec": [{"b_gpu": 0.125, "user_tps": 83.4, "tpot_ms": 12.0, "card_tps": 10, "w_read_gb": 10.9, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 82.0, "tpot_ms": 12.2, "card_tps": 21, "w_read_gb": 12.0, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 80.2, "tpot_ms": 12.5, "card_tps": 40, "w_read_gb": 13.5, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 78.4, "tpot_ms": 12.8, "card_tps": 78, "w_read_gb": 15.0, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 77.7, "tpot_ms": 12.9, "card_tps": 155, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 77.2, "tpot_ms": 13.0, "card_tps": 232, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 76.7, "tpot_ms": 13.0, "card_tps": 307, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 75.7, "tpot_ms": 13.2, "card_tps": 454, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 74.7, "tpot_ms": 13.4, "card_tps": 597, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 72.8, "tpot_ms": 13.7, "card_tps": 873, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 71.0, "tpot_ms": 14.1, "card_tps": 1136, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 69.3, "tpot_ms": 14.4, "card_tps": 1385, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 67.6, "tpot_ms": 14.8, "card_tps": 1623, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 32, "user_tps": 64.6, "tpot_ms": 15.5, "card_tps": 2066, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 48, "user_tps": 59.2, "tpot_ms": 16.9, "card_tps": 2842, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 64, "user_tps": 53.8, "tpot_ms": 18.6, "card_tps": 3442, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 96, "user_tps": 44.4, "tpot_ms": 22.5, "card_tps": 4259, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 128, "user_tps": 37.8, "tpot_ms": 26.5, "card_tps": 4832, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 192, "user_tps": 29.1, "tpot_ms": 34.4, "card_tps": 5584, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 256, "user_tps": 23.7, "tpot_ms": 42.3, "card_tps": 6056, "w_read_gb": 15.1, "bottleneck": "Compute"}], "pareto_8k_spec": [{"b_gpu": 0.125, "user_tps": 189.3, "tpot_ms": 5.3, "card_tps": 24, "w_read_gb": 13.1, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 184.7, "tpot_ms": 5.4, "card_tps": 46, "w_read_gb": 14.7, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 182.1, "tpot_ms": 5.5, "card_tps": 91, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 179.1, "tpot_ms": 5.6, "card_tps": 179, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 173.5, "tpot_ms": 5.8, "card_tps": 347, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 168.3, "tpot_ms": 5.9, "card_tps": 505, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 163.4, "tpot_ms": 6.1, "card_tps": 654, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 154.7, "tpot_ms": 6.5, "card_tps": 928, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 147.1, "tpot_ms": 6.8, "card_tps": 1177, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 134.2, "tpot_ms": 7.5, "card_tps": 1610, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 123.8, "tpot_ms": 8.1, "card_tps": 1981, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 113.8, "tpot_ms": 8.8, "card_tps": 2277, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 24, "user_tps": 104.8, "tpot_ms": 9.5, "card_tps": 2515, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 32, "user_tps": 90.9, "tpot_ms": 11.0, "card_tps": 2909, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 48, "user_tps": 72.8, "tpot_ms": 13.7, "card_tps": 3493, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 64, "user_tps": 61.3, "tpot_ms": 16.3, "card_tps": 3922, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 96, "user_tps": 47.3, "tpot_ms": 21.2, "card_tps": 4538, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 128, "user_tps": 38.9, "tpot_ms": 25.7, "card_tps": 4976, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 192, "user_tps": 29.0, "tpot_ms": 34.4, "card_tps": 5574, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 256, "user_tps": 23.3, "tpot_ms": 42.9, "card_tps": 5973, "w_read_gb": 15.1, "bottleneck": "Compute"}], "pareto_64k_spec": [{"b_gpu": 0.125, "user_tps": 189.3, "tpot_ms": 5.3, "card_tps": 24, "w_read_gb": 13.1, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 184.6, "tpot_ms": 5.4, "card_tps": 46, "w_read_gb": 14.7, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 181.9, "tpot_ms": 5.5, "card_tps": 91, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 178.7, "tpot_ms": 5.6, "card_tps": 179, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 172.8, "tpot_ms": 5.8, "card_tps": 346, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 167.4, "tpot_ms": 6.0, "card_tps": 502, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 162.3, "tpot_ms": 6.2, "card_tps": 649, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 153.2, "tpot_ms": 6.5, "card_tps": 919, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 145.2, "tpot_ms": 6.9, "card_tps": 1161, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 131.8, "tpot_ms": 7.6, "card_tps": 1582, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 121.1, "tpot_ms": 8.3, "card_tps": 1937, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 110.4, "tpot_ms": 9.1, "card_tps": 2209, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 24, "user_tps": 101.4, "tpot_ms": 9.9, "card_tps": 2433, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 32, "user_tps": 87.5, "tpot_ms": 11.4, "card_tps": 2801, "w_read_gb": 15.1, "bottleneck": "Compute"}]}, "HGX_B200": {"prec": "fp4", "ep": 8, "p_8k": 28125, "p_64k": 24265, "mfu_p": 27.5, "u_max_nospec": 103.0, "u_max_spec": 224.8, "d_67u_nospec": 218, "d_50u_nospec": 1090, "d_30u_nospec": 3930, "d_50u_spec": 2523, "d_30u_spec": 3934, "d_pk_8k_nospec": 4648, "d_pk_8k_spec": 4611, "d_pk_64k_spec": 1836, "w_res_gpu_gb": 49.4, "max_b_8k": 271, "max_b_64k": 33, "eff_8k_50u_nospec": {"pd_ratio": 0.31, "eff_out": 832, "eff_total": 7488}, "eff_8k_67u_nospec": {"pd_ratio": 0.06, "eff_out": 205, "eff_total": 1847}, "eff_8k_50u_spec": {"pd_ratio": 0.72, "eff_out": 1469, "eff_total": 13220}, "eff_64k_0hit_spec": {"pd_ratio": 4.84, "eff_out": 314, "eff_total": 20426}, "eff_64k_85hit_spec": {"pd_ratio": 0.73, "eff_out": 1063, "eff_total": 69127}, "pareto_8k_nospec": [{"b_gpu": 0.125, "user_tps": 103.0, "tpot_ms": 9.7, "card_tps": 13, "w_read_gb": 6.1, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 100.0, "tpot_ms": 10.0, "card_tps": 25, "w_read_gb": 7.6, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 94.7, "tpot_ms": 10.6, "card_tps": 47, "w_read_gb": 10.5, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 86.3, "tpot_ms": 11.6, "card_tps": 86, "w_read_gb": 15.8, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 75.2, "tpot_ms": 13.3, "card_tps": 150, "w_read_gb": 24.5, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 68.2, "tpot_ms": 14.7, "card_tps": 205, "w_read_gb": 31.3, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 63.6, "tpot_ms": 15.7, "card_tps": 254, "w_read_gb": 36.6, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 57.9, "tpot_ms": 17.3, "card_tps": 347, "w_read_gb": 43.8, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 54.7, "tpot_ms": 18.3, "card_tps": 437, "w_read_gb": 48.2, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 52.8, "tpot_ms": 18.9, "card_tps": 633, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 51.6, "tpot_ms": 19.4, "card_tps": 826, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 50.5, "tpot_ms": 19.8, "card_tps": 1010, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 49.4, "tpot_ms": 20.2, "card_tps": 1186, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 32, "user_tps": 47.4, "tpot_ms": 21.1, "card_tps": 1518, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 48, "user_tps": 43.9, "tpot_ms": 22.8, "card_tps": 2105, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 64, "user_tps": 40.8, "tpot_ms": 24.5, "card_tps": 2610, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 96, "user_tps": 35.8, "tpot_ms": 27.9, "card_tps": 3435, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 128, "user_tps": 30.5, "tpot_ms": 32.8, "card_tps": 3900, "w_read_gb": 49.4, "bottleneck": "Compute"}, {"b_gpu": 192, "user_tps": 22.8, "tpot_ms": 43.9, "card_tps": 4369, "w_read_gb": 49.4, "bottleneck": "Compute"}, {"b_gpu": 256, "user_tps": 18.2, "tpot_ms": 55.1, "card_tps": 4648, "w_read_gb": 49.4, "bottleneck": "Compute"}], "pareto_8k_spec": [{"b_gpu": 0.125, "user_tps": 224.8, "tpot_ms": 4.4, "card_tps": 28, "w_read_gb": 9.6, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 206.1, "tpot_ms": 4.9, "card_tps": 52, "w_read_gb": 14.1, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 180.2, "tpot_ms": 5.6, "card_tps": 90, "w_read_gb": 21.6, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 150.9, "tpot_ms": 6.6, "card_tps": 151, "w_read_gb": 32.2, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 124.4, "tpot_ms": 8.0, "card_tps": 249, "w_read_gb": 43.5, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 111.7, "tpot_ms": 8.9, "card_tps": 335, "w_read_gb": 48.7, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 105.8, "tpot_ms": 9.5, "card_tps": 423, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 97.4, "tpot_ms": 10.3, "card_tps": 585, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 90.9, "tpot_ms": 11.0, "card_tps": 727, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 81.3, "tpot_ms": 12.3, "card_tps": 976, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 74.5, "tpot_ms": 13.4, "card_tps": 1192, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 69.4, "tpot_ms": 14.4, "card_tps": 1387, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 65.3, "tpot_ms": 15.3, "card_tps": 1566, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 32, "user_tps": 59.1, "tpot_ms": 16.9, "card_tps": 1891, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 48, "user_tps": 50.9, "tpot_ms": 19.6, "card_tps": 2445, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 64, "user_tps": 45.5, "tpot_ms": 22.0, "card_tps": 2911, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 96, "user_tps": 37.2, "tpot_ms": 26.9, "card_tps": 3567, "w_read_gb": 49.4, "bottleneck": "Compute"}, {"b_gpu": 128, "user_tps": 30.5, "tpot_ms": 32.8, "card_tps": 3906, "w_read_gb": 49.4, "bottleneck": "Compute"}, {"b_gpu": 192, "user_tps": 22.6, "tpot_ms": 44.2, "card_tps": 4342, "w_read_gb": 49.4, "bottleneck": "Compute"}, {"b_gpu": 256, "user_tps": 18.0, "tpot_ms": 55.5, "card_tps": 4611, "w_read_gb": 49.4, "bottleneck": "Compute"}], "pareto_64k_spec": [{"b_gpu": 0.125, "user_tps": 224.7, "tpot_ms": 4.5, "card_tps": 28, "w_read_gb": 9.6, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 206.0, "tpot_ms": 4.9, "card_tps": 51, "w_read_gb": 14.1, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 180.0, "tpot_ms": 5.6, "card_tps": 90, "w_read_gb": 21.6, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 150.6, "tpot_ms": 6.6, "card_tps": 151, "w_read_gb": 32.2, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 124.0, "tpot_ms": 8.1, "card_tps": 248, "w_read_gb": 43.5, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 111.2, "tpot_ms": 9.0, "card_tps": 334, "w_read_gb": 48.7, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 105.2, "tpot_ms": 9.5, "card_tps": 421, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 96.7, "tpot_ms": 10.3, "card_tps": 580, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 90.0, "tpot_ms": 11.1, "card_tps": 720, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 80.2, "tpot_ms": 12.5, "card_tps": 962, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 73.2, "tpot_ms": 13.7, "card_tps": 1171, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 67.9, "tpot_ms": 14.7, "card_tps": 1358, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 63.7, "tpot_ms": 15.7, "card_tps": 1529, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}, {"b_gpu": 32, "user_tps": 57.4, "tpot_ms": 17.4, "card_tps": 1836, "w_read_gb": 49.4, "bottleneck": "HBM_BW"}]}, "H200_SXM": {"prec": "fp8", "ep": 8, "p_8k": 9445, "p_64k": 8149, "mfu_p": 42.0, "u_max_nospec": 72.6, "u_max_spec": 147.1, "d_67u_nospec": 19, "d_50u_nospec": 54, "d_30u_nospec": 134, "d_50u_spec": 173, "d_30u_spec": 803, "d_pk_8k_nospec": 1272, "d_pk_8k_spec": 1436, "d_pk_64k_spec": 334, "w_res_gpu_gb": 93.0, "max_b_8k": 70, "max_b_64k": 8, "eff_8k_50u_nospec": {"pd_ratio": 0.05, "eff_out": 52, "eff_total": 465}, "eff_8k_67u_nospec": {"pd_ratio": 0.02, "eff_out": 19, "eff_total": 168}, "eff_8k_50u_spec": {"pd_ratio": 0.15, "eff_out": 151, "eff_total": 1358}, "eff_64k_0hit_spec": {"pd_ratio": 2.62, "eff_out": 92, "eff_total": 5992}, "eff_64k_85hit_spec": {"pd_ratio": 0.39, "eff_out": 240, "eff_total": 15580}, "pareto_8k_nospec": [{"b_gpu": 0.125, "user_tps": 72.6, "tpot_ms": 13.8, "card_tps": 9, "w_read_gb": 10.5, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 68.1, "tpot_ms": 14.7, "card_tps": 17, "w_read_gb": 13.4, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 60.9, "tpot_ms": 16.4, "card_tps": 30, "w_read_gb": 18.9, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 51.1, "tpot_ms": 19.6, "card_tps": 51, "w_read_gb": 29.0, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 40.2, "tpot_ms": 24.9, "card_tps": 80, "w_read_gb": 45.6, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 34.5, "tpot_ms": 29.0, "card_tps": 103, "w_read_gb": 58.6, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 31.0, "tpot_ms": 32.3, "card_tps": 124, "w_read_gb": 68.6, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 27.1, "tpot_ms": 36.8, "card_tps": 163, "w_read_gb": 82.4, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 25.2, "tpot_ms": 39.7, "card_tps": 201, "w_read_gb": 90.7, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 24.3, "tpot_ms": 41.1, "card_tps": 292, "w_read_gb": 93.0, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 23.9, "tpot_ms": 41.9, "card_tps": 382, "w_read_gb": 93.0, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 23.5, "tpot_ms": 42.6, "card_tps": 470, "w_read_gb": 93.0, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 23.1, "tpot_ms": 43.3, "card_tps": 555, "w_read_gb": 93.0, "bottleneck": "HBM_BW"}, {"b_gpu": 32, "user_tps": 22.4, "tpot_ms": 44.7, "card_tps": 716, "w_read_gb": 93.0, "bottleneck": "HBM_BW"}, {"b_gpu": 48, "user_tps": 21.0, "tpot_ms": 47.5, "card_tps": 1010, "w_read_gb": 93.0, "bottleneck": "HBM_BW"}, {"b_gpu": 64, "user_tps": 19.9, "tpot_ms": 50.3, "card_tps": 1272, "w_read_gb": 93.0, "bottleneck": "HBM_BW"}], "pareto_8k_spec": [{"b_gpu": 0.125, "user_tps": 147.1, "tpot_ms": 6.8, "card_tps": 18, "w_read_gb": 17.2, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 125.0, "tpot_ms": 8.0, "card_tps": 31, "w_read_gb": 25.8, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 99.3, "tpot_ms": 10.1, "card_tps": 50, "w_read_gb": 40.0, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 75.7, "tpot_ms": 13.2, "card_tps": 76, "w_read_gb": 60.2, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 58.4, "tpot_ms": 17.1, "card_tps": 117, "w_read_gb": 81.8, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 51.3, "tpot_ms": 19.5, "card_tps": 154, "w_read_gb": 91.7, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 48.6, "tpot_ms": 20.6, "card_tps": 194, "w_read_gb": 93.0, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 44.9, "tpot_ms": 22.3, "card_tps": 270, "w_read_gb": 93.0, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 42.1, "tpot_ms": 23.8, "card_tps": 337, "w_read_gb": 93.0, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 37.9, "tpot_ms": 26.4, "card_tps": 455, "w_read_gb": 93.0, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 35.0, "tpot_ms": 28.6, "card_tps": 560, "w_read_gb": 93.0, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 32.7, "tpot_ms": 30.5, "card_tps": 655, "w_read_gb": 93.0, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 31.0, "tpot_ms": 32.3, "card_tps": 743, "w_read_gb": 93.0, "bottleneck": "HBM_BW"}, {"b_gpu": 32, "user_tps": 28.3, "tpot_ms": 35.3, "card_tps": 905, "w_read_gb": 93.0, "bottleneck": "HBM_BW"}, {"b_gpu": 48, "user_tps": 24.8, "tpot_ms": 40.4, "card_tps": 1189, "w_read_gb": 93.0, "bottleneck": "HBM_BW"}, {"b_gpu": 64, "user_tps": 22.4, "tpot_ms": 44.6, "card_tps": 1436, "w_read_gb": 93.0, "bottleneck": "HBM_BW"}], "pareto_64k_spec": [{"b_gpu": 0.125, "user_tps": 147.0, "tpot_ms": 6.8, "card_tps": 18, "w_read_gb": 17.2, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 124.9, "tpot_ms": 8.0, "card_tps": 31, "w_read_gb": 25.8, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 99.2, "tpot_ms": 10.1, "card_tps": 50, "w_read_gb": 40.0, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 75.6, "tpot_ms": 13.2, "card_tps": 76, "w_read_gb": 60.2, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 58.2, "tpot_ms": 17.2, "card_tps": 116, "w_read_gb": 81.8, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 51.1, "tpot_ms": 19.6, "card_tps": 153, "w_read_gb": 91.7, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 48.3, "tpot_ms": 20.7, "card_tps": 193, "w_read_gb": 93.0, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 44.6, "tpot_ms": 22.4, "card_tps": 268, "w_read_gb": 93.0, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 41.7, "tpot_ms": 24.0, "card_tps": 334, "w_read_gb": 93.0, "bottleneck": "HBM_BW"}]}, "H20_141G": {"prec": "fp8", "ep": 8, "p_8k": 1615, "p_64k": 1393, "mfu_p": 48.0, "u_max_nospec": 65.5, "u_max_spec": 134.4, "d_67u_nospec": null, "d_50u_nospec": 41, "d_30u_nospec": 113, "d_50u_spec": 135, "d_30u_spec": 403, "d_pk_8k_nospec": 614, "d_pk_8k_spec": 592, "d_pk_64k_spec": 297, "w_res_gpu_gb": 93.0, "max_b_8k": 70, "max_b_64k": 8, "eff_8k_50u_nospec": {"pd_ratio": 0.2, "eff_out": 34, "eff_total": 307}, "eff_8k_67u_nospec": {"pd_ratio": 0, "eff_out": 0, "eff_total": 0}, "eff_8k_50u_spec": {"pd_ratio": 0.67, "eff_out": 81, "eff_total": 728}, "eff_64k_0hit_spec": {"pd_ratio": 13.65, "eff_out": 20, "eff_total": 1318}, "eff_64k_85hit_spec": {"pd_ratio": 2.05, "eff_out": 97, "eff_total": 6336}, "pareto_8k_nospec": [{"b_gpu": 0.125, "user_tps": 65.5, "tpot_ms": 15.3, "card_tps": 8, "w_read_gb": 10.5, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 61.8, "tpot_ms": 16.2, "card_tps": 15, "w_read_gb": 13.4, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 55.8, "tpot_ms": 17.9, "card_tps": 28, "w_read_gb": 18.9, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 47.4, "tpot_ms": 21.1, "card_tps": 47, "w_read_gb": 29.0, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 37.8, "tpot_ms": 26.5, "card_tps": 76, "w_read_gb": 45.6, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 32.5, "tpot_ms": 30.7, "card_tps": 98, "w_read_gb": 58.6, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 29.3, "tpot_ms": 34.1, "card_tps": 117, "w_read_gb": 68.6, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 25.6, "tpot_ms": 39.0, "card_tps": 154, "w_read_gb": 82.4, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 23.6, "tpot_ms": 42.3, "card_tps": 189, "w_read_gb": 90.7, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 22.4, "tpot_ms": 44.6, "card_tps": 269, "w_read_gb": 93.0, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 21.6, "tpot_ms": 46.2, "card_tps": 346, "w_read_gb": 93.0, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 20.9, "tpot_ms": 47.8, "card_tps": 418, "w_read_gb": 93.0, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 19.8, "tpot_ms": 50.4, "card_tps": 476, "w_read_gb": 93.0, "bottleneck": "Compute"}, {"b_gpu": 32, "user_tps": 16.3, "tpot_ms": 61.2, "card_tps": 523, "w_read_gb": 93.0, "bottleneck": "Compute"}, {"b_gpu": 48, "user_tps": 12.1, "tpot_ms": 82.7, "card_tps": 580, "w_read_gb": 93.0, "bottleneck": "Compute"}, {"b_gpu": 64, "user_tps": 9.6, "tpot_ms": 104.2, "card_tps": 614, "w_read_gb": 93.0, "bottleneck": "Compute"}], "pareto_8k_spec": [{"b_gpu": 0.125, "user_tps": 134.4, "tpot_ms": 7.4, "card_tps": 17, "w_read_gb": 17.2, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 115.5, "tpot_ms": 8.7, "card_tps": 29, "w_read_gb": 25.8, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 92.9, "tpot_ms": 10.8, "card_tps": 46, "w_read_gb": 40.0, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 71.5, "tpot_ms": 14.0, "card_tps": 71, "w_read_gb": 60.2, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 55.1, "tpot_ms": 18.1, "card_tps": 110, "w_read_gb": 81.8, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 48.1, "tpot_ms": 20.8, "card_tps": 144, "w_read_gb": 91.7, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 45.1, "tpot_ms": 22.2, "card_tps": 180, "w_read_gb": 93.0, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 40.9, "tpot_ms": 24.4, "card_tps": 246, "w_read_gb": 93.0, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 37.8, "tpot_ms": 26.5, "card_tps": 302, "w_read_gb": 93.0, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 32.3, "tpot_ms": 30.9, "card_tps": 388, "w_read_gb": 93.0, "bottleneck": "Compute"}, {"b_gpu": 16, "user_tps": 26.6, "tpot_ms": 37.6, "card_tps": 426, "w_read_gb": 93.0, "bottleneck": "Compute"}, {"b_gpu": 20, "user_tps": 22.7, "tpot_ms": 44.0, "card_tps": 455, "w_read_gb": 93.0, "bottleneck": "Compute"}, {"b_gpu": 24, "user_tps": 19.9, "tpot_ms": 50.2, "card_tps": 478, "w_read_gb": 93.0, "bottleneck": "Compute"}, {"b_gpu": 32, "user_tps": 16.1, "tpot_ms": 62.2, "card_tps": 514, "w_read_gb": 93.0, "bottleneck": "Compute"}, {"b_gpu": 48, "user_tps": 11.7, "tpot_ms": 85.4, "card_tps": 562, "w_read_gb": 93.0, "bottleneck": "Compute"}, {"b_gpu": 64, "user_tps": 9.3, "tpot_ms": 108.0, "card_tps": 592, "w_read_gb": 93.0, "bottleneck": "Compute"}], "pareto_64k_spec": [{"b_gpu": 0.125, "user_tps": 134.2, "tpot_ms": 7.5, "card_tps": 17, "w_read_gb": 17.2, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 115.3, "tpot_ms": 8.7, "card_tps": 29, "w_read_gb": 25.8, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 92.7, "tpot_ms": 10.8, "card_tps": 46, "w_read_gb": 40.0, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 71.2, "tpot_ms": 14.0, "card_tps": 71, "w_read_gb": 60.2, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 54.8, "tpot_ms": 18.3, "card_tps": 110, "w_read_gb": 81.8, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 47.7, "tpot_ms": 21.0, "card_tps": 143, "w_read_gb": 91.7, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 44.6, "tpot_ms": 22.4, "card_tps": 178, "w_read_gb": 93.0, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 40.4, "tpot_ms": 24.8, "card_tps": 242, "w_read_gb": 93.0, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 37.1, "tpot_ms": 26.9, "card_tps": 297, "w_read_gb": 93.0, "bottleneck": "HBM_BW"}]}, "H20_96G": {"prec": "fp8", "ep": 16, "p_8k": 1514, "p_64k": 1306, "mfu_p": 45.0, "u_max_nospec": 41.2, "u_max_spec": 87.7, "d_67u_nospec": null, "d_50u_nospec": null, "d_30u_nospec": 49, "d_50u_spec": 133, "d_30u_spec": 360, "d_pk_8k_nospec": 613, "d_pk_8k_spec": 600, "d_pk_64k_spec": 288, "w_res_gpu_gb": 50.2, "max_b_8k": 82, "max_b_64k": 10, "eff_8k_50u_nospec": {"pd_ratio": 0, "eff_out": 0, "eff_total": 0}, "eff_8k_67u_nospec": {"pd_ratio": 0, "eff_out": 0, "eff_total": 0}, "eff_8k_50u_spec": {"pd_ratio": 0.7, "eff_out": 78, "eff_total": 703}, "eff_64k_0hit_spec": {"pd_ratio": 14.11, "eff_out": 19, "eff_total": 1239}, "eff_64k_85hit_spec": {"pd_ratio": 2.12, "eff_out": 92, "eff_total": 6006}, "pareto_8k_nospec": [{"b_gpu": 0.125, "user_tps": 41.2, "tpot_ms": 24.3, "card_tps": 5, "w_read_gb": 10.4, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 39.5, "tpot_ms": 25.3, "card_tps": 10, "w_read_gb": 13.2, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 36.8, "tpot_ms": 27.2, "card_tps": 18, "w_read_gb": 18.2, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 32.9, "tpot_ms": 30.4, "card_tps": 33, "w_read_gb": 26.6, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 28.6, "tpot_ms": 34.9, "card_tps": 57, "w_read_gb": 38.0, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 26.4, "tpot_ms": 37.8, "card_tps": 79, "w_read_gb": 44.9, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 25.2, "tpot_ms": 39.8, "card_tps": 101, "w_read_gb": 49.1, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 24.4, "tpot_ms": 41.0, "card_tps": 146, "w_read_gb": 50.2, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 23.9, "tpot_ms": 41.9, "card_tps": 191, "w_read_gb": 50.2, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 22.9, "tpot_ms": 43.7, "card_tps": 275, "w_read_gb": 50.2, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 22.0, "tpot_ms": 45.4, "card_tps": 352, "w_read_gb": 50.2, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 20.2, "tpot_ms": 49.4, "card_tps": 405, "w_read_gb": 50.2, "bottleneck": "Compute"}, {"b_gpu": 24, "user_tps": 18.4, "tpot_ms": 54.4, "card_tps": 441, "w_read_gb": 50.2, "bottleneck": "Compute"}, {"b_gpu": 32, "user_tps": 15.5, "tpot_ms": 64.4, "card_tps": 497, "w_read_gb": 50.2, "bottleneck": "Compute"}, {"b_gpu": 48, "user_tps": 11.9, "tpot_ms": 84.4, "card_tps": 569, "w_read_gb": 50.2, "bottleneck": "Compute"}, {"b_gpu": 64, "user_tps": 9.6, "tpot_ms": 104.4, "card_tps": 613, "w_read_gb": 50.2, "bottleneck": "Compute"}], "pareto_8k_spec": [{"b_gpu": 0.125, "user_tps": 87.7, "tpot_ms": 11.4, "card_tps": 11, "w_read_gb": 16.7, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 78.9, "tpot_ms": 12.7, "card_tps": 20, "w_read_gb": 24.0, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 68.4, "tpot_ms": 14.6, "card_tps": 34, "w_read_gb": 34.5, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 58.6, "tpot_ms": 17.1, "card_tps": 59, "w_read_gb": 45.7, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 52.2, "tpot_ms": 19.2, "card_tps": 104, "w_read_gb": 50.2, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 48.9, "tpot_ms": 20.4, "card_tps": 147, "w_read_gb": 50.2, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 46.2, "tpot_ms": 21.7, "card_tps": 185, "w_read_gb": 50.2, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 41.8, "tpot_ms": 23.9, "card_tps": 251, "w_read_gb": 50.2, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 37.7, "tpot_ms": 26.5, "card_tps": 302, "w_read_gb": 50.2, "bottleneck": "Compute"}, {"b_gpu": 12, "user_tps": 30.0, "tpot_ms": 33.4, "card_tps": 360, "w_read_gb": 50.2, "bottleneck": "Compute"}, {"b_gpu": 16, "user_tps": 25.1, "tpot_ms": 39.8, "card_tps": 402, "w_read_gb": 50.2, "bottleneck": "Compute"}, {"b_gpu": 20, "user_tps": 21.7, "tpot_ms": 46.0, "card_tps": 435, "w_read_gb": 50.2, "bottleneck": "Compute"}, {"b_gpu": 24, "user_tps": 19.2, "tpot_ms": 52.0, "card_tps": 462, "w_read_gb": 50.2, "bottleneck": "Compute"}, {"b_gpu": 32, "user_tps": 15.8, "tpot_ms": 63.5, "card_tps": 504, "w_read_gb": 50.2, "bottleneck": "Compute"}, {"b_gpu": 48, "user_tps": 11.7, "tpot_ms": 85.5, "card_tps": 562, "w_read_gb": 50.2, "bottleneck": "Compute"}, {"b_gpu": 64, "user_tps": 9.4, "tpot_ms": 106.7, "card_tps": 600, "w_read_gb": 50.2, "bottleneck": "Compute"}], "pareto_64k_spec": [{"b_gpu": 0.125, "user_tps": 87.6, "tpot_ms": 11.4, "card_tps": 11, "w_read_gb": 16.7, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 78.8, "tpot_ms": 12.7, "card_tps": 20, "w_read_gb": 24.0, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 68.2, "tpot_ms": 14.7, "card_tps": 34, "w_read_gb": 34.5, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 58.4, "tpot_ms": 17.1, "card_tps": 58, "w_read_gb": 45.7, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 51.9, "tpot_ms": 19.3, "card_tps": 104, "w_read_gb": 50.2, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 48.5, "tpot_ms": 20.6, "card_tps": 146, "w_read_gb": 50.2, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 45.7, "tpot_ms": 21.9, "card_tps": 183, "w_read_gb": 50.2, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 41.2, "tpot_ms": 24.3, "card_tps": 247, "w_read_gb": 50.2, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 36.0, "tpot_ms": 27.8, "card_tps": 288, "w_read_gb": 50.2, "bottleneck": "Compute"}]}, "Ascend_950DT": {"prec": "fp4", "ep": 64, "p_8k": 6818, "p_64k": 5882, "mfu_p": 30.0, "u_max_nospec": 45.5, "u_max_spec": 102.7, "d_67u_nospec": null, "d_50u_nospec": null, "d_30u_nospec": 1227, "d_50u_spec": 1101, "d_30u_spec": 1537, "d_pk_8k_nospec": 2374, "d_pk_8k_spec": 2300, "d_pk_64k_spec": 1223, "w_res_gpu_gb": 15.1, "max_b_8k": 281, "max_b_64k": 35, "eff_8k_50u_nospec": {"pd_ratio": 0, "eff_out": 0, "eff_total": 0}, "eff_8k_67u_nospec": {"pd_ratio": 0, "eff_out": 0, "eff_total": 0}, "eff_8k_50u_spec": {"pd_ratio": 1.29, "eff_out": 480, "eff_total": 4324}, "eff_64k_0hit_spec": {"pd_ratio": 13.31, "eff_out": 85, "eff_total": 5556}, "eff_64k_85hit_spec": {"pd_ratio": 2.0, "eff_out": 408, "eff_total": 26533}, "pareto_8k_nospec": [{"b_gpu": 0.125, "user_tps": 45.5, "tpot_ms": 22.0, "card_tps": 6, "w_read_gb": 10.9, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 44.6, "tpot_ms": 22.4, "card_tps": 11, "w_read_gb": 12.0, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 43.5, "tpot_ms": 23.0, "card_tps": 22, "w_read_gb": 13.5, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 42.3, "tpot_ms": 23.6, "card_tps": 42, "w_read_gb": 15.0, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 41.9, "tpot_ms": 23.9, "card_tps": 84, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 41.6, "tpot_ms": 24.1, "card_tps": 125, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 41.2, "tpot_ms": 24.3, "card_tps": 165, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 40.6, "tpot_ms": 24.6, "card_tps": 244, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 40.0, "tpot_ms": 25.0, "card_tps": 320, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 38.8, "tpot_ms": 25.8, "card_tps": 466, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 16, "user_tps": 37.7, "tpot_ms": 26.5, "card_tps": 603, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 20, "user_tps": 36.6, "tpot_ms": 27.3, "card_tps": 733, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 24, "user_tps": 35.7, "tpot_ms": 28.0, "card_tps": 856, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 32, "user_tps": 33.1, "tpot_ms": 30.2, "card_tps": 1058, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 48, "user_tps": 27.9, "tpot_ms": 35.8, "card_tps": 1341, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 64, "user_tps": 24.2, "tpot_ms": 41.3, "card_tps": 1549, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 96, "user_tps": 19.1, "tpot_ms": 52.4, "card_tps": 1832, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 128, "user_tps": 15.8, "tpot_ms": 63.5, "card_tps": 2016, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 192, "user_tps": 11.7, "tpot_ms": 85.7, "card_tps": 2242, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 256, "user_tps": 9.3, "tpot_ms": 107.8, "card_tps": 2374, "w_read_gb": 15.1, "bottleneck": "Compute"}], "pareto_8k_spec": [{"b_gpu": 0.125, "user_tps": 102.7, "tpot_ms": 9.7, "card_tps": 13, "w_read_gb": 13.1, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 99.8, "tpot_ms": 10.0, "card_tps": 25, "w_read_gb": 14.7, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 98.2, "tpot_ms": 10.2, "card_tps": 49, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 96.4, "tpot_ms": 10.4, "card_tps": 96, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 93.1, "tpot_ms": 10.7, "card_tps": 186, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 90.1, "tpot_ms": 11.1, "card_tps": 270, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 87.2, "tpot_ms": 11.5, "card_tps": 349, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 82.2, "tpot_ms": 12.2, "card_tps": 493, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 77.8, "tpot_ms": 12.9, "card_tps": 622, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 12, "user_tps": 67.1, "tpot_ms": 14.9, "card_tps": 805, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 16, "user_tps": 58.9, "tpot_ms": 17.0, "card_tps": 942, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 20, "user_tps": 52.6, "tpot_ms": 19.0, "card_tps": 1052, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 24, "user_tps": 47.7, "tpot_ms": 21.0, "card_tps": 1144, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 32, "user_tps": 40.4, "tpot_ms": 24.8, "card_tps": 1292, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 48, "user_tps": 31.3, "tpot_ms": 32.0, "card_tps": 1502, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 64, "user_tps": 25.8, "tpot_ms": 38.8, "card_tps": 1650, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 96, "user_tps": 19.3, "tpot_ms": 51.8, "card_tps": 1855, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 128, "user_tps": 15.6, "tpot_ms": 64.2, "card_tps": 1995, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 192, "user_tps": 11.4, "tpot_ms": 88.1, "card_tps": 2180, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 256, "user_tps": 9.0, "tpot_ms": 111.3, "card_tps": 2300, "w_read_gb": 15.1, "bottleneck": "Compute"}], "pareto_64k_spec": [{"b_gpu": 0.125, "user_tps": 102.7, "tpot_ms": 9.7, "card_tps": 13, "w_read_gb": 13.1, "bottleneck": "HBM_BW"}, {"b_gpu": 0.25, "user_tps": 99.7, "tpot_ms": 10.0, "card_tps": 25, "w_read_gb": 14.7, "bottleneck": "HBM_BW"}, {"b_gpu": 0.5, "user_tps": 98.0, "tpot_ms": 10.2, "card_tps": 49, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 1, "user_tps": 96.2, "tpot_ms": 10.4, "card_tps": 96, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 2, "user_tps": 92.6, "tpot_ms": 10.8, "card_tps": 185, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 3, "user_tps": 89.4, "tpot_ms": 11.2, "card_tps": 268, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 4, "user_tps": 86.4, "tpot_ms": 11.6, "card_tps": 346, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 6, "user_tps": 81.1, "tpot_ms": 12.3, "card_tps": 486, "w_read_gb": 15.1, "bottleneck": "HBM_BW"}, {"b_gpu": 8, "user_tps": 76.2, "tpot_ms": 13.1, "card_tps": 610, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 12, "user_tps": 64.7, "tpot_ms": 15.5, "card_tps": 776, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 16, "user_tps": 56.5, "tpot_ms": 17.7, "card_tps": 904, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 20, "user_tps": 50.3, "tpot_ms": 19.9, "card_tps": 1005, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 24, "user_tps": 45.4, "tpot_ms": 22.0, "card_tps": 1090, "w_read_gb": 15.1, "bottleneck": "Compute"}, {"b_gpu": 32, "user_tps": 38.2, "tpot_ms": 26.2, "card_tps": 1223, "w_read_gb": 15.1, "bottleneck": "Compute"}]}}};
+
+function toggleTheme() {
+  const h = document.documentElement;
+  h.setAttribute("data-theme", h.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  renderFormulaLab();
+}
+
+// Scroll progress bar & active pill
+window.addEventListener("scroll", () => {
+  const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  document.getElementById("progress-line").style.width = ((window.scrollY / max) * 100) + "%";
+  const ids = ["ch1","ch2","ch3","ch4","ch5","ch6"];
+  let cur = "ch1";
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().top < 180) cur = id;
+  });
+  document.querySelectorAll(".nav-pill").forEach(a => {
+    a.classList.toggle("active", a.getAttribute("href") === "#" + cur);
+  });
+});
+
+// ==================== HERO LIVE CANVAS ANIMATION ====================
+let heroMode = "pd";
+function setHeroMode(m, btn) {
+  heroMode = m;
+  btn.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+}
+(function initHeroAnim() {
+  const cv = document.getElementById("heroCanvas");
+  if (!cv || !cv.getContext) return;
+  const ctx = cv.getContext("2d");
+  let tick = 0;
+  function draw() {
+    tick++;
+    const dark = document.documentElement.getAttribute("data-theme") === "dark";
+    const W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = dark ? "#0a101d" : "#f4f7fc";
+    ctx.fillRect(0, 0, W, H);
+
+    const textCol = dark ? "#eef3fb" : "#0f172a";
+    const mutedCol = dark ? "#8da0bd" : "#475569";
+
+    if (heroMode === "pd") {
+      // Prefill Box
+      ctx.fillStyle = dark ? "rgba(56,189,248,0.12)" : "rgba(2,132,199,0.1)";
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2;
+      roundRect(ctx, 40, 32, 340, 146, 14);
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "bold 15px -apple-system, sans-serif";
+      ctx.fillText("🔥 Prefill 专用节点（算力怪兽）", 62, 62);
+      ctx.fillStyle = mutedCol;
+      ctx.font = "12.5px -apple-system, sans-serif";
+      ctx.fillText("一次性并行吞掉 8K~64K 输入 · 吃满 Tensor Core", 62, 84);
+
+      // Parallel matrix blocks pulsing inside Prefill
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 10; c++) {
+          const pulse = 0.35 + 0.65 * Math.abs(Math.sin((tick * 0.08) + c * 0.4 + r));
+          ctx.fillStyle = `rgba(56,189,248,${pulse.toFixed(2)})`;
+          ctx.fillRect(62 + c * 29, 102 + r * 20, 23, 14);
+        }
+      }
+
+      // RDMA KV Bridge
+      ctx.strokeStyle = dark ? "rgba(52,211,153,0.45)" : "rgba(5,150,105,0.45)";
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath(); ctx.moveTo(382, 105); ctx.lineTo(548, 105); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#34d399";
+      ctx.font = "bold 12px -apple-system, sans-serif";
+      ctx.fillText("高速传递 KV Cache →", 404, 88);
+      for (let i = 0; i < 3; i++) {
+        const x = 390 + ((tick * 2.4 + i * 55) % 150);
+        ctx.fillStyle = "#34d399";
+        ctx.beginPath(); ctx.arc(x, 105, 5, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Decode Box
+      ctx.fillStyle = dark ? "rgba(167,139,250,0.12)" : "rgba(124,58,237,0.1)";
+      ctx.strokeStyle = "#a78bfa";
+      roundRect(ctx, 550, 32, 450, 146, 14);
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = "#a78bfa";
+      ctx.font = "bold 15px -apple-system, sans-serif";
+      ctx.fillText("🚄 Decode 专用节点（高带宽传送带 + 大 EP）", 572, 62);
+      ctx.fillStyle = mutedCol;
+      ctx.font = "12.5px -apple-system, sans-serif";
+      ctx.fillText("专心逐字生成 · 零插队 · TPOT 丝滑稳定", 572, 84);
+
+      // Smooth output token stream
+      const words = ["算","力","卡","解","码","丝","滑","流","畅","输","出","中","…"];
+      for (let i = 0; i < 11; i++) {
+        const px = 572 + ((tick * 2 + i * 38) % 405);
+        const alpha = Math.min(1, (405 - (px - 572)) / 80);
+        ctx.fillStyle = `rgba(167,139,250,${(alpha * 0.9).toFixed(2)})`;
+        roundRect(ctx, px, 114, 28, 30, 6);
+        ctx.fill();
+        ctx.fillStyle = "#080c14";
+        ctx.font = "bold 12px -apple-system, sans-serif";
+        ctx.fillText(words[i % words.length], px + 8, 134);
+      }
+    } else {
+      // Colocated traffic jam!
+      ctx.fillStyle = dark ? "rgba(251,113,133,0.1)" : "rgba(225,29,72,0.08)";
+      ctx.strokeStyle = "#fb7185";
+      ctx.lineWidth = 2;
+      roundRect(ctx, 80, 26, 880, 158, 14);
+      ctx.fill(); ctx.stroke();
+
+      const jammed = (tick % 130) < 62;
+      ctx.fillStyle = "#fb7185";
+      ctx.font = "bold 16px -apple-system, sans-serif";
+      ctx.fillText(jammed ? "⚠️ PD 混部塞车中：一个 64K 长 Prefill 突然插队，所有正在生成的用户全部卡住！" : "⏳ Prefill 刚结束，Decode 勉强吐几个字……马上又被下一个长请求打断！", 110, 62);
+      ctx.fillStyle = mutedCol;
+      ctx.font = "13px -apple-system, sans-serif";
+      ctx.fillText("同一批 GPU 既要干重计算 Prefill 又要干低延迟 Decode → 资源互抢，P99 延迟剧烈抖动，总吞吐损失 30%~60%", 110, 86);
+
+      // Draw stalled vs moving tokens
+      for (let i = 0; i < 12; i++) {
+        const move = jammed ? 0 : (tick % 68) * 1.4;
+        const bx = 110 + i * 64 + (jammed ? 0 : (move % 22));
+        ctx.fillStyle = jammed && i < 4 ? "#fb7185" : (jammed ? "rgba(148,163,184,0.3)" : "#fbbf24");
+        roundRect(ctx, bx, 112, 52, 42, 8);
+        ctx.fill();
+        ctx.fillStyle = "#080c14";
+        ctx.font = "bold 11.5px -apple-system, sans-serif";
+        ctx.fillText(jammed && i < 4 ? "64K P" : (jammed ? "卡顿" : "吐字"), bx + 11, 138);
+      }
+    }
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+// ==================== CHAPTER 1: 5 CHIPS ANATOMY ====================
+const CH1_CARDS = [
+  {
+    key: "GB300_NVL72", label: "GB300 NVL72", badge: "👑 全能机柜怪兽", color: "#a78bfa",
+    fp4: 15000, fp8: 5000, hbm: 268, bw: 8.0, ic: 1800, ep: "72 卡超节点",
+    metaphor: "15P 超级引擎 + 268GB 超大备菜台 + 72 厨房打通",
+    shock: "注意避坑：B300/GB300 相对 B200 的真正升级是 <b>FP4 稠密 +50%、显存 +50%(268GB)、Attention SFU 翻倍</b>——但它的 <b>FP8 算力和 8.0 TB/s 带宽与 B200 完全持平</b>！如果拿它跑 FP8 短文本，完全发挥不出溢价。"
+  },
+  {
+    key: "GB200_NVL72", label: "B200 / GB200", badge: "🚀 SM100 黄金标杆", color: "#38bdf8",
+    fp4: 10000, fp8: 5000, hbm: 186, bw: 8.0, ic: 1800, ep: "8卡 / 72卡",
+    metaphor: "10P 原生 FP4 引擎 + 8 TB/s 高速传送带",
+    shock: "DeepSeek `DeepInfer` 官方对标的 SM100 正是这一代架构：跑 V4.1-Flash 实测 Prefill <b>77.74K</b>、Decode <b>17.84K</b>、单路 <b>238.9 tok/s</b>。不过单机 8 卡 HGX B200 (180GB) 跑 GLM-5.3 64K 会比 GB300 更快撞上 KV 显存墙。"
+  },
+  {
+    key: "H200_SXM", label: "H200 (8卡)", badge: "🏛️ Hopper 一代宗师", color: "#34d399",
+    fp4: 0, fp8: 1979, hbm: 141, bw: 4.8, ic: 900, ep: "单机 8 卡",
+    metaphor: "2P FP8 引擎 + 4.8 TB/s 带宽（遗憾没有原生 FP4）",
+    shock: "H200 最大的时代遗憾有两个：<b>① 没有原生 FP4 单元</b>（权重被迫 2 倍体积跑 FP8）；<b>② 困在单机 8 卡 EP8</b>。跑 GLM-5.3 FP8 时每卡权重吃掉 93 GB，64K 长文下仅剩 ~27 GB 显存，并发直接跌穿！"
+  },
+  {
+    key: "H20_141G", label: "H20 (141G/96G)", badge: "🚜 挂法拉利显存的拖拉机", color: "#fbbf24",
+    fp4: 0, fp8: 296, hbm: 141, bw: 4.8, ic: 900, ep: "8卡 / 双机16卡",
+    metaphor: "算力惨遭阉割到仅 296T (H200 的 15%)，但保留满血 4.8 TB/s 传送带！",
+    shock: "最畸形也最经典的卡：算存比脊点低至 <b>62 Ops/Byte</b>！用它跑长文本 Prefill 是绝对灾难（GLM-5.3 仅 ~1.6K/卡），但在 PD 分离里专职当 <b>Decode 节点</b>，靠 4.8 TB/s 带宽和 900 GB/s NVLink 却极具性价比！"
+  },
+  {
+    key: "Ascend_950DT", label: "昇腾 950DT", badge: "🇨🇳 国产 Decode 超节点王牌", color: "#fb7185",
+    fp4: 2000, fp8: 1034, hbm: 144, bw: 4.0, ic: 2000, ep: "UBL128 超节点 EP64",
+    metaphor: "2P 原生 MXFP4 + 4.0 TB/s 自研 HiZQ 2.0 + 2.0 TB/s 灵衢互联（超 NVLink 5!）",
+    shock: "华为极其聪明地把昇腾 950 拆成双子星：<b>950DT 专攻 Decode+训练</b>（4 TB/s 带宽 + 2 TB/s 灵衢组 EP64 超节点），靠系统级软硬协同把 V4.1-Flash 线上 Decode 做到 SM100 的 <b>41.5% (7,409 tok/s)</b>，且在 GLM-5.3 64K 长文下靠原生 FP4+EP64 反杀单机 H200 达 <b>3.6 倍</b>！"
+  },
+  {
+    key: "Ascend_950PR", label: "对照: 昇腾 950PR", badge: "✂️ 专职 Prefill 降本神卡", color: "#94a3b8",
+    fp4: 2000, fp8: 1000, hbm: 128, bw: 1.6, ic: 2000, ep: "专职 P 池",
+    metaphor: "同款 2P 引擎，但把昂贵 HBM 换成低成本 1.6 TB/s 内存",
+    shock: "为什么敢把带宽砍到 1.6 TB/s？因为 <b>Prefill 根本不吃带宽，只吃算力</b>！用便宜的 950PR 干 Prefill、用高带宽 950DT 干 Decode，这就是 PD 分离走向硬件分化的终极形态。"
+  }
+];
+let curCh1 = 0;
+
+function renderCh1() {
+  document.getElementById("ch1-chip-btns").innerHTML = CH1_CARDS.map((c, i) => `
+    <button class="chip-btn ${i===curCh1?'active':''}" onclick="curCh1=${i};renderCh1();">${c.label}</button>
+  `).join("");
+  const c = CH1_CARDS[curCh1];
+  const m = [
+    { name: "稠密 FP4 算力（Prefill 爆发力）", val: c.fp4 ? (c.fp4/1000).toFixed(1) + " PFLOPS" : "不支持原生 FP4", pct: (c.fp4/15000)*100, col: "#a78bfa" },
+    { name: "稠密 FP8 算力（通用计算底座）", val: c.fp8 >= 1000 ? (c.fp8/1000).toFixed(2) + " PFLOPS" : c.fp8 + " TFLOPS", pct: (c.fp8/5000)*100, col: "#38bdf8" },
+    { name: "显存带宽（Decode 生命线）", val: c.bw.toFixed(1) + " TB/s", pct: (c.bw/8.0)*100, col: "#34d399" },
+    { name: "单卡可用显存（长文 KV 仓库）", val: c.hbm + " GB", pct: (c.hbm/268)*100, col: "#fbbf24" },
+    { name: "卡间互联（大 EP 通信血管）", val: (c.ic/1000).toFixed(2) + " TB/s · " + c.ep, pct: (c.ic/2000)*100, col: "#fb7185" }
+  ];
+  document.getElementById("ch1-meters").innerHTML = `
+    <span class="anat-tag" style="background:${c.color}22;color:${c.color};border:1px solid ${c.color}55;">${c.badge}</span>
+    <div style="font-size:13.5px;font-weight:700;margin-bottom:14px;">${c.metaphor}</div>
+    ${m.map(x => `
+      <div class="meter-row">
+        <div class="meter-top"><span>${x.name}</span><strong class="mono">${x.val}</strong></div>
+        <div class="meter-track"><div class="meter-fill" style="width:${Math.max(x.pct?5:0, x.pct)}%;background:${x.col};"></div></div>
+      </div>
+    `).join("")}
+  `;
+
+  // Visual Engine vs Firehose SVG
+  const engR = 26 + (Math.max(c.fp4 || c.fp8*2, 500) / 15000) * 34;
+  const pipeH = 12 + (c.bw / 8.0) * 44;
+  const ridge = Math.round((c.fp4 || c.fp8) / c.bw);
+  const ratioLabel = ridge < 120 ? "极度偏带宽（天生 Decode 卡）" : (ridge > 900 ? "极度偏算力（需大 Batch/Prefill 喂饱）" : "算存较均衡（全能选手）");
+  document.getElementById("ch1-visual").innerHTML = `
+    <svg viewBox="0 0 420 205" style="width:100%;max-width:420px;">
+      <text x="210" y="22" text-anchor="middle" fill="${c.color}" font-size="13" font-weight="800">引擎大小（算力） vs 油管粗细（HBM 带宽）</text>
+      <!-- HBM Tank -->
+      <rect x="24" y="56" width="84" height="106" rx="10" fill="${c.color}18" stroke="${c.color}" stroke-width="2" />
+      <text x="66" y="103" text-anchor="middle" fill="currentColor" font-size="15" font-weight="800">${c.hbm}GB</text>
+      <text x="66" y="124" text-anchor="middle" fill="#94a3b8" font-size="11">显存仓库</text>
+      <!-- Pipe (HBM Bandwidth) -->
+      <rect x="108" y="${109 - pipeH/2}" width="132" height="${pipeH}" fill="#34d39933" stroke="#34d399" stroke-width="2" />
+      <text x="174" y="${113}" text-anchor="middle" fill="#34d399" font-size="12" font-weight="800">${c.bw} TB/s</text>
+      <text x="174" y="${109 - pipeH/2 - 7}" text-anchor="middle" fill="#94a3b8" font-size="10.5">传送带粗细</text>
+      <!-- Engine (Compute) -->
+      <circle cx="315" cy="109" r="${engR}" fill="${c.color}25" stroke="${c.color}" stroke-width="3" />
+      <text x="315" y="106" text-anchor="middle" fill="currentColor" font-size="14" font-weight="900">${c.fp4 ? (c.fp4/1000)+'P FP4' : (c.fp8>=1000?(c.fp8/1000).toFixed(1)+'P':c.fp8+'T')+' FP8'}</text>
+      <text x="315" y="124" text-anchor="middle" fill="#94a3b8" font-size="10.5">计算引擎</text>
+      <text x="210" y="190" text-anchor="middle" fill="#94a3b8" font-size="12">算存比脊点 ≈ <tspan fill="${c.color}" font-weight="800">${ridge} Ops/Byte</tspan> · ${ratioLabel}</text>
+    </svg>
+  `;
+  document.getElementById("ch1-insight").innerHTML = `💡 <strong>一句话防坑点评</strong>：${c.shock}`;
+}
+
+// ==================== CHAPTER 2: MODEL LAYERS & 64K TANKS ====================
+let mPhase = "prefill";
+function setModelPhase(p, btn) {
+  mPhase = p;
+  btn.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderModelLayers();
+}
+function renderModelLayers() {
+  const dsEl = document.getElementById("bars-ds");
+  const glmEl = document.getElementById("bars-glm");
+  // 40 layers for DS-V4.1-Flash (first 20 encoder active in prefill, all 40 in decode)
+  let dsHtml = "";
+  for (let i = 0; i < 40; i++) {
+    const on = mPhase === "decode" || i < 20;
+    const h = on ? (i < 20 ? 78 : 96) : 22;
+    const col = on ? (i < 20 ? "#38bdf8" : "#a78bfa") : "rgba(148,163,184,0.2)";
+    dsHtml += `<div class="l-bar" style="height:${h}%;background:${col};"></div>`;
+  }
+  dsEl.innerHTML = dsHtml;
+  document.getElementById("m-ds-act").textContent = mPhase === "prefill" ? "仅走前20层 · 激活 8B (18.5 GF)" : "走满40层 · 激活 16B (35.5 GF)";
+  document.getElementById("desc-ds").innerHTML = mPhase === "prefill"
+    ? "✨ <b>绝活揭秘</b>：读入 64K 提示词时，后 20 层解码器直接跳过不算！这就是为什么 V4.1-Flash Prefill 比 GLM-5.3 快将近 5 倍。"
+    : "⚡ 逐字生成走满 40 层，但每层只激活极瘦的 6/384 路由专家 + 890B 超压缩 KV，轻快得像跑车。";
+
+  // 78 layers for GLM-5.3 (3 dense + 75 MoE, ALL active in both!)
+  let glmHtml = "";
+  for (let i = 0; i < 78; i++) {
+    const h = i < 3 ? 100 : 88;
+    const col = i < 3 ? "#fb7185" : "#fbbf24";
+    glmHtml += `<div class="l-bar" style="height:${h}%;background:${col};"></div>`;
+  }
+  glmEl.innerHTML = glmHtml;
+  document.getElementById("m-glm-act").textContent = "走满78层 · 激活 40B (88~102 GF)";
+  document.getElementById("desc-glm").innerHTML = mPhase === "prefill"
+    ? "🏋️ 78 层（3 稠密 + 75 MoE）全部点亮，每次处理一个输入 token 要算 <b>88–102 GFLOPs</b>，计算量是 V4.1-Flash 的 <b>5 倍</b>！"
+    : "🏋️ 生成每个字依然走满 78 层（40B 激活），且 78 层都要存 MLA KV（~50 KB/tok），对带宽和显存容量都是硬核大考。";
+}
+
+let tankModel = "GLM_53";
+function setTankModel(m, btn) {
+  tankModel = m;
+  btn.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderTanks();
+}
+function renderTanks() {
+  const ctxK = parseInt(document.getElementById("sl-ctx").value, 10);
+  const conc = parseInt(document.getElementById("sl-conc").value, 10);
+  document.getElementById("lbl-ctx").textContent = ctxK + "K tokens";
+  document.getElementById("lbl-conc").textContent = conc + " 路/卡";
+
+  const kvPerTok = tankModel === "GLM_53" ? 50000 : 890; // bytes
+  const kvTotalGB = (ctxK * 1024 * conc * kvPerTok) / (1024 ** 3);
+
+  const configs = [
+    {
+      name: "H200 (141GB · 单机8卡 FP8)",
+      cap: 141, sys: 21,
+      w: tankModel === "GLM_53" ? 93.0 : 70.6,
+      note: "无原生 FP4 + 困在 EP8，权重就吃掉一大半"
+    },
+    {
+      name: "昇腾 950DT (144GB · EP64 MXFP4)",
+      cap: 144, sys: 21.6,
+      w: tankModel === "GLM_53" ? 15.1 : 8.3,
+      note: "原生 MXFP4 + 64卡大EP分摊，净剩 >105GB 装 KV！"
+    },
+    {
+      name: "GB300 NVL72 (268GB · EP64 FP4)",
+      cap: 268, sys: 40,
+      w: tankModel === "GLM_53" ? 15.1 : 8.3,
+      note: "268GB 海量 HBM3e + 大 EP，长文并发之王"
+    }
+  ];
+
+  document.getElementById("tank-wrap").innerHTML = configs.map(cfg => {
+    const used = cfg.sys + cfg.w + kvTotalGB;
+    const oom = used > cfg.cap;
+    const maxConc = Math.max(0, Math.floor((cfg.cap - cfg.sys - cfg.w) / ((ctxK * 1024 * kvPerTok) / (1024 ** 3))));
+    const pSys = (cfg.sys / cfg.cap) * 100;
+    const pW = (cfg.w / cfg.cap) * 100;
+    const pKV = Math.min(100 - pSys - pW, (kvTotalGB / cfg.cap) * 100);
+    return `
+      <div class="hbm-tank ${oom ? 'oom' : ''}">
+        <div style="font-weight:800;font-size:13.5px;">${cfg.name}</div>
+        <div style="font-size:11.5px;color:var(--muted);">${cfg.note}</div>
+        <div class="tank-tube">
+          <div class="tank-seg" style="height:${pSys}%;background:#475569;color:#fff;">框架 ${cfg.sys.toFixed(0)}G</div>
+          <div class="tank-seg" style="height:${pW}%;background:#38bdf8;color:#06131f;">权重 ${cfg.w.toFixed(1)}G</div>
+          <div class="tank-seg" style="height:${Math.max(2,pKV)}%;background:${oom?'#fb7185':'#a78bfa'};color:#06131f;">KV ${kvTotalGB.toFixed(1)}G</div>
+          ${oom ? '<div class="oom-stamp">💥 OOM 显存爆了！</div>' : ''}
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;">
+          <span class="mono">总需 <b>${used.toFixed(1)}</b> / ${cfg.cap} GB</span>
+          <span class="mono" style="color:${oom?'var(--rose)':'var(--green)'};font-weight:700;">极限 ${maxConc} 路/卡</span>
+        </div>
+      </div>`;
+  }).join("");
+
+  const ins = document.getElementById("tank-insight");
+  if (tankModel === "GLM_53") {
+    ins.className = "insight-callout danger";
+    ins.innerHTML = `🔥 <strong>震撼真相</strong>：同样是 ~140GB 显存，跑 GLM-5.3 @ <b>${ctxK}K</b> 时，单机 8 卡 H200 光 FP8 权重就吃掉 <b>93 GB</b>，只剩 27 GB 装 KV（64K 仅装得下 <b>8 路/卡</b>！）；而昇腾 950DT 凭原生 MXFP4 + EP64 超节点把单卡权重压到 <b>15.1 GB</b>，凭空多出近 4 倍 KV 空间——这就是 64K 长文下 950DT 吞吐反杀 H200 达 <b>3.6 倍</b>的物理根源！`;
+  } else {
+    ins.className = "insight-callout good";
+    ins.innerHTML = `✨ <strong>看 DeepSeek-V4.1-Flash 的降维打击</strong>：890 Bytes/tok 的超压缩 KV 让 ${ctxK}K × ${conc} 路只占 <b>${kvTotalGB.toFixed(2)} GB</b>！所有卡都丝毫不怕 64K 长文本 OOM——如果以后有国产厂商拿 V4.1-Flash 64K 数据来吹“我们长文本完全不掉速”，记得立刻追问他：<b>“那换 GLM-5.3 呢？”</b>`;
+  }
+}
+
+// ==================== CHAPTER 3: WIDE EP ANIMATED CONVEYOR ====================
+const EP_MODES = {
+  ep8_fp8: {
+    title: "单机 8 卡 (EP8) + FP8", wGB: 93, tWeight: 17.6, tpsD: "~150", user: "51 tok/s", mult: "1.0× (基准)",
+    rockScale: 1.0, speed: 0.7, mtp: false,
+    note: "🐢 <b>陷入带宽泥潭</b>：8 卡分摊 744GB 权重，每张 B200 每生成一个字都要硬搬 <b>93 GB 巨石</b>（耗时 17.6ms）！为了保住 20ms (50u) 流畅度，几乎没时间留给并发用户，Tensor Core 95% 的时间都在发呆。"
+  },
+  ep8_fp4: {
+    title: "单机 8 卡 (EP8) + FP4", wGB: 49, tWeight: 9.0, tpsD: "~380", user: "50 tok/s", mult: "2.5×",
+    rockScale: 0.54, speed: 1.4, mtp: false,
+    note: "⚡ <b>FP4 减重一半</b>：权重块从 93 GB 瘦身到 <b>49 GB</b>，搬运耗时直接砍半到 9.0ms，单卡并发空间立刻打开，8K/1K 吞吐直接翻倍（InferenceX 实测 B200 FP4 = 2,792 vs FP8 = 1,287）。"
+  },
+  ep64_fp4: {
+    title: "64 卡超节点 (EP64) + FP4", wGB: 15, tWeight: 2.6, tpsD: "~1,550", user: "67 tok/s", mult: "10.3× (vs EP8 FP8!)",
+    rockScale: 0.22, speed: 2.9, mtp: false,
+    note: "🚀 <b>大 EP 魔法生效！</b>64 张卡分摊 256 个专家，每张卡只需搬 <b>15 GB 小石块</b>（耗时骤降至 2.6ms），同时 64 张卡汇总过来的请求让每个专家的批大小 M 放大 8 倍！单卡 Decode 吞吐一飞冲天！"
+  },
+  ep64_fp4_mtp: {
+    title: "超节点 EP64 + FP4 + MTP 投机解码", wGB: 15, tWeight: 2.6, tpsD: "~4,400", user: "100+ tok/s", mult: "29× (组合拳威力!)",
+    rockScale: 0.22, speed: 3.4, mtp: true,
+    note: "🔥 <b>终极组合拳（也是最大测谎盲区！）</b>：同样搬一次 15 GB 权重，MTP / DSpark 一次猜 3~5 个字、平均一口气吐出 <b>2.4 个字</b>！看懂了这张图，你就懂了为什么同一张卡在不同开关下能差出 10 倍以上。"
+  }
+};
+let curEp = "ep8_fp8";
+function setEpDemo(k, btn) {
+  curEp = k;
+  btn.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderEpStats();
+}
+function renderEpStats() {
+  const e = EP_MODES[curEp];
+  document.getElementById("ep-stats").innerHTML = `
+    <div class="mini-stat"><small>每卡每步搬运权重</small><strong class="mono" style="color:var(--cyan);">${e.wGB} GB</strong></div>
+    <div class="mini-stat"><small>纯搬权重硬耗时 (8TB/s)</small><strong class="mono" style="color:${e.tWeight>12?'var(--rose)':'var(--green)'};">${e.tWeight} ms</strong></div>
+    <div class="mini-stat"><small>纯 D 卡 Decode 吞吐</small><strong class="mono" style="color:var(--purple);">${e.tpsD} tok/s</strong></div>
+    <div class="mini-stat"><small>相对 EP8 FP8 提升</small><strong class="mono" style="color:var(--amber);">${e.mult}</strong></div>
+  `;
+  document.getElementById("ep-insight").innerHTML = e.note;
+}
+
+(function initEpAnim() {
+  const cv = document.getElementById("epCanvas");
+  if (!cv || !cv.getContext) return;
+  const ctx = cv.getContext("2d");
+  let pos = 0, outCount = 0;
+  function loop() {
+    const e = EP_MODES[curEp];
+    const dark = document.documentElement.getAttribute("data-theme") === "dark";
+    const W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = dark ? "#0a101d" : "#f4f7fc";
+    ctx.fillRect(0, 0, W, H);
+
+    // HBM left
+    ctx.fillStyle = dark ? "#162033" : "#e2e8f0";
+    ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2;
+    roundRect(ctx, 30, 35, 160, 155, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#38bdf8"; ctx.font = "bold 14px sans-serif";
+    ctx.fillText("HBM 显存", 74, 64);
+    ctx.fillStyle = dark ? "#98a9c4" : "#475569"; ctx.font = "12px monospace";
+    ctx.fillText(`驻留权重: ${e.wGB} GB`, 52, 92);
+    ctx.fillText(`每步需全部搬出`, 58, 114);
+
+    // Conveyor belt
+    ctx.fillStyle = dark ? "#121a2b" : "#cbd5e1";
+    ctx.fillRect(195, 138, 430, 18);
+    for (let i = 0; i < 14; i++) {
+      const rx = 200 + ((i * 32 + pos * 1.5) % 420);
+      ctx.fillStyle = "#34d399";
+      ctx.fillRect(rx, 144, 14, 6);
+    }
+    ctx.fillStyle = "#34d399"; ctx.font = "bold 12px sans-serif";
+    ctx.fillText("HBM 带宽传送带（8 TB/s） →", 335, 178);
+
+    // Moving weight boulder
+    pos += e.speed * 2.2;
+    const travel = pos % 340;
+    const bw = 50 + e.rockScale * 95;
+    const bh = 38 + e.rockScale * 58;
+    const bx = 210 + travel * ((390 - bw) / 340);
+    const by = 136 - bh;
+    ctx.fillStyle = e.rockScale > 0.7 ? "rgba(251,113,133,0.85)" : (e.rockScale > 0.4 ? "rgba(251,191,36,0.85)" : "rgba(52,211,153,0.88)");
+    roundRect(ctx, bx, by, bw, bh, 10); ctx.fill();
+    ctx.fillStyle = "#080c14"; ctx.font = "bold 13px monospace";
+    ctx.fillText(`${e.wGB}GB`, bx + bw/2 - 20, by + bh/2 + 5);
+
+    // Tensor Core right
+    ctx.fillStyle = dark ? "#1a2038" : "#ede9fe";
+    ctx.strokeStyle = "#a78bfa"; ctx.lineWidth = 2;
+    roundRect(ctx, 630, 35, 175, 155, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#a78bfa"; ctx.font = "bold 14px sans-serif";
+    ctx.fillText("Tensor Core", 672, 64);
+    const util = e.rockScale > 0.7 ? 12 : (e.rockScale > 0.4 ? 32 : 78);
+    ctx.fillStyle = dark ? "#98a9c4" : "#475569"; ctx.font = "12px monospace";
+    ctx.fillText(`算力忙碌度: ~${util}%`, 656, 94);
+    ctx.fillStyle = dark ? "#0b1120" : "#ddd6fe";
+    ctx.fillRect(654, 110, 126, 18);
+    ctx.fillStyle = util > 50 ? "#34d399" : "#fb7185";
+    ctx.fillRect(654, 110, 126 * (util/100), 18);
+
+    // Output tokens popping out right
+    ctx.fillStyle = dark ? "#eef3fb" : "#0f172a"; ctx.font = "bold 13px sans-serif";
+    ctx.fillText("每次搬完吐出：", 836, 62);
+    const popCount = e.mtp ? 3 : 1;
+    for (let k = 0; k < popCount; k++) {
+      const oy = 82 + k * 34;
+      const isDraftReject = e.mtp && k === 2;
+      ctx.fillStyle = isDraftReject ? "rgba(148,163,184,0.35)" : "#34d399";
+      roundRect(ctx, 836, oy, 168, 26, 7); ctx.fill();
+      ctx.fillStyle = isDraftReject ? (dark ? "#cbd5e1" : "#334155") : "#06131f";
+      ctx.font = "bold 11.5px sans-serif";
+      ctx.fillText(isDraftReject ? "草稿 Token (部分拒收)" : `✓ 有效输出 Token #${k+1}`, 850, oy + 17);
+    }
+
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+// ==================== CHAPTER 4: PD SANDBOX & TOKEN RACE ====================
+let pdModel = "DS_V41_Flash";
+function setPdModel(m, btn) {
+  pdModel = m;
+  btn.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderPdSandbox();
+}
+function renderPdSandbox() {
+  const ck = document.getElementById("pd-chip-sel").value;
+  const inK = parseInt(document.getElementById("pd-in").value, 10);
+  const hit = parseInt(document.getElementById("pd-hit").value, 10) / 100;
+  document.getElementById("pd-in-lbl").textContent = inK + "K tokens";
+  document.getElementById("pd-hit-lbl").textContent = Math.round(hit * 100) + "%";
+
+  const d = VDATA[pdModel][ck];
+  let rp = inK >= 32 ? d.p_64k : d.p_8k;
+  let rd = pdModel === "DS_V41_Flash" ? d.d_pk_8k : (d.d_50u_spec || d.d_pk_8k_spec);
+  if (pdModel === "DS_V41_Flash" && ck === "Ascend_950DT") { rp = inK >= 32 ? 26030 : 30270; rd = 7409; }
+  if (pdModel === "DS_V41_Flash" && ck === "GB200_NVL72") { rp = inK >= 32 ? 77740 : 90270; rd = 17840; }
+
+  const rUn = (inK * 1024 * (1 - hit)) / 1024; // ratio vs 1K output
+  const pdRatio = rUn * (rd / rp);
+  const totalCards = 24;
+  const nP = Math.max(1, Math.min(totalCards - 1, Math.round(totalCards * (pdRatio / (1 + pdRatio)))));
+  const nD = totalCards - nP;
+  const effOut = 1 / (rUn / rp + 1 / rd);
+  const illusionMult = rd / effOut;
+
+  let tiles = "";
+  for (let i = 0; i < totalCards; i++) {
+    const isP = i < nP;
+    tiles += `<div class="gpu-tile ${isP?'p-card':'d-card'}"><span>${isP?'P':'D'}</span><small style="font-size:9.5px;opacity:0.8;">#${i+1}</small></div>`;
+  }
+  document.getElementById("pd-grid").innerHTML = tiles;
+
+  document.getElementById("pd-summary").innerHTML = `
+    <div class="anat-card">
+      <div style="font-size:13px;color:var(--muted);margin-bottom:6px;">${VDATA.chips[ck].name} · 跑 ${VDATA.models[pdModel].name}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+        <div class="mini-stat"><small>纯 P 卡 Prefill</small><strong class="mono" style="color:var(--cyan);">${Math.round(rp).toLocaleString()}</strong></div>
+        <div class="mini-stat"><small>纯 D 卡 Decode</small><strong class="mono" style="color:var(--purple);">${Math.round(rd).toLocaleString()}</strong></div>
+      </div>
+      <div class="mini-stat" style="margin-bottom:10px;border-color:var(--border-hi);">
+        <small>24 卡最优分工：<b>${nP} 张 P 卡 + ${nD} 张 D 卡</b>（P:D = ${pdRatio.toFixed(2)} : 1）</small>
+        <strong class="mono" style="color:var(--green);font-size:22px;">全集群均摊 ${Math.round(effOut).toLocaleString()} Out tok/s/卡</strong>
+      </div>
+      <div style="font-size:12.5px;color:var(--muted);">
+        ${illusionMult > 1.8
+          ? `⚠️ <b style="color:var(--rose);">看清水分！</b>如果厂商只亮纯 D 卡的 ${Math.round(rd).toLocaleString()}，隐瞒了需要配 ${nP} 张 P 卡，账面单卡产出直接虚高了 <b>${illusionMult.toFixed(1)} 倍</b>！试试把右边“缓存命中率”滑块拉到 85%~97%，看看 P 卡是怎么瞬间缩水的！`
+          : `✅ 在高缓存命中率下，大部分输入免算直接复用 KV，P 卡需求骤降，集群真正进入 Decode 主导的黄金高产出区间！`}
+      </div>
+    </div>
+  `;
+}
+
+// Token Race (live proportional text streaming!)
+let raceModel = "DS_V41_Flash";
+const RACE_TEXT = "第一性原理看算力卡：Prefill 是计算密集型看 Dense 算力与 MFU，Decode 是访存密集型看 HBM 带宽、大 EP 权重分片与 KV 容量墙。记住三道物理死红线，任何 PPT 虚标三分钟内现出原形！";
+const RACE_SPEC = {
+  DS_V41_Flash: [
+    { name: "GB300 NVL72", badge: "L3", bCls: "b-l3", uSpeed: 285, aggD: "~18K–22K/D卡", col: "#a78bfa" },
+    { name: "GB200 (SM100)", badge: "L1", bCls: "b-l1", uSpeed: 238.9, aggD: "17,840/D卡 (L1)", col: "#38bdf8" },
+    { name: "H200 (8卡 FP8)", badge: "L3", bCls: "b-l3", uSpeed: 185, aggD: "~5,660/D卡", col: "#34d399" },
+    { name: "华为昇腾 950DT", badge: "L1", bCls: "b-l1", uSpeed: 137.9, aggD: "7,409/D卡 (L1)", col: "#fb7185" },
+    { name: "NVIDIA H20 (96G)", badge: "L3", bCls: "b-l3", uSpeed: 95, aggD: "~1,710/D卡", col: "#fbbf24" }
+  ],
+  GLM_53: [
+    { name: "GB300 NVL72 (FP4)", badge: "L2", bCls: "b-l2", uSpeed: 145, aggD: "Total 10,192 (L2)", col: "#a78bfa" },
+    { name: "HGX B200 (FP4+MTP)", badge: "L2", bCls: "b-l2", uSpeed: 120, aggD: "Total 2,792 (L2)", col: "#38bdf8" },
+    { name: "H200 (8卡 FP8+MTP)", badge: "L2", bCls: "b-l2", uSpeed: 85, aggD: "Total 563 无MTP", col: "#34d399" },
+    { name: "华为昇腾 950DT (EP64)", badge: "L2", bCls: "b-l2", uSpeed: 68, aggD: "64K 反杀 H200 3.6×", col: "#fb7185" },
+    { name: "NVIDIA H20 (16卡)", badge: "L2", bCls: "b-l2", uSpeed: 28, aggD: "~530-600/D卡 (L2)", col: "#fbbf24" }
+  ]
+};
+let raceProgress = [0, 0, 0, 0, 0];
+function setRaceModel(m, btn) {
+  raceModel = m;
+  btn.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  restartRace();
+}
+function restartRace() { raceProgress = [0, 0, 0, 0, 0]; }
+(function initRace() {
+  const box = document.getElementById("race-container");
+  function buildDOM() {
+    const items = RACE_SPEC[raceModel];
+    box.innerHTML = items.map((it, i) => `
+      <div class="race-lane">
+        <div>
+          <div style="font-weight:800;font-size:13px;color:${it.col};">${it.name} <span class="badge ${it.bCls}">${it.badge}</span></div>
+          <div class="mono" style="font-size:11px;color:var(--muted);">${it.aggD}</div>
+        </div>
+        <div class="race-stream" id="rs-${i}"></div>
+        <div class="mono" style="text-align:right;font-weight:800;font-size:13px;">${it.uSpeed} <small style="color:var(--muted);font-weight:400;">tok/s/u</small></div>
+      </div>
+    `).join("");
+  }
+  buildDOM();
+  let lastModel = raceModel;
+  setInterval(() => {
+    if (lastModel !== raceModel) { lastModel = raceModel; buildDOM(); }
+    const items = RACE_SPEC[raceModel];
+    let allDone = true;
+    items.forEach((it, i) => {
+      // Scale token speed cleanly for human visual clarity (~15% real speed so 240 vs 28 tok/s is super clear to watch)
+      raceProgress[i] = Math.min(RACE_TEXT.length, raceProgress[i] + it.uSpeed * 0.015);
+      if (raceProgress[i] < RACE_TEXT.length) allDone = false;
+      const el = document.getElementById("rs-" + i);
+      if (el) el.textContent = RACE_TEXT.slice(0, Math.floor(raceProgress[i])) + (raceProgress[i] < RACE_TEXT.length ? "▌" : " ✓");
+    });
+    if (allDone) setTimeout(() => { raceProgress = [0,0,0,0,0]; }, 1500);
+  }, 55);
+})();
+
+// ==================== CHAPTER 5: FORMULA & ROOFLINE LAB ====================
+function renderFormulaLab() {
+  const tf = parseFloat(document.getElementById("f-tf").value);
+  const bw = parseFloat(document.getElementById("f-bw").value);
+  const bs = parseInt(document.getElementById("f-bs").value, 10);
+  document.getElementById("f-tf-lbl").textContent = tf >= 1000 ? (tf/1000).toFixed(2) + " PFLOPS" : tf + " TFLOPS";
+  document.getElementById("f-bw-lbl").textContent = bw.toFixed(1) + " TB/s";
+  document.getElementById("f-bs-lbl").textContent = bs + " 路并发";
+
+  // Prefill calculation for GLM-5.3 (88 GF/tok)
+  const pLo = Math.round((tf * 1000 * 0.30) / 88);
+  const pHi = Math.round((tf * 1000 * 0.45) / 88);
+  const pRed = Math.round((tf * 1000 * 0.60) / 88);
+  const ridge = tf / bw; // Ops/Byte
+  // Arithmetic intensity of Decode scales roughly with batch per expert (~2 * bs in FP8 for dense/wide-EP approximation)
+  const ai = Math.max(2, bs * 2.2);
+  const attainable = Math.min(tf, ai * bw);
+  const isCompute = ai >= ridge;
+
+  document.getElementById("f-calc-box").innerHTML = `
+    <div style="font-size:12.5px;color:var(--muted);">以 GLM-5.3 (88 GF/tok, FP8) 为例实时套公式：</div>
+    <div class="eq-big mono">
+      Prefill 合理区间 = (<span class="eq-hi eq-c">${tf} TF</span> × <span class="eq-hi eq-g">30%~45%</span>) ÷ 88 GF<br>
+      = <span class="eq-hi eq-g">${pLo.toLocaleString()} ~ ${pHi.toLocaleString()} tok/s</span> &nbsp;|&nbsp; <span class="eq-hi eq-r">死红线 &gt; ${pRed.toLocaleString()}</span>
+    </div>
+    <div style="font-size:12.5px;color:var(--muted);">
+      硬件脊点 = <b class="mono">${Math.round(ridge)} Ops/Byte</b> · 当前 Batch=${bs} 算术强度 ≈ <b class="mono">${Math.round(ai)} Ops/Byte</b>
+    </div>
+  `;
+
+  // Mini SVG Roofline with live moving dot!
+  const W = 470, H = 260, p = { l: 50, r: 18, t: 22, b: 36 };
+  const iw = W - p.l - p.r, ih = H - p.t - p.b;
+  const sx = v => p.l + (Math.log10(Math.max(1, v)) / 3.8) * iw;
+  const sy = v => p.t + ih - ((Math.log10(Math.max(10, v)) - 1) / 3.2) * ih;
+  const dark = document.documentElement.getAttribute("data-theme") === "dark";
+  const gCol = dark ? "rgba(148,163,184,0.14)" : "rgba(15,23,42,0.1)";
+  const tCol = dark ? "#98a9c4" : "#475569";
+
+  const x0 = Math.max(1.5, 10 / bw);
+  const path = `M${sx(x0).toFixed(1)},${sy(x0*bw).toFixed(1)} L${sx(ridge).toFixed(1)},${sy(tf).toFixed(1)} L${sx(5500).toFixed(1)},${sy(tf).toFixed(1)}`;
+  const dotX = sx(ai), dotY = sy(attainable);
+  const dotCol = isCompute ? "#34d399" : "#fb7185";
+
+  document.getElementById("f-roof-svg").innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block;">
+      ${[1,10,100,1000].map(v => `<line x1="${sx(v)}" y1="${p.t}" x2="${sx(v)}" y2="${p.t+ih}" stroke="${gCol}" /><text x="${sx(v)}" y="${H-16}" text-anchor="middle" fill="${tCol}" font-size="10.5">${v}</text>`).join("")}
+      ${[10,100,1000,10000].map(v => `<line x1="${p.l}" y1="${sy(v)}" x2="${W-p.r}" y2="${sy(v)}" stroke="${gCol}" /><text x="${p.l-6}" y="${sy(v)+4}" text-anchor="end" fill="${tCol}" font-size="10.5">${v>=1000?(v/1000)+'P':v+'T'}</text>`).join("")}
+      <path d="${path}" fill="none" stroke="#38bdf8" stroke-width="3" />
+      <line x1="${sx(ridge)}" y1="${sy(tf)}" x2="${sx(ridge)}" y2="${p.t+ih}" stroke="#fbbf24" stroke-dasharray="4 4" />
+      <text x="${sx(ridge)}" y="${p.t+10}" text-anchor="middle" fill="#fbbf24" font-size="10.5" font-weight="700">脊点 ${Math.round(ridge)}</text>
+      <circle cx="${dotX}" cy="${dotY}" r="8" fill="${dotCol}" stroke="#fff" stroke-width="2.5" />
+      <text x="${Math.min(W-85, dotX+12)}" y="${Math.max(36, dotY-10)}" fill="${dotCol}" font-size="11.5" font-weight="800">${Math.round(attainable)} TF</text>
+      <text x="${p.l+iw/2}" y="${H-2}" text-anchor="middle" fill="${tCol}" font-size="11">算术强度 Ops/Byte (随并发增大向右爬坡) →</text>
+    </svg>
+  `;
+  const note = document.getElementById("f-roof-note");
+  if (isCompute) {
+    note.className = "insight-callout good";
+    note.innerHTML = `🟢 <strong>已爬上“算力墙”（Compute-Bound）！</strong>当前并发已越过脊点 ${Math.round(ridge)}，此时升级算力（TFLOPS）才能提速，光加带宽没用。`;
+  } else {
+    note.className = "insight-callout warn";
+    note.innerHTML = `🟡 <strong>仍卡在“带宽斜坡”（Memory-Bound）！</strong>尽管芯片有 ${tf} TF 算力，当前并发下最多只用出 <b>${Math.round(attainable)} TF (${Math.round(attainable/tf*100)}%)</b>！想提速只能：扩大 Batch / 增大 EP / 换更高带宽的卡。`;
+  }
+}
+
+// ==================== CHAPTER 6: 6-ROUND BS DETECTOR GAME & FLIP CARDS ====================
+const QUIZ = [
+  {
+    who: "某国产卡厂商 A · 售前总监",
+    quote: "“我们的星云 X900 卡（FP8 800 TFLOPS），跑 GLM-5.3 (8K 输入) 单卡 Prefill 实测高达 18,000 tok/s，直接碾压 H200！”",
+    specs: "规格：FP8 稠密 800 TF · 128GB · 3.2 TB/s · 单机8卡 · 宣称 GLM-5.3 Prefill = 18,000 tok/s/卡",
+    opts: [
+      "🟢 很厉害，国产算子优化已经超越英伟达了",
+      "🔴 违背物理定律！反推 MFU 高达 198%，必是开了高命中 Prefix Cache 或拿 8 卡整机冒充单卡",
+      "🟡 只是显存带宽不够，把带宽升级到 4.8 TB/s 就能做到"
+    ],
+    ans: 1,
+    exp: "<b>一秒拆穿公式</b>：GLM-5.3 每 token 需要 88 GFLOPs，18,000 × 88 / 1000 = <b>1,584 TFLOPS</b>！一张 800 TF 的卡要跑出 1,584 TF 等于 <b>198% MFU（超光速）</b>！合理区间仅 2,700–3,800 tok/s/卡。<br><b>现场反问</b>：“请问测试时有没有关闭 Prefix Caching？能给一份随机前缀 0% 命中的单卡日志吗？”"
+  },
+  {
+    who: "某国产卡厂商 B · 解决方案架构师",
+    quote: "“看这份压测截图！我们单机 8 卡跑 GLM-5.3 (8K 输入 / 1K 输出)，单卡 Decode 吞吐 2,700 tok/s，单路 50 tok/s！”",
+    specs: "规格：FP8 1,000 TF · 141GB · 4.0 TB/s · 单机8卡 EP8 · 宣称单卡 Decode 2,700 tok/s @ 50 tok/s/u",
+    opts: [
+      "🔴 拿 8K/1K 的 Total (In+Out) 总吞吐冒充纯 Decode 输出吞吐，虚高了 9 倍！",
+      "🟢 合理，4.0 TB/s 带宽跑 2,700 Decode 很轻松",
+      "🟡 只需要关掉 Chunked Prefill 就能验证真假"
+    ],
+    ans: 0,
+    exp: "<b>两步交叉验算抓现行</b>：① 2,700 ÷ 50 = 需要每卡并发 <b>54 路</b>；② 单机 8 卡跑 GLM-5.3 FP8 每卡权重占 93 GB，4.0 TB/s 读一遍就要 ~31ms，绝不可能在 54 路并发下保持 50 tok/s/u！实际上 2,700 是 8K+1K 的 <b>Total 吞吐</b>（真实 Output 仅 ~300 tok/s/卡）。"
+  },
+  {
+    who: "某国产卡厂商 C · 产品 VP",
+    quote: "“我们专为 64K 长文本 Agent 优化！128GB 单卡 8 卡机跑 GLM-5.3 FP8，64K 上下文下实测稳定 40 路/卡高并发！”",
+    specs: "规格：128GB 显存 · 单机 8 卡 EP8 · GLM-5.3 FP8 (744GB 权重, 50KB/tok KV) · 宣称 64K 下 40 路/卡",
+    opts: [
+      "🟢 128GB 显存很大，装 40 路 64K 绰绰有余",
+      "🔴 直接撞穿 KV 显存容量墙！扣完权重净剩不到 16GB，64K 单路就占 3.1GB，最多装 5 路就 OOM！",
+      "🟡 只要开启 FlashAttention-3 就能把 40 路塞进 128GB"
+    ],
+    ans: 1,
+    exp: "<b>显存减法秒杀</b>：128GB × 85% ≈ 108.8 GB 可用；单机 8 卡每卡权重占 <b>93 GB</b>，只剩 <b>15.8 GB</b> 给 KV Cache！GLM-5.3 在 64K 下单请求 FP8 KV 占 <b>3.1 GB</b>，15.8 ÷ 3.1 = <b>最多 5 路/卡</b>！宣称 40 路必然是拿短上下文测的，或偷偷把 KV 卸到了 CPU 内存！"
+  },
+  {
+    who: "某智算集群厂商 D · 销售总监",
+    quote: "“我们采用了最先进的 PD 分离架构！看我们实测单卡 Decode 高达 6,000 tok/s，买 100 张卡就能每秒产出 60 万输出 Token！”",
+    specs: "场景：8K 输入 / 1K 输出 (0% 缓存命中) · 纯 P 卡 Prefill = 20,000 tok/s · 纯 D 卡 Decode = 6,000 tok/s",
+    opts: [
+      "🟢 100 × 6,000 = 60 万，算术完全正确！",
+      "🔴 藏起了 P:D 配比账单！8K/1K 下喂饱 1 张 D 卡要配 2.4 张 P 卡，100 张卡里只有 ~29 张能干 Decode！",
+      "🟡 只需要把网络换成 400G RoCE 就能让 100 张卡全跑 6,000"
+    ],
+    ans: 1,
+    exp: "<b>PD 配比铁律</b>：P:D = 8 × (6,000 / 20,000) = <b>2.4 : 1</b>！100 张卡里必须划出 <b>71 张 P 卡</b>去算 Prefill，只剩 <b>29 张 D 卡</b>出输出，全集群真实有效输出 = 100 × 1,765 = <b>17.6 万 tok/s</b>（被偷吹高了 <b>3.4 倍</b>）！"
+  },
+  {
+    who: "某芯片初创公司 E · CTO",
+    quote: "“我们芯片 FP8 算力高达 2 PFLOPS，而且跑代码补全实测开启 MTP-3 后单路速度暴涨 4.2 倍，吊打同行！”",
+    specs: "细节：规格书角落小字标着 `2:4 Sparsity`，测试集为自建重复 JSON 模板（temperature=0）",
+    opts: [
+      "🔴 双重注水！2:4 Sparse 算力大模型根本不用（实际稠密仅 1P），且重复模板人为把 MTP 接受率刷爆了！",
+      "🟢 2 PFLOPS 加上 MTP-3 4.2 倍，这芯片无敌了",
+      "🟡 只要把 temperature 调高到 1.0，稀疏算力就会自动生效"
+    ],
+    ans: 0,
+    exp: "<b>经典双连坑</b>：① 大模型推理几乎不用 2:4 结构化稀疏，Dense 真实算力要直接打对折（1P）；② 真实业务下 MTP-3 接受长度约 2.3~2.8（加速 2× 左右），用重复代码/模板刷出 4.2× 毫无生产参考意义。<br><b>现场反问</b>：“请跑一份原生 Dense GEMM 实测，并补一份关闭 MTP 的裸跑基线！”"
+  },
+  {
+    who: "DeepSeek 官方 `DeepInfer` 披露 · 华为昇腾 950DT",
+    quote: "“昇腾 950DT-PC16 UBL128 超节点（EP64）跑 DeepSeek-V4.1-Flash：Uncached Prefill 26.03K tok/s/卡，离线 Decode ~6,800 tok/s/卡，单流 137.9 tok/s！”",
+    specs: "规格：原生 MXFP4 2 PFLOPS · 144GB HiZQ 2.0 · 4.0 TB/s · 2.0 TB/s 灵衢 · EP64 + DSpark · 模型 8B-P/16B-D, 890B KV",
+    opts: [
+      "🔴 假的！国产卡算力只有 2P，绝不可能跑出 26K Prefill 和 6,800 Decode！",
+      "🟢 物理完全自洽，这是真·硬核实测！反推 Prefill FP4 MFU=28%，Decode EP64 权重仅 ~8GB/卡，全在合理区间！",
+      "🟡 Decode 是真的，但 26K Prefill 一定开了 95% 缓存"
+    ],
+    ans: 1,
+    exp: "<b>恭喜你没有误杀真高手！</b>用第一性原理一验便知：① V4.1-Flash Prefill 仅 8B 激活（21.5 GF/tok），26,030 × 21.5 / 2,000,000 = <b>28.0% FP4 MFU</b>（完全落在 15%~32% 黄金区）；② EP64 把每卡权重压到 ~8GB，4 TB/s 带宽读一遍仅 2.8ms，配合 DSpark 跑出 137.9 单流与 6,800 离线吞吐<b>严丝合缝</b>！好模型是用来分辨真假的，不是用来盲目唱衰的。"
+  }
+];
+
+let qIdx = 0, qResults = Array(QUIZ.length).fill(null);
+function renderQuiz() {
+  const dots = document.getElementById("quiz-dots");
+  dots.innerHTML = QUIZ.map((_, i) => {
+    const cls = qResults[i] === true ? "ok" : (qResults[i] === false ? "no" : (i === qIdx ? "cur" : ""));
+    return `<div class="q-dot ${cls}" style="cursor:pointer;" onclick="qIdx=${i};renderQuiz();"></div>`;
+  }).join("");
+
+  const okCnt = qResults.filter(x => x === true).length;
+  document.getElementById("quiz-score-lbl").textContent = `当前战绩：${okCnt} / ${QUIZ.length}`;
+
+  const q = QUIZ[qIdx];
+  const answered = qResults[qIdx] !== null;
+  document.getElementById("quiz-body").innerHTML = `
+    <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">第 ${qIdx + 1} / ${QUIZ.length} 关</div>
+    <div class="vendor-pitch">
+      <div class="who">🎤 ${q.who}</div>
+      <div class="quote">${q.quote}</div>
+      <div class="specs mono">${q.specs}</div>
+    </div>
+    <div>
+      ${q.opts.map((o, i) => {
+        let cls = "";
+        if (answered) cls = (i === q.ans) ? "correct" : "wrong";
+        return `<button class="opt-btn ${cls}" ${answered ? "disabled" : ""} onclick="answerQuiz(${i})">${o}</button>`;
+      }).join("")}
+    </div>
+    ${answered ? `
+      <div class="insight-callout ${qResults[qIdx] ? 'good' : 'danger'}" style="margin-top:12px;">
+        ${qResults[qIdx] ? '🎯 <strong>判断精准！</strong>' : '💡 <strong>差点被忽悠了，看物理拆解：</strong>'}<br>${q.exp}
+      </div>
+      <div style="margin-top:12px;text-align:right;">
+        ${qIdx < QUIZ.length - 1
+          ? `<button class="chip-btn active" onclick="qIdx++;renderQuiz();">下一关 →</button>`
+          : `<button class="chip-btn active" onclick="qIdx=0;qResults=Array(QUIZ.length).fill(null);renderQuiz();">🔄 重玩 6 关挑战</button>`}
+      </div>
+    ` : ""}
+  `;
+}
+function answerQuiz(choice) {
+  qResults[qIdx] = (choice === QUIZ[qIdx].ans);
+  renderQuiz();
+}
+
+// 10 Flip Cards
+const FLIPS = [
+  ["#01 Total 冒充 Output", "虚高 3–9×", "用 Output = 单卡并发 × 单路速度 交叉核验，三者必须严格相等！"],
+  ["#02 缓存命中冒充 Prefill", "虚高 5–30×", "算 MFU，FP8>60% 或 FP4>42% 必开缓存，要求 0% hit 随机前缀重测！"],
+  ["#03 PD 分离只报 D 卡", "虚高 1.8–3.5×", "强制问清 P:D 卡数配比，用总输出 ÷ (P+D总卡数) 还原真实单卡产出。"],
+  ["#04 重复样本刷 MTP 接受率", "虚高 2–4.5×", "索要平均接受长度、测试数据集，并补测关闭 MTP 的裸跑基线！"],
+  ["#05 牺牲 TPOT 刷离线峰值", "虚高 2–5×", "不绑 TPOT/单路速度的吞吐都是废纸！必须给 @50u 和 @30u 两档切点。"],
+  ["#06 64卡超节点打8卡单机", "虚高 2.5–4.5×", "对齐最小采购单元：只买 8 卡或 16 卡时，单卡 Decode 会跌到多少？"],
+  ["#07 256短文冒充长文本", "虚高 1.5–4×", "现场算 (0.85×显存 − 权重) ÷ 单请求KV，直接戳穿 64K 显存墙！"],
+  ["#08 Sparse 当 Dense 标", "虚高 2×", "大模型不用 2:4 稀疏，要求 2 分钟跑原生 Dense GEMM (8192³) 实测。"],
+  ["#09 激进降精不测精度", "虚高 1.4–2×", "任何自研低精度格式，必须附带 LiveCodeBench / AIME 精度回归报告。"],
+  ["#10 拿 8B 轻激活代表全线", "虚高 3–5×", "必须双模型背靠背 POC：1 个 V4.1-Flash + 1 个 GLM-5.3 同时考！"]
+];
+let flippedSet = new Set();
+function renderFlips() {
+  document.getElementById("flip-cnt").textContent = flippedSet.size;
+  document.getElementById("flip-grid").innerHTML = FLIPS.map((f, i) => {
+    const open = flippedSet.has(i);
+    return `
+      <div class="flip-card ${open?'flipped':''}" onclick="toggleFlip(${i})">
+        <div class="flip-head">
+          <span>${f[0]}</span>
+          <span class="badge" style="background:var(--rose-bg);color:var(--rose);">${f[1]}</span>
+        </div>
+        <div class="flip-ans">${open ? "🛡️ <b>破局绝招：</b>" + f[2] : "👆 点击翻面查看现场破局话术"}</div>
+      </div>`;
+  }).join("");
+}
+function toggleFlip(i) {
+  if (flippedSet.has(i)) flippedSet.delete(i); else flippedSet.add(i);
+  renderFlips();
+}
+
+// Init all chapters!
+renderCh1();
+renderModelLayers();
+renderTanks();
+renderEpStats();
+renderPdSandbox();
+renderFormulaLab();
+renderQuiz();
+renderFlips();
+</script>
+</body>
+</html>
