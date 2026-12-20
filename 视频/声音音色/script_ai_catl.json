@@ -1,0 +1,126 @@
+{
+  "description": "《让子弹飞》AI vs 芯片 -> 宁德时代 全剧本多角色重配配置模板",
+  "template_video": "/Users/lin/Desktop/换声音/模板视频.mp4",
+  "ref_source_video": "/Users/lin/Desktop/换声音/原视频.mp4",
+  "output_video": "/Users/lin/Desktop/换声音/炒股AI芯片_宁德时代_完整精修版_repro.mp4",
+  "top_title": {
+    "line1": "现在炒股",
+    "line2": "AI重要还是芯片重要",
+    "disclaimer": "剧情二次创作  仅供娱乐  无不良引导"
+  },
+  "film_crop_y": [438, 842],
+  "speakers": {
+    "zhang": {
+      "ref_segments": [[0.35, 4.12], [22.38, 25.15], [32.35, 34.95]],
+      "ref_text": "你说是钱对我重要，还是你对我重要？你和钱，对我都不重要。没有你，对我很重要。",
+      "template_match_segments": [[0.25, 3.75], [6.10, 6.95], [9.25, 10.15], [12.68, 15.42], [21.35, 22.25], [23.12, 24.00]],
+      "eq_strength": 0.68
+    },
+    "huang": {
+      "ref_segments": [[5.05, 5.85], [12.10, 13.08], [20.68, 22.10], [27.10, 27.98]],
+      "ref_text": "我？不会是钱吧？还是我重要。那谁重要？",
+      "template_match_segments": [[5.05, 5.65], [8.10, 9.12], [11.35, 12.45], [16.40, 17.12]],
+      "eq_strength": 0.65
+    }
+  },
+  "lines": [
+    {
+      "id": "L1",
+      "speaker": "zhang",
+      "model": "indextts2.5",
+      "text": "你说现在炒股，是A I重要，还是芯片重要？",
+      "speed": 1.05,
+      "emo_segment": [0.35, 4.12],
+      "emo_alpha": 0.55,
+      "clear_range": [0.15, 4.45],
+      "place_start": 0.16,
+      "max_dur": 3.62,
+      "rms_ref_range": [0.25, 3.75]
+    },
+    {
+      "id": "L2",
+      "speaker": "huang",
+      "model": "indextts2.5",
+      "text": "AI？不会吧？",
+      "take_first_clause": true,
+      "speed": 1.0,
+      "emo_segment": [5.05, 5.85],
+      "emo_alpha": 0.75,
+      "clear_range": [4.70, 5.75],
+      "place_start": 4.95,
+      "max_dur": 0.72,
+      "rms_ref_range": [5.05, 5.65]
+    },
+    {
+      "id": "L4",
+      "speaker": "huang",
+      "model": "indextts2.5",
+      "text": "不会是芯片吧？",
+      "speed": 1.0,
+      "emo_segment": [12.10, 13.08],
+      "emo_alpha": 0.75,
+      "clear_range": [7.80, 9.14],
+      "place_start": 7.94,
+      "max_dur": 1.18,
+      "rms_ref_range": [8.10, 9.12]
+    },
+    {
+      "id": "L6",
+      "speaker": "huang",
+      "model": "indextts2.5",
+      "text": "还是A I重要。",
+      "speed": 1.0,
+      "emo_segment": [20.68, 22.10],
+      "emo_alpha": 0.70,
+      "clear_range": [11.10, 12.54],
+      "place_start": 11.22,
+      "max_dur": 1.32,
+      "rms_ref_range": [11.35, 12.45]
+    },
+    {
+      "id": "L7",
+      "speaker": "zhang",
+      "model": "indextts2.5",
+      "text": "AI和芯片，对我都不重要。",
+      "speed": 1.0,
+      "emo_segment": [22.38, 25.15],
+      "emo_alpha": 0.70,
+      "split_two_clauses": {
+        "clear_ranges": [[12.60, 14.05], [14.08, 16.28]],
+        "place_starts": [12.64, 14.32],
+        "max_durs": [1.34, 1.18],
+        "valley_window": [0.30, 0.62]
+      },
+      "rms_ref_range": [12.68, 15.42]
+    },
+    {
+      "id": "L9",
+      "speaker": "zhang",
+      "model": "indextts2.5",
+      "text": "宁德时代。对我很重要。",
+      "speed": 0.96,
+      "emo_segment": [32.35, 34.95],
+      "emo_alpha": 0.65,
+      "split_two_clauses": {
+        "clear_ranges": [[21.24, 22.42], [22.85, 24.15]],
+        "place_starts": [21.24, 22.87],
+        "max_durs": [1.12, 1.22],
+        "min_pause": 0.52,
+        "valley_window": [0.30, 0.65]
+      },
+      "rms_ref_range": [21.35, 24.00]
+    }
+  ],
+  "subtitles": [
+    [0.18, 2.38, "你说现在炒股 是AI重要"],
+    [2.41, 3.80, "还是芯片重要"],
+    [4.85, 5.68, "AI？"],
+    [5.96, 6.85, "再想想"],
+    [7.88, 9.13, "不会是芯片吧"],
+    [9.18, 10.18, "再想想"],
+    [11.15, 12.53, "还是AI重要"],
+    [12.62, 15.43, "AI和芯片对我都不重要"],
+    [16.20, 17.17, "那谁重要"],
+    [21.30, 24.13, "宁德时代对我很重要"]
+  ]
+}

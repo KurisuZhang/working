@@ -1,0 +1,1677 @@
+{
+  "id": "685f21e3-049d-45fe-ad70-f93337fba4e4",
+  "revision": 0,
+  "last_node_id": 21,
+  "last_link_id": 19,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        270,
+        260
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "v2_16x9_mofang_target.png",
+        "image"
+      ],
+      "title": "Pic 1: 16:9 Centered CATL Mofang Target"
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "pos": [
+        40,
+        340
+      ],
+      "size": [
+        270,
+        260
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            2
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "v2_16x9_mofang_left_face.png",
+        "image"
+      ],
+      "title": "Pic 2: Left Studio Close-up (Musk V2)"
+    },
+    {
+      "id": 3,
+      "type": "LoadImage",
+      "pos": [
+        40,
+        640
+      ],
+      "size": [
+        270,
+        260
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            3
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "v2_16x9_mofang_left_real_face.png",
+        "image"
+      ],
+      "title": "Pic 3: Left Real Front Portrait Anchor (Musk)"
+    },
+    {
+      "id": 4,
+      "type": "LoadImage",
+      "pos": [
+        340,
+        340
+      ],
+      "size": [
+        270,
+        260
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            4
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "v2_16x9_mofang_left_front.png",
+        "image"
+      ],
+      "title": "Pic 4: Left Full-Body Front (Musk V2)"
+    },
+    {
+      "id": 5,
+      "type": "LoadImage",
+      "pos": [
+        340,
+        640
+      ],
+      "size": [
+        270,
+        260
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            5
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "v2_16x9_mofang_left_side.png",
+        "image"
+      ],
+      "title": "Pic 5: Left Side Profile (Musk V2)"
+    },
+    {
+      "id": 6,
+      "type": "LoadImage",
+      "pos": [
+        40,
+        960
+      ],
+      "size": [
+        270,
+        260
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            6
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "v2_16x9_mofang_right_face.png",
+        "image"
+      ],
+      "title": "Pic 6: Right Studio Close-up (Jensen)"
+    },
+    {
+      "id": 7,
+      "type": "LoadImage",
+      "pos": [
+        40,
+        1260
+      ],
+      "size": [
+        270,
+        260
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            7
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "v2_16x9_mofang_right_real_face.png",
+        "image"
+      ],
+      "title": "Pic 7: Right Real Front Portrait Anchor (Jensen)"
+    },
+    {
+      "id": 8,
+      "type": "LoadImage",
+      "pos": [
+        340,
+        960
+      ],
+      "size": [
+        270,
+        260
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            8
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "v2_16x9_mofang_right_front.png",
+        "image"
+      ],
+      "title": "Pic 8: Right Full-Body Front (Jensen)"
+    },
+    {
+      "id": 9,
+      "type": "LoadImage",
+      "pos": [
+        340,
+        1260
+      ],
+      "size": [
+        270,
+        260
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            9
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "v2_16x9_mofang_right_side.png",
+        "image"
+      ],
+      "title": "Pic 9: Right Side Profile (Jensen)"
+    },
+    {
+      "id": 10,
+      "type": "LoadImage",
+      "pos": [
+        700,
+        40
+      ],
+      "size": [
+        270,
+        260
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            10
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "v2_16x9_mofang_kf_start.png",
+        "image"
+      ],
+      "title": "Guide 1: Start Keyframe (frame 0)"
+    },
+    {
+      "id": 14,
+      "type": "VLLMOmniMiniMaxH3Guide",
+      "pos": [
+        1040,
+        40
+      ],
+      "size": [
+        280,
+        150
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 10
+        },
+        {
+          "localized_name": "video",
+          "name": "video",
+          "shape": 7,
+          "type": "VIDEO",
+          "link": null
+        },
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "shape": 7,
+          "type": "AUDIO",
+          "link": null
+        },
+        {
+          "localized_name": "timeline_guides",
+          "name": "timeline_guides",
+          "shape": 7,
+          "type": "H3_TIMELINE_GUIDES",
+          "link": null
+        },
+        {
+          "localized_name": "frame_index",
+          "name": "frame_index",
+          "type": "INT",
+          "widget": {
+            "name": "frame_index"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "timeline_guides",
+          "name": "timeline_guides",
+          "type": "H3_TIMELINE_GUIDES",
+          "links": [
+            11
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VLLMOmniMiniMaxH3Guide"
+      },
+      "widgets_values": [
+        0
+      ],
+      "title": "Add Timeline Guide (frame=0)"
+    },
+    {
+      "id": 11,
+      "type": "LoadImage",
+      "pos": [
+        700,
+        340
+      ],
+      "size": [
+        270,
+        260
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            12
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "v2_16x9_mofang_kf_mid.png",
+        "image"
+      ],
+      "title": "Guide 2: Mid Pull Keyframe (frame 84)"
+    },
+    {
+      "id": 15,
+      "type": "VLLMOmniMiniMaxH3Guide",
+      "pos": [
+        1040,
+        240
+      ],
+      "size": [
+        280,
+        150
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 12
+        },
+        {
+          "localized_name": "video",
+          "name": "video",
+          "shape": 7,
+          "type": "VIDEO",
+          "link": null
+        },
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "shape": 7,
+          "type": "AUDIO",
+          "link": null
+        },
+        {
+          "localized_name": "timeline_guides",
+          "name": "timeline_guides",
+          "shape": 7,
+          "type": "H3_TIMELINE_GUIDES",
+          "link": 11
+        },
+        {
+          "localized_name": "frame_index",
+          "name": "frame_index",
+          "type": "INT",
+          "widget": {
+            "name": "frame_index"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "timeline_guides",
+          "name": "timeline_guides",
+          "type": "H3_TIMELINE_GUIDES",
+          "links": [
+            13
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VLLMOmniMiniMaxH3Guide"
+      },
+      "widgets_values": [
+        84
+      ],
+      "title": "Add Timeline Guide (frame=84)"
+    },
+    {
+      "id": 12,
+      "type": "LoadImage",
+      "pos": [
+        700,
+        640
+      ],
+      "size": [
+        270,
+        260
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            14
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "v2_16x9_mofang_kf_end.png",
+        "image"
+      ],
+      "title": "Guide 3: End Unveiled Keyframe (frame -1)"
+    },
+    {
+      "id": 16,
+      "type": "VLLMOmniMiniMaxH3Guide",
+      "pos": [
+        1040,
+        440
+      ],
+      "size": [
+        280,
+        150
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 14
+        },
+        {
+          "localized_name": "video",
+          "name": "video",
+          "shape": 7,
+          "type": "VIDEO",
+          "link": null
+        },
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "shape": 7,
+          "type": "AUDIO",
+          "link": null
+        },
+        {
+          "localized_name": "timeline_guides",
+          "name": "timeline_guides",
+          "shape": 7,
+          "type": "H3_TIMELINE_GUIDES",
+          "link": 13
+        },
+        {
+          "localized_name": "frame_index",
+          "name": "frame_index",
+          "type": "INT",
+          "widget": {
+            "name": "frame_index"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "timeline_guides",
+          "name": "timeline_guides",
+          "type": "H3_TIMELINE_GUIDES",
+          "links": [
+            15
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VLLMOmniMiniMaxH3Guide"
+      },
+      "widgets_values": [
+        -1
+      ],
+      "title": "Add Timeline Guide (frame=-1)"
+    },
+    {
+      "id": 13,
+      "type": "VLLMOmniVideoReferences",
+      "pos": [
+        700,
+        960
+      ],
+      "size": [
+        340,
+        460
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image_1",
+          "name": "image_1",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "localized_name": "image_2",
+          "name": "image_2",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "localized_name": "audio_1",
+          "name": "audio_1",
+          "shape": 7,
+          "type": "AUDIO",
+          "link": null
+        },
+        {
+          "localized_name": "audio_2",
+          "name": "audio_2",
+          "shape": 7,
+          "type": "AUDIO",
+          "link": null
+        },
+        {
+          "localized_name": "video_1",
+          "name": "video_1",
+          "shape": 7,
+          "type": "VIDEO",
+          "link": null
+        },
+        {
+          "localized_name": "video_2",
+          "name": "video_2",
+          "shape": 7,
+          "type": "VIDEO",
+          "link": null
+        },
+        {
+          "localized_name": "image_3",
+          "name": "image_3",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 3
+        },
+        {
+          "localized_name": "image_4",
+          "name": "image_4",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 4
+        },
+        {
+          "localized_name": "image_5",
+          "name": "image_5",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 5
+        },
+        {
+          "localized_name": "image_6",
+          "name": "image_6",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 6
+        },
+        {
+          "localized_name": "image_7",
+          "name": "image_7",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 7
+        },
+        {
+          "localized_name": "image_8",
+          "name": "image_8",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 8
+        },
+        {
+          "localized_name": "image_9",
+          "name": "image_9",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 9
+        },
+        {
+          "localized_name": "audio_3",
+          "name": "audio_3",
+          "shape": 7,
+          "type": "AUDIO",
+          "link": null
+        },
+        {
+          "localized_name": "video_3",
+          "name": "video_3",
+          "shape": 7,
+          "type": "VIDEO",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "references",
+          "name": "references",
+          "type": "VIDEO_REFERENCES",
+          "links": [
+            16
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VLLMOmniVideoReferences"
+      },
+      "title": "Pack 9 Dual-Face Multi-View Refs (Mofang + Musk V2 + Jensen)"
+    },
+    {
+      "id": 17,
+      "type": "VLLMOmniDiffusionSampling",
+      "pos": [
+        1040,
+        680
+      ],
+      "size": [
+        320,
+        210
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "n",
+          "name": "n",
+          "type": "INT",
+          "widget": {
+            "name": "n"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "num_inference_steps",
+          "name": "num_inference_steps",
+          "type": "INT",
+          "widget": {
+            "name": "num_inference_steps"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "guidance_scale",
+          "name": "guidance_scale",
+          "type": "FLOAT",
+          "widget": {
+            "name": "guidance_scale"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "true_cfg_scale",
+          "name": "true_cfg_scale",
+          "type": "FLOAT",
+          "widget": {
+            "name": "true_cfg_scale"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "vae_use_slicing",
+          "name": "vae_use_slicing",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "vae_use_slicing"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "vae_use_tiling",
+          "name": "vae_use_tiling",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "vae_use_tiling"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "seed",
+          "name": "seed",
+          "type": "INT",
+          "widget": {
+            "name": "seed"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "diffusion sampling params",
+          "name": "diffusion sampling params",
+          "type": "SAMPLING_PARAMS",
+          "links": [
+            17
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VLLMOmniDiffusionSampling"
+      },
+      "widgets_values": [
+        1,
+        30,
+        1.0,
+        1.0,
+        false,
+        false,
+        20261208,
+        "fixed"
+      ],
+      "title": "Ref2VA Sampling (HD=30 steps / Preview=24)"
+    },
+    {
+      "id": 18,
+      "type": "VLLMOmniMiniMaxH3Params",
+      "pos": [
+        1040,
+        940
+      ],
+      "size": [
+        320,
+        130
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "audio_flow_shift",
+          "name": "audio_flow_shift",
+          "type": "FLOAT",
+          "widget": {
+            "name": "audio_flow_shift"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "flow_shift",
+          "name": "flow_shift",
+          "type": "FLOAT",
+          "widget": {
+            "name": "flow_shift"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "audio_mode",
+          "name": "audio_mode",
+          "type": "COMBO",
+          "widget": {
+            "name": "audio_mode"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "MiniMax-H3 video params",
+          "name": "MiniMax-H3 video params",
+          "type": "VIDEO_PARAMS",
+          "links": [
+            18
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VLLMOmniMiniMaxH3Params"
+      },
+      "widgets_values": [
+        3.0,
+        12.0,
+        "native"
+      ],
+      "title": "MiniMax-H3 Params (flow_shift=12, audio_mode=native)"
+    },
+    {
+      "id": 19,
+      "type": "VLLMOmniGenerateVideo",
+      "pos": [
+        1440,
+        200
+      ],
+      "size": [
+        540,
+        560
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "frame",
+          "name": "frame",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "localized_name": "first_frame",
+          "name": "first_frame",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "localized_name": "last_frame",
+          "name": "last_frame",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "localized_name": "references",
+          "name": "references",
+          "shape": 7,
+          "type": "VIDEO_REFERENCES",
+          "link": 16
+        },
+        {
+          "localized_name": "sampling_params",
+          "name": "sampling_params",
+          "shape": 7,
+          "type": "SAMPLING_PARAMS",
+          "link": 17
+        },
+        {
+          "localized_name": "lora",
+          "name": "lora",
+          "shape": 7,
+          "type": "REMOTE_LORA",
+          "link": null
+        },
+        {
+          "localized_name": "model_params",
+          "name": "model_params",
+          "shape": 7,
+          "type": "VIDEO_PARAMS",
+          "link": 18
+        },
+        {
+          "localized_name": "fast_h3",
+          "name": "fast_h3",
+          "shape": 7,
+          "type": "FASTH3_DEPLOYMENT",
+          "link": null
+        },
+        {
+          "localized_name": "latent_edit",
+          "name": "latent_edit",
+          "shape": 7,
+          "type": "LATENT_MASK_EDITING",
+          "link": null
+        },
+        {
+          "localized_name": "timeline_guides",
+          "name": "timeline_guides",
+          "shape": 7,
+          "type": "H3_TIMELINE_GUIDES",
+          "link": 15
+        },
+        {
+          "localized_name": "control",
+          "name": "control",
+          "shape": 7,
+          "type": "MINIMAX_H3_CONTROL",
+          "link": null
+        },
+        {
+          "localized_name": "url",
+          "name": "url",
+          "type": "STRING",
+          "widget": {
+            "name": "url"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "STRING",
+          "widget": {
+            "name": "model"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "prompt",
+          "name": "prompt",
+          "type": "STRING",
+          "widget": {
+            "name": "prompt"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "negative_prompt",
+          "name": "negative_prompt",
+          "type": "STRING",
+          "widget": {
+            "name": "negative_prompt"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "width",
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "height",
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "fps",
+          "name": "fps",
+          "type": "INT",
+          "widget": {
+            "name": "fps"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "duration",
+          "name": "duration",
+          "type": "FLOAT",
+          "widget": {
+            "name": "duration"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": [
+            19
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VLLMOmniGenerateVideo"
+      },
+      "widgets_values": [
+        "http://127.0.0.1:8000/v1",
+        "MiniMax-H3",
+        "subject_definitions:\n<Subject 1>: The crisp 16:9 widescreen showcase image shown in <Picture 1>, depicting a crisp real-world aerial photograph centered on a large white prefabricated modular container facility ('CATL 宁德时代' magic-cube data center / energy block) positioned cleanly in the exact center of the 16:9 frame, flanked by a white companion container on the left, four stacked white cooling towers on the right, a dark slate-gray industrial building behind, and a green protective tarp in the lower-right foreground under bright clear daylight, mounted flush inside the giant 16:9 horizontal ornate golden picture frame.\n<Subject 2>: Elon Musk, strictly defined across front and profile angles by <Picture 2> (studio facial close-up), <Picture 3> (authentic real front portrait), <Picture 4> (front full-body), and <Picture 5> (side profile), preserving his exact authentic front facial geometry, eyes, brow, jawline, calm confident expression, hairstyle, tall broad-shouldered build (tall 188cm male with broad shoulders, sturdy slightly stocky-muscular upper torso and authentic natural middle-aged build), and complete outfit (tailored structured matte-black single-breasted blazer worn open over a fitted black crew-neck t-shirt, dark indigo-black straight-leg jeans with a subtle black leather belt, and polished black leather Chelsea boots).\n<Subject 3>: Jensen Huang, strictly defined across front and profile angles by <Picture 6> (studio facial close-up), <Picture 7> (authentic real front portrait), <Picture 8> (front full-body), and <Picture 9> (side profile), preserving his exact authentic facial structure, combed silver-white hair, thin rectangular eyeglasses, lean compact build (170cm compact lean-athletic build with well-proportioned trim shoulders and natural energetic upright posture), and complete iconic outfit (his iconic tailored black leather moto/biker zip jacket with stand collar snap tab, exposed silver front zipper, zippered chest/side pockets and zippered cuffs, worn open over a plain black crew-neck t-shirt, black leather belt with silver buckle, slim-fit black jeans, and sleek black leather sneakers/boots).\n\nsummary:\n[16:9 widescreen timeline-guided reference video generation] Inside the grand luxury museum atrium, Elon Musk (<Subject 2>, standing prominently on the left) and Jensen Huang (<Subject 3>, standing prominently on the right) smoothly pull down a massive 16:9 horizontal crimson red velvet curtain to unveil the crisp 16:9 showcase image <Subject 1> (<Picture 1>) framed inside the giant 16:9 ornate dark-gold picture frame, then smile and applaud as photographers capture the reveal.\n\nretention_analysis:\n<Subject 1>: fully_preserved — strictly preserve the exact 16:9 composition, centered white modular container structure, cooling towers, dark industrial building, printed branding, colors, and daylight clarity from <Picture 1> inside the 16:9 ornate golden frame with realistic museum lighting and natural shadows cast by the falling red velvet curtain; zero warping, zero morphing.\n<Subject 2>: fully_preserved — strictly preserve Elon Musk's exact real front face from <Picture 2> and <Picture 3> (no facial drift, no exaggerated grinning distortion), exact hair, tall broad-shouldered body proportions, and outfit from <Picture 2> (studio facial close-up), <Picture 3> (authentic real front portrait), <Picture 4> (front full-body), and <Picture 5> (side profile) across every frame.\n<Subject 3>: fully_preserved — strictly preserve Jensen Huang's exact real face, silver-white hair, thin rectangular eyeglasses, lean athletic build, and iconic black moto leather zip jacket from <Picture 6> (studio facial close-up), <Picture 7> (authentic real front portrait), <Picture 8> (front full-body), and <Picture 9> (side profile) across every frame.\n\ndetailed_description:\n[Shot 1] Static eye-level 16:9 widescreen medium-full shot inside the warm grand museum gallery anchored by the timeline keyframes. Elon Musk (<Subject 2>) stands prominently on the left and Jensen Huang (<Subject 3>) stands prominently on the right—both clearly visible in razor-sharp focus, preserving their natural height difference—directly beside the giant 16:9 horizontal ornate dark-gold picture frame draped in a closed 16:9 crimson velvet curtain.\nFrom 0.0s to 3.5s, both men firmly grip the edges of the heavy crimson velvet curtain, exchange a quick confident glance, and pull smoothly and powerfully downward in unison; thick realistic crimson velvet folds peel away smoothly from the top of the 16:9 golden frame, progressively uncovering the upper half of <Subject 1>.\nFrom 3.5s to 5.5s, they complete the dramatic downward sweep as the entire heavy crimson velvet curtain detaches cleanly and cascades down to pile in soft crumpled folds onto the polished marble floor directly below the frame, fully revealing 100% of <Subject 1> with the central white modular container centered cleanly inside the giant 16:9 golden frame.\nFrom 5.5s to 10.0s, Elon Musk (left, maintaining his authentic real front face and calm confident slight smile) and Jensen Huang (right, smiling warmly with his signature glasses and black leather jacket) turn proudly toward the camera and each other, clapping smoothly in celebration while subtle camera flashes glint from photographers tucked at the far edges of the hall. Keep camera rock-steady, lighting consistent, front faces 100% faithful to the real reference portraits, zero identity blending, zero extra limbs, and zero distortion of the revealed 16:9 image.\n\noverall_soundscape:\nWarm grand gallery audience anticipation swell from 0.0s to 3.5s, heavy silk-velvet curtain whoosh as the curtain drops around 4.0s to 5.5s, followed by enthusiastic crowd applause, cheering, and crisp DSLR camera shutter clicks from 5.5s to 10.0s. No spoken dialogue.\n\nnon_diegetic_music:\nDramatic cinematic unveiling percussion build-up peaking with a powerful deep drum hit right at the 5.0s–5.5s full reveal climax, transitioning into uplifting celebratory orchestral chords.",
+        "",
+        1344,
+        768,
+        24,
+        10.0
+      ],
+      "title": "MiniMax-H3 Ref2VA 16:9 Guided Video Generator (:8000)"
+    },
+    {
+      "id": 20,
+      "type": "SaveVideo",
+      "pos": [
+        2040,
+        200
+      ],
+      "size": [
+        360,
+        420
+      ],
+      "flags": {},
+      "order": 19,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "link": 19
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "format",
+          "name": "format",
+          "type": "COMBO",
+          "widget": {
+            "name": "format"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "codec",
+          "name": "codec",
+          "type": "COMFY_DYNAMICCOMBO_V3",
+          "widget": {
+            "name": "codec"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": []
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "curtain_unveiling_16x9/MiniMax_H3_16x9_Mofang",
+        "auto",
+        "auto"
+      ],
+      "title": "Save Final 16:9 Video"
+    },
+    {
+      "id": 21,
+      "type": "MarkdownNote",
+      "pos": [
+        1440,
+        820
+      ],
+      "size": [
+        540,
+        360
+      ],
+      "flags": {},
+      "order": 20,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "title": "V2.1 16:9 魔方双正脸锚定工作流说明",
+      "color": "#232",
+      "bgcolor": "#353",
+      "widgets_values": [
+        "## MiniMax-H3 V2.1 16:9 横屏拉幕工作流（魔方居中 + 双正脸强锁定）\n\n- **9 图双正脸多视图参考**（节点 1–9 → 节点 13）：`Pic 1` 白色 CATL 宁德时代集装箱居中 16:9 原图 + `Pic 2–5` 马斯克定妆特写/真实正脸基准照/正面全身/侧面 + `Pic 6–9` 黄仁勋定妆特写/真实正脸基准照/正面全身/侧面。\n- **3 帧 16:9 时间轴关键帧锚定**（节点 10–12 → 节点 14–16）：精准锁定 16:9 横幅金框与红丝绒幕布、`frame 0 / 84 / -1` 轨迹与主角正脸。\n- **静态画框锁定与双音轨**：点击 **Queue** 生成原生 16:9 视频后，可运行 `run_pipeline.py --config jobs/musk_jensen_mofang_16x9.yaml --profile hd_16x9 --stages post --audio-mode template --force`（13 秒纯 CPU），将画框内 `魔方.jpg` 锁定为 100% 静止并合入模板原声。"
+      ]
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      13,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      2,
+      0,
+      13,
+      1,
+      "IMAGE"
+    ],
+    [
+      3,
+      3,
+      0,
+      13,
+      6,
+      "IMAGE"
+    ],
+    [
+      4,
+      4,
+      0,
+      13,
+      7,
+      "IMAGE"
+    ],
+    [
+      5,
+      5,
+      0,
+      13,
+      8,
+      "IMAGE"
+    ],
+    [
+      6,
+      6,
+      0,
+      13,
+      9,
+      "IMAGE"
+    ],
+    [
+      7,
+      7,
+      0,
+      13,
+      10,
+      "IMAGE"
+    ],
+    [
+      8,
+      8,
+      0,
+      13,
+      11,
+      "IMAGE"
+    ],
+    [
+      9,
+      9,
+      0,
+      13,
+      12,
+      "IMAGE"
+    ],
+    [
+      10,
+      10,
+      0,
+      14,
+      0,
+      "IMAGE"
+    ],
+    [
+      11,
+      14,
+      0,
+      15,
+      3,
+      "H3_TIMELINE_GUIDES"
+    ],
+    [
+      12,
+      11,
+      0,
+      15,
+      0,
+      "IMAGE"
+    ],
+    [
+      13,
+      15,
+      0,
+      16,
+      3,
+      "H3_TIMELINE_GUIDES"
+    ],
+    [
+      14,
+      12,
+      0,
+      16,
+      0,
+      "IMAGE"
+    ],
+    [
+      16,
+      13,
+      0,
+      19,
+      3,
+      "VIDEO_REFERENCES"
+    ],
+    [
+      17,
+      17,
+      0,
+      19,
+      4,
+      "SAMPLING_PARAMS"
+    ],
+    [
+      18,
+      18,
+      0,
+      19,
+      6,
+      "VIDEO_PARAMS"
+    ],
+    [
+      15,
+      16,
+      0,
+      19,
+      9,
+      "H3_TIMELINE_GUIDES"
+    ],
+    [
+      19,
+      19,
+      0,
+      20,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.65,
+      "offset": [
+        0,
+        0
+      ]
+    }
+  },
+  "version": 0.4
+}

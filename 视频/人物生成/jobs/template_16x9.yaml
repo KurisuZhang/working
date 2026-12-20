@@ -1,0 +1,108 @@
+# ==============================================================================
+# MiniMax-H3 V2 16:9 通用可复用任务模板（使用 scripts/new_job.py 一键复制定制）
+# ==============================================================================
+job_name: my_custom_unveiling_16x9
+pipeline_mode: guided_16x9
+
+endpoints:
+  h3_image_url: http://127.0.0.1:8002/v1
+  h3_image_model: MiniMax-H3-Image
+  h3_video_url: http://127.0.0.1:8000/v1
+  h3_video_model: MiniMax-H3
+
+# 可选：用于 template 模式复用原声 BGM（若只需 H3 原生音效可留空 ""）
+template:
+  video_path: /data/curtain-workflow/inputs/模板.mp4
+  duration: 10.0
+
+target_image:
+  path: /data/curtain-workflow/inputs/my_target.png
+  mode: widescreen_16x9_outpaint  # widescreen_16x9_outpaint | pad_mat
+  remove_watermark: true
+  watermark_hint: Completely remove any corner logos, text stamps, or watermarks cleanly.
+  output_size: 2720x1536
+  subject_desc: >-
+    describe the exact core product, architecture, or artwork to be revealed inside the 16:9 frame
+  seed: 5001
+
+scene_16x9:
+  venue_desc: >-
+    a grand luxury contemporary museum exhibition hall with polished warm beige marble floors,
+    warm architectural spotlights, and soft skylight illumination
+  character_prominence_desc: >-
+    standing prominently in the foreground occupying approximately 48% to 54% of the vertical frame height
+    in a clear medium-full body shot from head to shoes
+  height_relationship_desc: >-
+    natural authentic height and build proportions matching both people's reference photos
+
+characters:
+  left:
+    name: Person Left
+    real_photos:
+      - /data/curtain-workflow/inputs/characters/person_left/01_face.jpg
+      - /data/curtain-workflow/inputs/characters/person_left/02_body.jpg
+    face_desc: Authentic likeness matching the real reference photos, natural warm smile.
+    physique_desc: natural authentic build and proportions matching the reference photos
+    outfit_collar_desc: tailored dark blazer over a clean crew-neck t-shirt
+    outfit_desc: tailored dark blazer over a clean crew-neck t-shirt, dark trousers, and black leather shoes
+    face_size: 2048x2048
+    turnaround_size: 2720x1536
+    face_seed: 5101
+    turnaround_seed: 5102
+
+  right:
+    name: Person Right
+    real_photos:
+      - /data/curtain-workflow/inputs/characters/person_right/01_face.jpg
+      - /data/curtain-workflow/inputs/characters/person_right/02_body.jpg
+    face_desc: Authentic likeness matching the real reference photos, warm friendly expression.
+    physique_desc: natural authentic build and proportions matching the reference photos
+    outfit_collar_desc: smart-casual dark jacket over a dark crew-neck shirt
+    outfit_desc: smart-casual dark jacket over a dark crew-neck shirt, dark jeans, and clean dark shoes
+    face_size: 2048x2048
+    turnaround_size: 2720x1536
+    face_seed: 5201
+    turnaround_seed: 5202
+
+keyframes_16x9:
+  size: 2720x1536
+  enable_mid_keyframe: true
+  start_frame_index: 0
+  mid_frame_index: 84
+  end_frame_index: -1
+  start_seed: 6101
+  mid_seed: 6102
+  end_seed: 6103
+
+video_render:
+  profile: hd_16x9
+  duration: 10.0
+  character_ref_mode: split_views
+  seed: 20261207
+  profiles:
+    preview_16x9:
+      width: 1024
+      height: 576
+      aspect_ratio: "16:9"
+      fps: 24
+      steps: 24
+      sampler: res_multistep
+      quality: lossless
+      flow_shift: 12.0
+      audio_flow_shift: 3.0
+      max_ref_image_edge: 640
+    hd_16x9:
+      width: 1344
+      height: 768
+      aspect_ratio: "16:9"
+      fps: 24
+      steps: 30
+      sampler: res_multistep
+      quality: lossless
+      flow_shift: 12.0
+      audio_flow_shift: 3.0
+      max_ref_image_edge: 768
+
+postprocess:
+  audio_mode: template
+  lock_static_frame_artwork: true    # 自动锁死金框内展示图完全静止（零抖动/零呼吸/文字锐利），保留前方红幕与人物手部动作

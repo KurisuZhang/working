@@ -1,0 +1,145 @@
+# ==============================================================================
+# MiniMax-H3 V2 16:9 横屏拉幕揭晓任务配置：马斯克 & 黄仁勋揭晓「魔方」集装箱设施
+# 特点：
+#   1. 魔方.jpg 无损居中 16:9 裁剪（中间白色 CATL 宁德时代集装箱精准居中，文字零畸变）
+#   2. 马斯克双正脸强锁（Royal Society 棚拍正脸 + 2023 高清正脸，自然微微笑防大笑脸漂移）
+#   3. dual_face_views 9图参考（每人均含棚拍特写 + 真实原照正脸 + 正面全身 + 侧面全身）
+# ==============================================================================
+job_name: musk_jensen_mofang_16x9
+pipeline_mode: guided_16x9
+
+endpoints:
+  h3_image_url: http://127.0.0.1:8002/v1
+  h3_image_model: MiniMax-H3-Image
+  h3_video_url: http://127.0.0.1:8000/v1
+  h3_video_model: MiniMax-H3
+
+template:
+  video_path: /data/curtain-workflow/inputs/模板.mp4
+  duration: 10.0
+
+target_image:
+  path: /data/curtain-workflow/inputs/魔方.jpg
+  mode: direct_16x9_crop
+  crop_box: [120, 560, 3704, 2576]   # 精确 16:9 (3584x2016)，中间白色 CATL 宁德时代集装箱精准居中
+  remove_watermark: false
+  output_size: 2720x1536
+  subject_desc: >-
+    a crisp real-world aerial photograph centered on a large white prefabricated modular
+    container facility ('CATL 宁德时代' magic-cube data center / energy block) positioned cleanly
+    in the exact center of the 16:9 frame, flanked by a white companion container on the left,
+    four stacked white cooling towers on the right, a dark slate-gray industrial building behind,
+    and a green protective tarp in the lower-right foreground under bright clear daylight
+  seed: 7001
+
+scene_16x9:
+  venue_desc: >-
+    a grand luxury contemporary art museum exhibition hall with polished warm beige
+    marble floors, cream architectural walls, warm recessed gallery spotlights, and
+    soft architectural skylight illumination
+  character_prominence_desc: >-
+    standing prominently in the foreground occupying approximately 50% to 65% of the
+    vertical frame height (large, clear, unmistakable medium-full body shot from head
+    to shoes)
+  height_relationship_desc: >-
+    Elon Musk on the left (188cm, broad-shouldered robust build) stands noticeably
+    taller and broader than Jensen Huang on the right (170cm, lean compact athletic build)
+
+characters:
+  left:
+    name: Elon Musk
+    real_photos:
+      - /data/curtain-workflow/inputs/characters/elon_musk_v2/01_face_studio.jpg
+      - /data/curtain-workflow/inputs/characters/elon_musk_v2/02_face_2023_front.jpg
+      - /data/curtain-workflow/inputs/characters/elon_musk_v2/03_body_blazer.jpg
+    face_desc: >-
+      Exact authentic real-world Elon Musk front face: distinct broad forehead and slight brow
+      ridge, narrow slightly deep-set gray-blue eyes, signature upturned-corner subtle closed-mouth
+      confident smile (calm poised expression, NOT a wide squinting grin), realistic square-oval
+      jawline, and short textured dark-brown swept hair.
+    physique_desc: >-
+      tall 188cm male with broad shoulders, sturdy slightly stocky-muscular upper torso
+      and authentic natural middle-aged build
+    outfit_collar_desc: >-
+      a tailored structured matte-black single-breasted blazer worn open over a
+      clean matte black crew-neck t-shirt
+    outfit_desc: >-
+      tailored structured matte-black single-breasted blazer worn open over a fitted
+      black crew-neck t-shirt, dark indigo-black straight-leg jeans with a subtle black
+      leather belt, and polished black leather Chelsea boots
+    face_size: 2048x2048
+    turnaround_size: 2720x1536
+    face_seed: 7101
+    turnaround_seed: 7102
+
+  right:
+    name: Jensen Huang
+    real_photos:
+      - /data/curtain-workflow/inputs/characters/jensen_huang/01_face_2024.jpg
+      - /data/curtain-workflow/inputs/characters/jensen_huang/02_body_leather_jacket_2026.jpg
+    face_desc: >-
+      Authentic real-world NVIDIA CEO Jensen Huang likeness: warm smiling East Asian
+      middle-aged face with genuine smile lines, full thick neatly combed silver-white
+      hair swept slightly back, wearing his exact signature thin dark-titanium rectangular
+      half-rim eyeglasses.
+    physique_desc: >-
+      170cm compact lean-athletic build with well-proportioned trim shoulders and natural
+      energetic upright posture
+    outfit_collar_desc: >-
+      his iconic glossy black calfskin moto/biker leather zip jacket with stand collar
+      snap tab and exposed silver front zipper over a plain black crew-neck t-shirt
+    outfit_desc: >-
+      his iconic tailored black leather moto/biker zip jacket with stand collar snap tab,
+      exposed silver front zipper, zippered chest/side pockets and zippered cuffs, worn
+      open over a plain black crew-neck t-shirt, black leather belt with silver buckle,
+      slim-fit black jeans, and sleek black leather sneakers/boots
+    face_size: 2048x2048
+    turnaround_size: 2720x1536
+    face_seed: 5201
+    turnaround_seed: 5202
+
+keyframes_16x9:
+  size: 2720x1536
+  enable_mid_keyframe: true
+  start_frame_index: 0
+  mid_frame_index: 84
+  end_frame_index: -1
+  start_seed: 7201
+  mid_seed: 7202
+  end_seed: 7203
+
+video_render:
+  profile: hd_16x9
+  duration: 10.0
+  character_ref_mode: dual_face_views
+  seed: 20261208
+  profiles:
+    preview_16x9:
+      width: 1024
+      height: 576
+      aspect_ratio: "16:9"
+      fps: 24
+      steps: 24
+      sampler: res_multistep
+      quality: lossless
+      flow_shift: 12.0
+      audio_flow_shift: 3.0
+      max_ref_image_edge: 640
+    hd_16x9:
+      width: 1344
+      height: 768
+      aspect_ratio: "16:9"
+      fps: 24
+      steps: 30
+      sampler: res_multistep
+      quality: lossless
+      flow_shift: 12.0
+      audio_flow_shift: 3.0
+      max_ref_image_edge: 768
+
+postprocess:
+  audio_mode: template
+  lock_static_frame_artwork: true    # 100% 锁死金框内目标图片完全静止（零抖动/零呼吸/文字锐利），保留前方红幕与人物手部动作
+  static_frame_bbox: [0.2232, 0.0951, 0.7812, 0.8177]   # 对应 1344x768 金框精确内缘 [300, 73, 1050, 628]（归一化，兼容所有分辨率）
+  static_artwork_path: /data/curtain-workflow/inputs/魔方.jpg
+  static_artwork_crop_box: [120, 280, 3720, 2944]       # 精确匹配金框比例 1.351，保证白色 CATL 宁德时代集装箱完全居中且无拉伸

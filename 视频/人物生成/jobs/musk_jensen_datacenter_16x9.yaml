@@ -1,0 +1,143 @@
+# ==============================================================================
+# MiniMax-H3 V2 16:9 横屏拉幕揭晓任务配置：马斯克 & 黄仁勋揭晓数据中心园区
+# ==============================================================================
+job_name: musk_jensen_datacenter_16x9
+pipeline_mode: guided_16x9  # guided_16x9 (推荐 16:9 主流程) | template_9x16 (V1 竖屏兼容)
+
+endpoints:
+  h3_image_url: http://127.0.0.1:8002/v1
+  h3_image_model: MiniMax-H3-Image
+  h3_video_url: http://127.0.0.1:8000/v1
+  h3_video_model: MiniMax-H3
+
+# 音频参考来源（保留模板原版欢呼与鼓点 BGM 节奏，同时支持 --audio-mode native 切换）
+template:
+  video_path: /data/curtain-workflow/inputs/模板.mp4
+  duration: 10.0
+
+# 16:9 目标展示图片（自动从原横图微扩至 2720x1536 16:9 并去除右下角红水印）
+target_image:
+  path: /data/curtain-workflow/inputs/图片.webp
+  mode: widescreen_16x9_outpaint
+  remove_watermark: true
+  watermark_hint: >-
+    Completely remove the red circular Chinese character watermark ('早') in the
+    bottom-right corner and seamlessly reconstruct the lush green trees beneath it.
+  output_size: 2720x1536
+  subject_desc: >-
+    an isometric aerial architectural visualization of a modern four-building
+    hyperscale data center campus with four crisp white rectangular halls,
+    dense rooftop cooling chillers, surrounding green trees, sunlit campus roads,
+    and neighboring industrial buildings under bright clear daylight
+  seed: 5001
+
+# 16:9 展厅与人物显著占比设定
+scene_16x9:
+  venue_desc: >-
+    a grand luxury contemporary art museum exhibition hall with polished warm beige
+    marble floors, cream architectural walls, warm recessed gallery spotlights, and
+    soft architectural skylight illumination
+  character_prominence_desc: >-
+    standing prominently in the foreground occupying approximately 48% to 54% of the
+    vertical frame height (large, clear, unmistakable medium-full body shot from head
+    to shoes, nearly 4x larger than distant gallery spectators)
+  height_relationship_desc: >-
+    Elon Musk on the left (188cm, broad-shouldered robust build) stands noticeably
+    taller and broader than Jensen Huang on the right (170cm, lean compact athletic build)
+
+# 真实参考照锚定 + 多视图四视图定妆包配置
+characters:
+  left:
+    name: Elon Musk
+    real_photos:
+      - /data/curtain-workflow/inputs/characters/elon_musk/01_face_studio.jpg
+      - /data/curtain-workflow/inputs/characters/elon_musk/02_face_2025_smile.jpg
+      - /data/curtain-workflow/inputs/characters/elon_musk/03_body_blazer.jpg
+    face_desc: >-
+      Authentic real-world Elon Musk likeness: distinct square-oval jaw, slightly deep-set
+      gray-blue eyes, characteristic brow shape, natural light brown-dark brown short
+      textured swept hair, light realistic facial lines and warm confident expression.
+    physique_desc: >-
+      tall 188cm male with broad shoulders, sturdy slightly stocky-muscular upper torso
+      and authentic natural middle-aged build (not overly skinny fashion model)
+    outfit_collar_desc: >-
+      a tailored structured black/deep-charcoal single-breasted blazer worn open over a
+      clean matte black crew-neck t-shirt
+    outfit_desc: >-
+      tailored structured matte-black single-breasted blazer worn open over a fitted
+      black crew-neck t-shirt, dark indigo-black straight-leg jeans with a subtle black
+      leather belt, and polished black leather Chelsea boots
+    face_size: 2048x2048
+    turnaround_size: 2720x1536
+    face_seed: 5101
+    turnaround_seed: 5102
+
+  right:
+    name: Jensen Huang
+    real_photos:
+      - /data/curtain-workflow/inputs/characters/jensen_huang/01_face_2024.jpg
+      - /data/curtain-workflow/inputs/characters/jensen_huang/02_body_leather_jacket_2026.jpg
+    face_desc: >-
+      Authentic real-world NVIDIA CEO Jensen Huang likeness: warm smiling East Asian
+      middle-aged face with genuine smile lines, full thick neatly combed silver-white
+      hair swept slightly back, wearing his exact signature thin dark-titanium rectangular
+      half-rim eyeglasses.
+    physique_desc: >-
+      170cm compact lean-athletic build with well-proportioned trim shoulders and natural
+      energetic upright posture
+    outfit_collar_desc: >-
+      his iconic glossy black calfskin moto/biker leather zip jacket with stand collar
+      snap tab and exposed silver front zipper over a plain black crew-neck t-shirt
+    outfit_desc: >-
+      his iconic tailored black leather moto/biker zip jacket with stand collar snap tab,
+      exposed silver front zipper, zippered chest/side pockets and zippered cuffs, worn
+      open over a plain black crew-neck t-shirt, black leather belt with silver buckle,
+      slim-fit black jeans, and sleek black leather sneakers/boots
+    face_size: 2048x2048
+    turnaround_size: 2720x1536
+    face_seed: 5201
+    turnaround_seed: 5202
+
+# Stage 3: 16:9 三关键帧锚点设定（对应 0.0s 起幕、3.5s 拉至半程、10.0s 完整揭晓）
+keyframes_16x9:
+  size: 2720x1536
+  enable_mid_keyframe: true
+  start_frame_index: 0
+  mid_frame_index: 84     # 3.5s @ 24fps (配合原声情绪爬升)
+  end_frame_index: -1     # 尾帧锁定清晰揭晓构图
+  start_seed: 6101
+  mid_seed: 6102
+  end_seed: 6103
+
+# Stage 4: 16:9 Guided-Ref2VA 视频渲染档位
+video_render:
+  profile: hd_16x9
+  duration: 10.0
+  character_ref_mode: split_views  # split_views (9单人图,推荐) | turnaround_sheet (5图)
+  seed: 20261207
+  profiles:
+    preview_16x9:
+      width: 1024
+      height: 576
+      aspect_ratio: "16:9"
+      fps: 24
+      steps: 24
+      sampler: res_multistep
+      quality: lossless
+      flow_shift: 12.0
+      audio_flow_shift: 3.0
+      max_ref_image_edge: 640
+    hd_16x9:
+      width: 1344
+      height: 768
+      aspect_ratio: "16:9"
+      fps: 24
+      steps: 30
+      sampler: res_multistep
+      quality: lossless
+      flow_shift: 12.0
+      audio_flow_shift: 3.0
+      max_ref_image_edge: 768
+
+postprocess:
+  audio_mode: template  # template (无损合入模板原声) | native (H3 原生立体声)

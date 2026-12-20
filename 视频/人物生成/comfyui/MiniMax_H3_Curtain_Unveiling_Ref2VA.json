@@ -1,0 +1,1159 @@
+{
+  "id": "5369d590-f054-4d21-b161-9335e4501777",
+  "revision": 0,
+  "last_node_id": 12,
+  "last_link_id": 10,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadVideo",
+      "pos": [
+        40,
+        60
+      ],
+      "size": [
+        320,
+        340
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "file",
+          "name": "file",
+          "type": "COMBO",
+          "widget": {
+            "name": "file"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "VIDEO",
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            6
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadVideo"
+      },
+      "widgets_values": [
+        "template_with_target_576x1024_24fps.mp4",
+        "image"
+      ],
+      "title": "1. Pre-composited Curtain Video (zero portrait leak)"
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "pos": [
+        40,
+        460
+      ],
+      "size": [
+        320,
+        320
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "图片.webp",
+        "image"
+      ],
+      "title": "2. Raw Target Image (图片.webp)"
+    },
+    {
+      "id": 3,
+      "type": "VLLMOmniGenerateImage",
+      "pos": [
+        430,
+        420
+      ],
+      "size": [
+        420,
+        340
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "localized_name": "mask",
+          "name": "mask",
+          "shape": 7,
+          "type": "MASK",
+          "link": null
+        },
+        {
+          "localized_name": "sampling_params",
+          "name": "sampling_params",
+          "shape": 7,
+          "type": "SAMPLING_PARAMS",
+          "link": null
+        },
+        {
+          "localized_name": "url",
+          "name": "url",
+          "type": "STRING",
+          "widget": {
+            "name": "url"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "STRING",
+          "widget": {
+            "name": "model"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "prompt",
+          "name": "prompt",
+          "type": "STRING",
+          "widget": {
+            "name": "prompt"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "negative_prompt",
+          "name": "negative_prompt",
+          "type": "STRING",
+          "widget": {
+            "name": "negative_prompt"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "width",
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "height",
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            2,
+            3
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VLLMOmniGenerateImage"
+      },
+      "widgets_values": [
+        "http://127.0.0.1:8002/v1",
+        "MiniMax-H3-Image",
+        "Create a high-resolution 3:4 vertical portrait architectural visualization based strictly on <Picture 1>. Keep the central subject from <Picture 1> (an aerial architectural visualization of a modern four-building hyperscale data center campus with white rectangular halls, rooftop cooling units, green surrounding trees, roads, and neighboring industrial buildings under bright daylight) completely intact in the middle of the vertical frame with exact architectural geometry, proportions, building layout, rooftop equipment, roads, and lighting preserved. Seamlessly outpaint and extend the surrounding aerial scenery above and below the original landscape edges (continuing the lush green trees, sunlit roads, and neighboring modern industrial campus buildings in matching perspective and daylight) so the artwork fills the entire vertical 3:4 frame edge-to-edge with no borders or blank bars. Completely remove the red circular Chinese character watermark ('早') in the bottom-right corner and seamlessly reconstruct the green trees beneath it. Sharp, clean, museum-grade photographic print clarity.",
+        "",
+        1536,
+        2048
+      ],
+      "title": "3. H3-Image: Target Vertical Outpaint & Clean Watermark"
+    },
+    {
+      "id": 4,
+      "type": "VLLMOmniGenerateImage",
+      "pos": [
+        430,
+        820
+      ],
+      "size": [
+        420,
+        280
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "localized_name": "mask",
+          "name": "mask",
+          "shape": 7,
+          "type": "MASK",
+          "link": null
+        },
+        {
+          "localized_name": "sampling_params",
+          "name": "sampling_params",
+          "shape": 7,
+          "type": "SAMPLING_PARAMS",
+          "link": null
+        },
+        {
+          "localized_name": "url",
+          "name": "url",
+          "type": "STRING",
+          "widget": {
+            "name": "url"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "STRING",
+          "widget": {
+            "name": "model"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "prompt",
+          "name": "prompt",
+          "type": "STRING",
+          "widget": {
+            "name": "prompt"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "negative_prompt",
+          "name": "negative_prompt",
+          "type": "STRING",
+          "widget": {
+            "name": "negative_prompt"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "width",
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "height",
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VLLMOmniGenerateImage"
+      },
+      "widgets_values": [
+        "http://127.0.0.1:8002/v1",
+        "MiniMax-H3-Image",
+        "Photorealistic full-body editorial portrait of Elon Musk standing naturally facing the camera in a clean warm neutral museum studio lighting, wearing a tailored dark charcoal blazer over a black crew-neck t-shirt, dark trousers and black leather shoes, natural confident expression, sharp facial detail, crisp DSLR photography.",
+        "",
+        1536,
+        2048
+      ],
+      "title": "4. H3-Image: Left Person Ref (Elon Musk — or swap with LoadImage)"
+    },
+    {
+      "id": 5,
+      "type": "VLLMOmniGenerateImage",
+      "pos": [
+        430,
+        1150
+      ],
+      "size": [
+        420,
+        280
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "localized_name": "mask",
+          "name": "mask",
+          "shape": 7,
+          "type": "MASK",
+          "link": null
+        },
+        {
+          "localized_name": "sampling_params",
+          "name": "sampling_params",
+          "shape": 7,
+          "type": "SAMPLING_PARAMS",
+          "link": null
+        },
+        {
+          "localized_name": "url",
+          "name": "url",
+          "type": "STRING",
+          "widget": {
+            "name": "url"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "STRING",
+          "widget": {
+            "name": "model"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "prompt",
+          "name": "prompt",
+          "type": "STRING",
+          "widget": {
+            "name": "prompt"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "negative_prompt",
+          "name": "negative_prompt",
+          "type": "STRING",
+          "widget": {
+            "name": "negative_prompt"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "width",
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "height",
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            5
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VLLMOmniGenerateImage"
+      },
+      "widgets_values": [
+        "http://127.0.0.1:8002/v1",
+        "MiniMax-H3-Image",
+        "Photorealistic full-body editorial studio portrait of NVIDIA CEO Jensen Huang standing naturally facing the camera in clean warm museum studio lighting, authentic likeness of Jensen Huang with short combed silver-white hair, wearing his signature thin rectangular silver-rimmed eyeglasses, his iconic minimalist matte-black leather zip jacket (clean collarless/stand-collar style without belt), black crew-neck t-shirt, slim black jeans, and black leather shoes, warm friendly smile, ultra-sharp facial detail, crisp DSLR photography.",
+        "",
+        1536,
+        2048
+      ],
+      "title": "5. H3-Image: Right Person Ref (Jensen Huang — or swap with LoadImage)"
+    },
+    {
+      "id": 6,
+      "type": "PreviewImage",
+      "pos": [
+        920,
+        820
+      ],
+      "size": [
+        260,
+        300
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 3
+        }
+      ],
+      "outputs": [],
+      "title": "Preview: Vertical Target Artwork",
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      }
+    },
+    {
+      "id": 7,
+      "type": "VLLMOmniVideoReferences",
+      "pos": [
+        920,
+        260
+      ],
+      "size": [
+        340,
+        440
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image_1",
+          "name": "image_1",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "localized_name": "image_2",
+          "name": "image_2",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 4
+        },
+        {
+          "localized_name": "audio_1",
+          "name": "audio_1",
+          "shape": 7,
+          "type": "AUDIO",
+          "link": null
+        },
+        {
+          "localized_name": "audio_2",
+          "name": "audio_2",
+          "shape": 7,
+          "type": "AUDIO",
+          "link": null
+        },
+        {
+          "localized_name": "video_1",
+          "name": "video_1",
+          "shape": 7,
+          "type": "VIDEO",
+          "link": 6
+        },
+        {
+          "localized_name": "video_2",
+          "name": "video_2",
+          "shape": 7,
+          "type": "VIDEO",
+          "link": null
+        },
+        {
+          "localized_name": "image_3",
+          "name": "image_3",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 5
+        },
+        {
+          "localized_name": "image_4",
+          "name": "image_4",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "localized_name": "image_5",
+          "name": "image_5",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "localized_name": "image_6",
+          "name": "image_6",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "localized_name": "image_7",
+          "name": "image_7",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "localized_name": "image_8",
+          "name": "image_8",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "localized_name": "image_9",
+          "name": "image_9",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "localized_name": "audio_3",
+          "name": "audio_3",
+          "shape": 7,
+          "type": "AUDIO",
+          "link": null
+        },
+        {
+          "localized_name": "video_3",
+          "name": "video_3",
+          "shape": 7,
+          "type": "VIDEO",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "references",
+          "name": "references",
+          "type": "VIDEO_REFERENCES",
+          "links": [
+            7
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VLLMOmniVideoReferences"
+      },
+      "title": "6. Pack Ref2VA Inputs (Pic1=Target, Pic2=Left, Pic3=Right, Vid1=Template)"
+    },
+    {
+      "id": 8,
+      "type": "VLLMOmniDiffusionSampling",
+      "pos": [
+        920,
+        40
+      ],
+      "size": [
+        340,
+        190
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "n",
+          "name": "n",
+          "type": "INT",
+          "widget": {
+            "name": "n"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "num_inference_steps",
+          "name": "num_inference_steps",
+          "type": "INT",
+          "widget": {
+            "name": "num_inference_steps"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "guidance_scale",
+          "name": "guidance_scale",
+          "type": "FLOAT",
+          "widget": {
+            "name": "guidance_scale"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "true_cfg_scale",
+          "name": "true_cfg_scale",
+          "type": "FLOAT",
+          "widget": {
+            "name": "true_cfg_scale"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "vae_use_slicing",
+          "name": "vae_use_slicing",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "vae_use_slicing"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "vae_use_tiling",
+          "name": "vae_use_tiling",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "vae_use_tiling"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "seed",
+          "name": "seed",
+          "type": "INT",
+          "widget": {
+            "name": "seed"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "diffusion sampling params",
+          "name": "diffusion sampling params",
+          "type": "SAMPLING_PARAMS",
+          "links": [
+            8
+          ]
+        }
+      ],
+      "title": "7. Ref2VA Sampling (HD=35 steps / Preview=25 steps)",
+      "properties": {
+        "Node name for S&R": "VLLMOmniDiffusionSampling"
+      },
+      "widgets_values": [
+        1,
+        35,
+        1,
+        1,
+        false,
+        false,
+        20261206,
+        "fixed"
+      ]
+    },
+    {
+      "id": 9,
+      "type": "VLLMOmniMiniMaxH3Params",
+      "pos": [
+        1320,
+        40
+      ],
+      "size": [
+        340,
+        110
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "audio_flow_shift",
+          "name": "audio_flow_shift",
+          "type": "FLOAT",
+          "widget": {
+            "name": "audio_flow_shift"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "flow_shift",
+          "name": "flow_shift",
+          "type": "FLOAT",
+          "widget": {
+            "name": "flow_shift"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "audio_mode",
+          "name": "audio_mode",
+          "type": "COMBO",
+          "widget": {
+            "name": "audio_mode"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "MiniMax-H3 video params",
+          "name": "MiniMax-H3 video params",
+          "type": "VIDEO_PARAMS",
+          "links": [
+            9
+          ]
+        }
+      ],
+      "title": "8. MiniMax-H3 Params (flow_shift=12, audio_flow_shift=3)",
+      "properties": {
+        "Node name for S&R": "VLLMOmniMiniMaxH3Params"
+      },
+      "widgets_values": [
+        3,
+        12,
+        "native"
+      ]
+    },
+    {
+      "id": 10,
+      "type": "VLLMOmniGenerateVideo",
+      "pos": [
+        1320,
+        210
+      ],
+      "size": [
+        520,
+        520
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "frame",
+          "name": "frame",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "localized_name": "first_frame",
+          "name": "first_frame",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "localized_name": "last_frame",
+          "name": "last_frame",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "localized_name": "references",
+          "name": "references",
+          "shape": 7,
+          "type": "VIDEO_REFERENCES",
+          "link": 7
+        },
+        {
+          "localized_name": "sampling_params",
+          "name": "sampling_params",
+          "shape": 7,
+          "type": "SAMPLING_PARAMS",
+          "link": 8
+        },
+        {
+          "localized_name": "lora",
+          "name": "lora",
+          "shape": 7,
+          "type": "REMOTE_LORA",
+          "link": null
+        },
+        {
+          "localized_name": "model_params",
+          "name": "model_params",
+          "shape": 7,
+          "type": "VIDEO_PARAMS",
+          "link": 9
+        },
+        {
+          "localized_name": "fast_h3",
+          "name": "fast_h3",
+          "shape": 7,
+          "type": "FASTH3_DEPLOYMENT",
+          "link": null
+        },
+        {
+          "localized_name": "latent_edit",
+          "name": "latent_edit",
+          "shape": 7,
+          "type": "LATENT_MASK_EDITING",
+          "link": null
+        },
+        {
+          "localized_name": "timeline_guides",
+          "name": "timeline_guides",
+          "shape": 7,
+          "type": "H3_TIMELINE_GUIDES",
+          "link": null
+        },
+        {
+          "localized_name": "url",
+          "name": "url",
+          "type": "STRING",
+          "widget": {
+            "name": "url"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "STRING",
+          "widget": {
+            "name": "model"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "prompt",
+          "name": "prompt",
+          "type": "STRING",
+          "widget": {
+            "name": "prompt"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "negative_prompt",
+          "name": "negative_prompt",
+          "type": "STRING",
+          "widget": {
+            "name": "negative_prompt"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "width",
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "height",
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "fps",
+          "name": "fps",
+          "type": "INT",
+          "widget": {
+            "name": "fps"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "duration",
+          "name": "duration",
+          "type": "FLOAT",
+          "widget": {
+            "name": "duration"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": [
+            10
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VLLMOmniGenerateVideo"
+      },
+      "widgets_values": [
+        "http://127.0.0.1:8000/v1",
+        "MiniMax-H3",
+        "subject_definitions:\n<Subject 1>: The vertical framed architectural artwork in <Picture 1>, depicting an aerial architectural visualization of a modern four-building hyperscale data center campus with white rectangular halls, rooftop cooling units, green surrounding trees, roads, and neighboring industrial buildings under bright daylight, already mounted inside the ornate golden picture frame in <Video 1>.\n<Subject 2>: Elon Musk shown in <Picture 2>, defining his exact face, full dark hairstyle, dark charcoal blazer over black crew-neck t-shirt, dark trousers, black shoes, and natural build.\n<Subject 3>: Jensen Huang shown in <Picture 3>, defining his exact face, full combed silver-white hair (not balding), thin rectangular silver-rimmed eyeglasses, minimalist matte-black leather zip jacket over black crew-neck t-shirt, slim black jeans, black shoes, and warm smile.\n<Subject 4>: the older balding man in a black long-sleeve shirt and khaki trousers on the bottom-left holding the left corner of the red velvet curtain in <Video 1>, whose entire appearance (head, hair, face, shirt, khaki trousers) is replaced by <Subject 2> (Elon Musk).\n<Subject 5>: the man in an all-black jacket and trousers on the bottom-right holding the right corner of the red velvet curtain in <Video 1>, whose entire appearance (head, hair, face, jacket, trousers) is replaced by <Subject 3> (Jensen Huang).\n<Video 1>: The source unveiling video in the grand museum gallery, where two people pull down a giant red velvet curtain to reveal <Subject 1> inside the ornate golden frame, defining the exact curtain falling physics, framed artwork layout, camera framing, warm gallery lighting, photographers, applauding audience, and timing.\n\nsummary:\n[video editing + reference generation] Edit <Video 1> by replacing exactly two people: replace <Subject 4> on the bottom-left with <Subject 2> (Elon Musk from <Picture 2>), and replace <Subject 5> on the bottom-right with <Subject 3> (Jensen Huang from <Picture 3>). Preserve the exact revealed data center campus artwork <Subject 1> from <Picture 1> and <Video 1> inside the ornate golden frame, blending its gallery lighting and shadows seamlessly beneath the falling red velvet curtain.\n\nretention_analysis:\n<Subject 1>: fully_preserved — strictly preserve the crisp vertical aerial architectural image of the four-building data center campus from <Picture 1> and <Video 1> inside the giant ornate golden frame with realistic museum lighting and natural curtain shadows, zero distortion and zero morphing.\n<Subject 2>: fully_preserved — preserve Elon Musk's exact face, full dark hair, tailored dark charcoal blazer, black t-shirt, and dark trousers from <Picture 2> on the bottom-left throughout the entire clip.\n<Subject 3>: fully_preserved — preserve Jensen Huang's exact face, full combed silver-white hair, thin rectangular eyeglasses, signature black leather zip jacket, and black jeans from <Picture 3> on the bottom-right throughout the entire clip.\n<Subject 4>: attribute_transfer — transfer only the bottom-left person's stance, hand grip on the lower-left corner of the red curtain, downward pulling action, stepping back, and reaction timing to <Subject 2> (Elon Musk); completely replace their balding head and khaki trousers.\n<Subject 5>: attribute_transfer — transfer only the bottom-right person's stance, hand grip on the lower-right corner of the red curtain, downward pulling action, stepping back, and reaction timing to <Subject 3> (Jensen Huang).\n<Video 1>: partially_preserved — retain the grand museum atrium, warm sconces and skylight illumination, massive ornate golden frame, exact revealed data center campus artwork inside the frame, heavy crimson velvet curtain dropping and piling onto the marble floor, foreground photographers with cameras, applauding crowd on the floor and balconies, static centered vertical camera, and exact timing.\n\ndetailed_description:\n[Shot 1] Inside the grand museum gallery from <Video 1>, <Subject 2> (Elon Musk) stands at the bottom-left wearing his dark charcoal blazer, black t-shirt, and dark trousers, while <Subject 3> (Jensen Huang) stands at the bottom-right with full silver-white hair, thin rectangular eyeglasses, and his signature matte-black leather zip jacket and black jeans. Following the exact timing and motion of <Video 1>, both reach up to grip the lower corners of the giant crimson velvet curtain and pull it smoothly downward until it drops and gathers in rich folds on the marble floor. As the heavy red curtain descends from top to bottom, it cleanly reveals the crisp vertical aerial architectural visualization of the four-building data center campus (<Subject 1>) mounted flush inside the giant ornate golden frame, with natural museum lighting and soft shadow along the falling curtain edge. Foreground photographers take photos and spectators on the floor and upper balconies cheer and applaud. Keep Elon Musk strictly on the left and Jensen Huang strictly on the right with clear, consistent facial likenesses and distinct outfits throughout the entire clip—no identity swapping, no balding transfer onto either person, and no alteration to the revealed data center campus image.\n\noverall_soundscape:\nReference the cheering crowd, applause, camera shutter ambience, and dramatic unveiling cadence of <Video 1>. Do not add speech or unrelated sound effects. Exact source soundtrack preservation is handled separately in post-processing when template audio mode is enabled.\n\nnon_diegetic_music:\nReference the dramatic drum-beat reveal music timing of <Video 1>; do not introduce unrelated music.",
+        "",
+        768,
+        1344,
+        24,
+        10.0
+      ],
+      "title": "9. MiniMax-H3 Ref2VA Video Generator (:8000)"
+    },
+    {
+      "id": 11,
+      "type": "SaveVideo",
+      "pos": [
+        1900,
+        210
+      ],
+      "size": [
+        360,
+        420
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "link": 10
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "format",
+          "name": "format",
+          "type": "COMBO",
+          "widget": {
+            "name": "format"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "codec",
+          "name": "codec",
+          "type": "COMFY_DYNAMICCOMBO_V3",
+          "widget": {
+            "name": "codec"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": []
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "curtain_unveiling/MiniMax_H3_Ref2VA",
+        "auto",
+        "auto"
+      ],
+      "title": "10. Save Final Video"
+    },
+    {
+      "id": 12,
+      "type": "MarkdownNote",
+      "pos": [
+        40,
+        840
+      ],
+      "size": [
+        340,
+        420
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Curtain Unveiling Ref2VA Guide",
+      "properties": {},
+      "widgets_values": [
+        "## MiniMax-H3 拉幕揭晓工作流（2+2 NUMA1）\n\n- **H3-Image** (`http://127.0.0.1:8002/v1`, GPU 6,7): 横图竖向延展去水印 + 生成人物参考图\n- **H3-Ref2VA** (`http://127.0.0.1:8000/v1`, GPU 4,5): 参考预合成拉幕模板 + 3 张图生成音画视频\n\n### 防原画泄漏关键技巧：\n节点 1 默认加载由 `run_pipeline.py` 生成的 `template_with_target_576x1024_24fps.mp4`（红色幕布抠像预合成画框），可彻底杜绝原模板女性肖像残留并 100% 锁定目标建筑几何。\n\n### 如何复用：\n1. 换目标图：替换节点 2 图片、修改节点 3 Prompt；推荐先运行 CLI `run_pipeline.py --stages prep,assets,render --profile preview` 自动生成新目标图的 `template_with_target_*.mp4` 并拖入节点 1\n2. 换名人：改节点 4/5 Prompt（以及节点 10 中的名字与外观描述）\n3. 换真人照片：新建两个 `LoadImage` 替换节点 4/5 接到节点 7 的 `image_2`、`image_3`\n4. 快速预览：节点 10 宽高改为 `576×1024`、节点 8 步数改为 `25`\n5. 原声合成：如需无损保留模板原版 BGM/欢呼声，使用 CLI `--stages post --audio-mode template`"
+      ],
+      "color": "#232",
+      "bgcolor": "#353"
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      3,
+      0,
+      7,
+      0,
+      "IMAGE"
+    ],
+    [
+      3,
+      3,
+      0,
+      6,
+      0,
+      "IMAGE"
+    ],
+    [
+      4,
+      4,
+      0,
+      7,
+      1,
+      "IMAGE"
+    ],
+    [
+      5,
+      5,
+      0,
+      7,
+      6,
+      "IMAGE"
+    ],
+    [
+      6,
+      1,
+      0,
+      7,
+      4,
+      "VIDEO"
+    ],
+    [
+      7,
+      7,
+      0,
+      10,
+      3,
+      "VIDEO_REFERENCES"
+    ],
+    [
+      8,
+      8,
+      0,
+      10,
+      4,
+      "SAMPLING_PARAMS"
+    ],
+    [
+      9,
+      9,
+      0,
+      10,
+      6,
+      "VIDEO_PARAMS"
+    ],
+    [
+      10,
+      10,
+      0,
+      11,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.65,
+      "offset": [
+        20,
+        20
+      ]
+    }
+  },
+  "version": 0.4
+}
