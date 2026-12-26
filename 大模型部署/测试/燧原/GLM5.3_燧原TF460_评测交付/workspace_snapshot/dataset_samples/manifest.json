@@ -1,0 +1,79 @@
+{
+  "schema_version": 2,
+  "source": "speed-bench",
+  "speed_bench_subset": "throughput_100k",
+  "speed_bench_category": null,
+  "seed": 42,
+  "tokenizer": "/data/catl/glm53_bench/tokenizer",
+  "max_sessions": 16,
+  "turns_per_session": 3,
+  "pure_p_turns": 6,
+  "modes": {
+    "pure-p": {
+      "target_prefix_len": 72000,
+      "target_suffix_len": 8000,
+      "target_input_len": 80000,
+      "target_output_len": 1,
+      "turns": 6,
+      "verified_avg_input_tokens": 79999.6,
+      "verified_avg_prefix_ratio": 0.9
+    },
+    "pure-d": {
+      "target_prefix_len": 80000,
+      "target_suffix_len": 64,
+      "target_input_len": 80064,
+      "target_output_len": 1024,
+      "turns": 3,
+      "verified_avg_input_tokens": 80064.0,
+      "verified_avg_prefix_ratio": 0.9992
+    },
+    "cold-p": {
+      "target_prefix_len": 0,
+      "target_suffix_len": 80000,
+      "target_input_len": 80000,
+      "target_output_len": 1,
+      "turns": 3,
+      "verified_avg_input_tokens": 79999.9,
+      "verified_avg_prefix_ratio": 0.0
+    },
+    "colocated": {
+      "target_prefix_len": 72000,
+      "target_suffix_len": 8000,
+      "target_input_len": 80000,
+      "target_output_len": 1024,
+      "turns": 3,
+      "verified_avg_input_tokens": 79999.6,
+      "verified_avg_prefix_ratio": 0.9
+    }
+  },
+  "files": {
+    "master/pure-p_warmup.jsonl": {
+      "rows": 16,
+      "sha256": "2df1f5281681a0769ac79c36672693768325a879aefd9dfcf9e8cd960921afe7"
+    },
+    "master/pure-p_eval.jsonl": {
+      "rows": 96,
+      "sha256": "cfeffc9b453772131b305e1a1dc292345490c80914f1dad8346e1da11d13b577"
+    },
+    "master/pure-d_warmup.jsonl": {
+      "rows": 16,
+      "sha256": "29ff6c0cccb2c6e6cd6586583f07a2c025c6dcb3b293c44a9b3992db8619e252"
+    },
+    "master/pure-d_eval.jsonl": {
+      "rows": 48,
+      "sha256": "69bff01d443545c4526a1cb678f8392222dd506c84e60f23a781f97a777473b9"
+    },
+    "master/cold-p_eval.jsonl": {
+      "rows": 48,
+      "sha256": "ae8a374ecaa41e2aad72e7363d70ca6656154d49149179b3ee3011f04ace9bad"
+    },
+    "master/colocated_warmup.jsonl": {
+      "rows": 16,
+      "sha256": "2df1f5281681a0769ac79c36672693768325a879aefd9dfcf9e8cd960921afe7"
+    },
+    "master/colocated_eval.jsonl": {
+      "rows": 48,
+      "sha256": "6f35d5f8e0e79779d64f9780ada9ad04cff14c4ea52c7ece4872ac56f41e34b8"
+    }
+  }
+}

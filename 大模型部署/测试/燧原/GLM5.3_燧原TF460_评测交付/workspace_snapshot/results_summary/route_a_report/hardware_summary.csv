@@ -1,0 +1,2 @@
+hardware,track,num_cards,num_nodes,pure_p_req_s,pure_p_best_c,pure_p_sla_met,pure_d_out_tps,pure_d_req_s,pure_d_best_c,pure_d_sla_met,coloc_out_tps,coloc_per_card_tps,coloc_best_c,coloc_sla_met,ideal_p_to_d_ratio,best_pd_ratio,pd_per_card_tps_cons,pd_per_card_tps_opt,pd_gain_vs_coloc_cons
+Enflame-TF460-1x8,speed_bench,8,1,0.4905759729388201,4,True,1363.348395465544,1.3313949174468203,48,True,139.77418207367532,17.471772759209415,8,False,2.713942367521654,3P1D,36.21394175455351,38.344173622468425,2.0727113529716124

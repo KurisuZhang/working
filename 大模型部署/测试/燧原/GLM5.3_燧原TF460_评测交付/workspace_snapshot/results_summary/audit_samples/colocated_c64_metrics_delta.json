@@ -1,0 +1,28 @@
+{
+  "available": true,
+  "delta_prefix_cache_hits": 9207808.0,
+  "delta_prefix_cache_queries": 10243659.0,
+  "prefix_cache_hit_rate": 0.8989,
+  "delta_prompt_tokens": 10243659.0,
+  "delta_generation_tokens": 131072.0,
+  "delta_preemptions": 0.0,
+  "per_engine_delta_prompt_tokens": {
+    "0": 1200430.0,
+    "1": 1360486.0,
+    "2": 1280458.0,
+    "3": 1360486.0,
+    "4": 1280454.0,
+    "5": 1200429.0,
+    "6": 1280457.0,
+    "7": 1280459.0
+  },
+  "delta_spec_drafts": 42269.0,
+  "spec_acceptance_length": 3.102,
+  "spec_acceptance_rate_pct": 42.05,
+  "peak_kv_cache_usage_max": 0.463381,
+  "peak_running_requests": 62.0,
+  "peak_waiting_requests": 51.0,
+  "watch_samples": 159,
+  "post_kv_cache_usage_max": 0.0,
+  "post_kv_cache_usage_mean": 0.0
+}

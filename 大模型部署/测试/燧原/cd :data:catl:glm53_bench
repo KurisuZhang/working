@@ -1,0 +1,27 @@
+cd /data/catl/glm53_bench
+
+
+Pure-P / Pure-D / Colocated
+
+cd /data/catl/glm53_bench
+
+nohup env \
+  HARDWARE_NAME="Enflame-TF460-1x8" \
+  NUM_CARDS=8 NUM_NODES=1 DP_SIZE=8 \
+  PRECISION="FP8" ENGINE="vllm-ttcu-0.26.0" \
+  SERVICE_URL="http://10.157.64.51:9090" \
+  MODEL="/data/models/glm-5.3" \
+  TOKENIZER_DIR="/data/catl/glm53_bench/tokenizer" \
+  DATASET_DIR="/data/catl/glm53_bench/datasets/track_b_speedbench" \
+  TRACK="speed_bench" \
+  MODES="pure-p" \
+  CONCURRENCIES="16" \
+  ACTIVE_SESSIONS=1 WARMUP_COPIES=8 TURNS=2 \
+  TTFT_SLA_MS=10000 TPOT_SLA_MS=30 \
+  ENABLE_THINKING=false \
+  BENCH_CLIENT="vllm" EXEC_MODE="docker-exec" DOCKER_CONTAINER="vllm-bench-cpu" \
+  OUT_ROOT="/data/catl/glm53_bench/results/rerun_80k_$(date +%Y%m%d_%H%M)" \
+  bash bench-kit/run_bench_suite.sh \
+  > /data/catl/glm53_bench/rerun_80k.log 2>&1 &
+
+tail -f /data/catl/glm53_bench/rerun_80k.log

@@ -1,0 +1,88 @@
+{
+  "description": "GLM-5.3 80K / 90% 前缀缓存压测数据集真实样例摘录（源自 master/*.jsonl 及 route_a 实测切片，便于文本编辑器直接审阅）",
+  "source": "nvidia/SPEED-Bench (subset=throughput_100k, seed=42)",
+  "tokenizer": "GLM-5.3 native tokenizer (vocab_size=154,820)",
+  "master_samples": {
+    "pure-p_warmup.jsonl": {
+      "rows": 16,
+      "sha256": "2df1f5281681a0769ac79c36672693768325a879aefd9dfcf9e8cd960921afe7",
+      "row0_char_len": 296388,
+      "row0_prefix_tokens": 72000,
+      "row0_output_tokens": 1,
+      "head": "[DSV41|S=0000|M=pure-p]\nI want you to act as a book author.\nGiven a book, your objectives is to continue the book. Be coherent with the previous book and be creative in your response.  Please continue the book in the sam",
+      "tail": "ghness, to the den, and\r\nto satisfy his curiosity, gave him the following account of what seemed\r\nso strange to the duke and his followers:--\r\n\r\n\"'A captain of a ship from Barbary\n"
+    },
+    "pure-p_eval.jsonl": {
+      "rows": 96,
+      "sha256": "cfeffc9b453772131b305e1a1dc292345490c80914f1dad8346e1da11d13b577",
+      "row0_char_len": 329583,
+      "row0_prefix_char_len": 296388,
+      "verified_avg_input_tokens": 79999.6,
+      "verified_avg_prefix_ratio": 0.9,
+      "row0_output_tokens": 1,
+      "boundary_around_72k": " strange to the duke and his followers:--\r\n\r\n\"'A captain of a ship from Barbary\n[T=00|S=0000]\n him up tame, but when I thought him too large to be\r\nsuffered to run about the house, I built a den for him in my courtyard;\r",
+      "tail": "ctions,\" under the name of _Didelphis cynocephalus_,\r\nor \"dog-headed opossum,\" the English name being an exact translation of\r\nits Latin one. Its non-prehensile tail, peculiar feet"
+    },
+    "pure-d_warmup.jsonl": {
+      "rows": 16,
+      "sha256": "29ff6c0cccb2c6e6cd6586583f07a2c025c6dcb3b293c44a9b3992db8619e252",
+      "row0_char_len": 329598,
+      "row0_prefix_tokens": 80000,
+      "row0_output_tokens": 1,
+      "tail": "me of\r\nthe \"Linnean Transactions,\" under the name of _Didelphis cynocephalus_,\r\nor \"dog-headed opossum,\" the English name being an exact translation of\r\nits Latin one. Its non-pre\n"
+    },
+    "pure-d_eval.jsonl": {
+      "rows": 48,
+      "sha256": "69bff01d443545c4526a1cb678f8392222dd506c84e60f23a781f97a777473b9",
+      "row0_char_len": 329834,
+      "row0_prefix_char_len": 329598,
+      "verified_avg_input_tokens": 80064.0,
+      "verified_avg_prefix_ratio": 0.9992,
+      "row0_output_tokens": 1024,
+      "boundary_around_80k": "um,\" the English name being an exact translation of\r\nits Latin one. Its non-pre\n[T=00] Summarize and analyze in detail:\n pointed out to naturalists that it entered into a\r\ngenus distinct from the American opossums; and t"
+    },
+    "colocated_eval.jsonl": {
+      "rows": 48,
+      "sha256": "6f35d5f8e0e79779d64f9780ada9ad04cff14c4ea52c7ece4872ac56f41e34b8",
+      "row0_char_len": 329583,
+      "row0_prefix_char_len": 296388,
+      "verified_avg_input_tokens": 79999.6,
+      "verified_avg_prefix_ratio": 0.9,
+      "row0_output_tokens": 1024
+    }
+  },
+  "runtime_slice_examples": {
+    "route_a_pure-p_c64": {
+      "run_tag": "[R=3293696195] ",
+      "warmup_rows": 8,
+      "eval_rows": 128,
+      "eval0_vs_eval1_first_char_diff": 296409,
+      "eval0_around_diff": "is followers:--\r\n\r\n\"'A captain of a ship from Barbary\n[Q=0000] [T=00|S=0000]\n him up tame, but when I thought him too large to be\r\nsuffered to run about the house, I buil",
+      "eval1_around_diff": "is followers:--\r\n\r\n\"'A captain of a ship from Barbary\n[Q=0001] [T=01|S=0000]\n pointed out to naturalists that it entered into a\r\ngenus distinct from the American opossums",
+      "server_audit": {
+        "warmup_per_engine_tokens": 72022.0,
+        "warmup_hit_rate": 0.0,
+        "eval_prefix_cache_hits": 9207808.0,
+        "eval_prefix_cache_queries": 10243786.0,
+        "eval_hit_rate": 0.8989,
+        "delta_preemptions": 0.0
+      }
+    },
+    "route_a_pure-d_c48": {
+      "run_tag": "[R=3074389081] ",
+      "warmup_rows": 8,
+      "eval_rows": 96,
+      "eval0_vs_eval1_first_char_diff": 329619,
+      "eval0_around_diff": "g an exact translation of\r\nits Latin one. Its non-pre\n[Q=0000] [T=00] Summarize and analyze in detail:\n pointed out to naturalists that it entered into a\r\ngenus distinct ",
+      "eval1_around_diff": "g an exact translation of\r\nits Latin one. Its non-pre\n[Q=0001] [T=01] Summarize and analyze in detail:\nalthough M. Temminck, the founder of the genus, honoured the specie",
+      "server_audit": {
+        "warmup_per_engine_tokens": 80022.0,
+        "warmup_hit_rate": 0.0,
+        "eval_prefix_cache_hits": 7673856.0,
+        "eval_prefix_cache_queries": 7688984.0,
+        "eval_hit_rate": 0.998,
+        "delta_preemptions": 0.0
+      }
+    }
+  }
+}

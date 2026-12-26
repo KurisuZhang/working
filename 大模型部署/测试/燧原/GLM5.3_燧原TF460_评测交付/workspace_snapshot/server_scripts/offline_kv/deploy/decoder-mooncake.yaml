@@ -1,0 +1,26 @@
+# D 侧离线 decoder —— KV cache 从 Mooncake store 读
+# 与 manifest.json 严格对齐：chunk_size=1024 / sha256_cbor_64bit / PYTHONHASHSEED=100126 / pp=4
+chunk_size: 1024
+save_unfull_chunk: False
+local_cpu: True
+max_local_cpu_size: 32
+
+remote_url: "mooncakestore://127.0.0.1:50151/"
+numa_mode: "auto"
+pre_caching_hash_algorithm: sha256_cbor_64bit
+
+extra_config:
+  first_rank_in_charge: true
+  use_exists_sync: true
+  save_chunk_meta: False
+  metadata_server: "http://127.0.0.1:58180/metadata"
+  master_server_address: "127.0.0.1:50151"
+  protocol: "tcp"
+  local_hostname: "127.0.0.1"        # ★ 必需：缺它 setup 静默失败，后续全部 -600
+  device_name: ""
+  global_segment_size: 34359738368
+  local_buffer_size: 2147483648
+  mooncake_prefer_local_alloc: true
+
+enable_pd: False
+pd_role: "receiver"

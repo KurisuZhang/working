@@ -1,0 +1,13 @@
+hardware,track,cards_per_unit,ratio,n_p,n_d,total_cards,rp_req_s,rd_req_s,cluster_req_s_cons,cluster_out_tps_cons,per_card_out_tps_cons,per_card_out_tps_opt,p_utilization,d_utilization,gain_vs_colocated_cons
+Enflame-TF460-1x8,speed_bench,8,3P1D,3,1,32,0.4906,1.3314,1.1317,1158.85,36.21,38.34,0.905,1.0,2.073
+Enflame-TF460-1x8,speed_bench,8,2P1D,2,1,24,0.4906,1.3314,0.834,853.99,35.58,37.68,1.0,0.737,2.037
+Enflame-TF460-1x8,speed_bench,8,3P2D,3,2,40,0.4906,1.3314,1.251,1280.99,32.02,33.91,1.0,0.553,1.833
+Enflame-TF460-1x8,speed_bench,8,1P1D,1,1,16,0.4906,1.3314,0.417,427.0,26.69,28.26,1.0,0.368,1.527
+Enflame-TF460-1x8,speed_bench,8,3P4D,3,4,56,0.4906,1.3314,1.251,1280.99,22.87,24.22,1.0,0.276,1.309
+Enflame-TF460-1x8,speed_bench,8,2P3D,2,3,40,0.4906,1.3314,0.834,853.99,21.35,22.61,1.0,0.246,1.222
+Enflame-TF460-1x8,speed_bench,8,1P2D,1,2,24,0.4906,1.3314,0.417,427.0,17.79,18.84,1.0,0.184,1.018
+Enflame-TF460-1x8,speed_bench,8,2P5D,2,5,56,0.4906,1.3314,0.834,853.99,15.25,16.15,1.0,0.147,0.873
+Enflame-TF460-1x8,speed_bench,8,1P3D,1,3,32,0.4906,1.3314,0.417,427.0,13.34,14.13,1.0,0.123,0.764
+Enflame-TF460-1x8,speed_bench,8,1P4D,1,4,40,0.4906,1.3314,0.417,427.0,10.67,11.3,1.0,0.092,0.611
+Enflame-TF460-1x8,speed_bench,8,1P5D,1,5,48,0.4906,1.3314,0.417,427.0,8.9,9.42,1.0,0.074,0.509
+Enflame-TF460-1x8,speed_bench,8,1P6D,1,6,56,0.4906,1.3314,0.417,427.0,7.62,8.07,1.0,0.061,0.436
